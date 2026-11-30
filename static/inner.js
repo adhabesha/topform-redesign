@@ -20,6 +20,9 @@ const onS=()=>hd.classList.toggle("sc",scrollY>40);addEventListener("scroll",onS
 bg.onclick=()=>{const o=nv.classList.toggle("open");bg.setAttribute("aria-expanded",o)};
 nv.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&!(a.id==="svb"&&matchMedia("(max-width:1060px)").matches)){nv.classList.remove("open");bg.setAttribute("aria-expanded","false")}});
 
+const placeMM=()=>{const mm=$(".mm"),a=$("#svb");if(!mm||!a||innerWidth<=1060)return;mm.style.top=(a.getBoundingClientRect().bottom-hd.getBoundingClientRect().top-1)+"px"};
+const ddEl=$(".dd");if(ddEl){["mouseenter","focusin"].forEach(ev=>ddEl.addEventListener(ev,placeMM));addEventListener("resize",placeMM);addEventListener("scroll",placeMM,{passive:true});placeMM()}
+
 // ---------- shared builders ----------
 const media=(u,s)=>u?(isV(u)?`<video src="${esc(u)}" autoplay muted loop playsinline></video>`:`<img src="${esc(u)}" alt="${esc(s&&s.title||"")}" loading="lazy">`):`<img class="ico ${s&&s.inv?"inv":""}" src="${esc(s&&s.img||"/img/shield.png")}" alt="">`;
 const pageImg=s=>s.pimg||s.bg||"";
