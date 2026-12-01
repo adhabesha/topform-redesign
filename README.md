@@ -9,6 +9,8 @@ Set these in Render > your service > Environment:
 - GITHUB_TOKEN    = fine-grained token, repo access to this repo, Contents: Read and write
 - GITHUB_REPO     = adhabesha/topform-redesign
 Without the GitHub variables, edits and uploads work but are lost when Render restarts the server.
+On every start the server pulls the latest data/content.json and data/uploads/* back from GitHub, so edits saved in the admin survive Render restarts even without a new deploy. The admin shows the sync status at the top ("synced to GitHub at ..." or an error).
+
 With them, every save/upload is committed to the repo (data/content.json, data/uploads/*) and the site redeploys itself.
 
 New homepage: static/home-9.html at /home-9 (glass-panel hero, spinning shield, sky slideshow). Slideshow images: Admin > Images & media > "Home page hero".

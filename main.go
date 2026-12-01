@@ -386,6 +386,101 @@ func gh(method, p string, body any) (int, []byte, error) {
 	return resp.StatusCode, b, nil
 }
 
+// ghRaw downloads one file from the repo (raw bytes) through the GitHub contents API.
+func ghRaw(p string, timeout time.Duration) ([]byte, error) {
+	req, err := http.NewRequest("GET", "https://api.github.com/repos/"+ghRepo+"/contents/"+p+"?ref="+ghBranch, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+ghToken)
+	req.Header.Set("Accept", "application/vnd.github.v3.raw")
+	req.Header.Set("User-Agent", "topform-admin")
+	resp, err := (&http.Client{Timeout: timeout}).Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 120<<20))
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("HTTP %d %s", resp.StatusCode, short(b))
+	}
+	return b, nil
+}
+
+// restoreFromGitHub runs at start-up. Render rebuilds the server from its last deploy, so anything saved in
+// the admin since then would be gone. GitHub holds the latest copy, so pull it back: content first, then uploads.
+func restoreFromGitHub() {
+	if ghToken == "" || ghRepo == "" {
+		return
+	}
+	pmu.Lock()
+	syncMsg = "GitHub sync is on (" + ghRepo + ")"
+	pmu.Unlock()
+	b, err := ghRaw("data/content.json", 15*time.Second)
+	switch {
+	case err != nil:
+		log.Println("restore content.json:", err)
+	case !json.Valid(b):
+		log.Println("restore content.json: not valid JSON, ignored")
+	default:
+		cmu.Lock()
+		cur, _ := os.ReadFile(contentPath())
+		if !bytes.Equal(cur, b) {
+			tmp := contentPath() + ".tmp"
+			if werr := os.WriteFile(tmp, b, 0o644); werr == nil {
+				if rerr := os.Rename(tmp, contentPath()); rerr == nil {
+					log.Println("restored content.json from GitHub")
+				}
+			}
+		}
+		cmu.Unlock()
+	}
+	go restoreUploads()
+}
+
+// restoreUploads downloads any uploaded image or video that is on GitHub but missing on this server.
+func restoreUploads() {
+	code, b, err := gh("GET", "data/uploads?ref="+ghBranch, nil)
+	if err != nil || code != http.StatusOK {
+		log.Println("restore uploads: could not list files", code, err)
+		return
+	}
+	var files []struct {
+		Name string `json:"name"`
+		Type string `json:"type"`
+	}
+	if uerr := json.Unmarshal(b, &files); uerr != nil {
+		log.Println("restore uploads:", uerr)
+		return
+	}
+	n := 0
+	for _, f := range files {
+		if f.Type != "file" || !nameRe.MatchString(f.Name) {
+			continue
+		}
+		dst := filepath.Join(upDir, f.Name)
+		if _, serr := os.Stat(dst); serr == nil {
+			continue
+		}
+		data, derr := ghRaw("data/uploads/"+f.Name, 120*time.Second)
+		if derr != nil {
+			log.Println("restore upload", f.Name, derr)
+			continue
+		}
+		tmp := dst + ".tmp"
+		if os.WriteFile(tmp, data, 0o644) == nil && os.Rename(tmp, dst) == nil {
+			n++
+		}
+	}
+	pmu.Lock()
+	syncMsg = fmt.Sprintf("restored %d uploaded file(s) from GitHub at %s", n, time.Now().Format("15:04:05"))
+	pmu.Unlock()
+	log.Println("restored uploads from GitHub:", n)
+}
+
 func ghSha(p string) string {
 	code, b, err := gh("GET", p+"?ref="+ghBranch, nil)
 	if err != nil || code != http.StatusOK {
@@ -476,6 +571,7 @@ func main() {
 	if err := os.MkdirAll(upDir, 0o755); err != nil {
 		log.Fatal(err)
 	}
+	restoreFromGitHub()
 	def := rnd(32)
 	if adminPass != "" {
 		d := sha256.Sum256([]byte("tf-session:" + adminPass))
