@@ -282,6 +282,7 @@ body{background:#eceef1}
 .fm input:focus,.fm select:focus,.fm textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #17ade833}
 .fm button{grid-column:1/-1;justify-self:end;height:40px;padding:0 28px;border-radius:7px;background:#09aaf0;color:#fff;font-weight:800;font-size:.82rem;text-transform:uppercase;transition:background .3s}.fm button:hover{background:#0a5fb0}
 .fm small{grid-column:1/-1;min-height:1.2em;color:#33425f}
+.fm{color-scheme:light}.fm input,.fm select,.fm textarea{color:#0b1f4b!important;-webkit-text-fill-color:#0b1f4b;caret-color:#0b1f4b;background:#fff;border-color:#9fb0c8}.fm ::placeholder{color:#5f6f8c;opacity:1;-webkit-text-fill-color:#5f6f8c}.fm select option{color:#0b1f4b;background:#fff}.fm input:-webkit-autofill,.fm textarea:-webkit-autofill{-webkit-text-fill-color:#0b1f4b;box-shadow:0 0 0 40px #fff inset}.fm label{color:#1d2b4a}.fm button{color:#fff}
 @media(max-width:1000px){.ct{grid-template-columns:1fr 1fr}.dev{display:none}}
 @media(max-width:700px){.ct{grid-template-columns:1fr}}@media(max-width:520px){.fm{grid-template-columns:1fr}}
 
@@ -463,7 +464,7 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
 
 <script>(async()=>{
 const DEF=window.DEFAULTS;let SV={};try{const r=await fetch("/api/content",{cache:"no-store"});if(r.ok)SV=await r.json()}catch(e){}
-const C=(o=>{const dm=t=>(DEF.services.find(x=>String(x.title).trim().toLowerCase()===String(t).trim().toLowerCase())||{});(o.services||[]).forEach(s=>{["more","head","blurb"].forEach(k=>{if(s[k]===undefined&&dm(s.title)[k])s[k]=dm(s.title)[k]})});return o})({...DEF,...SV,text:{...DEF.text,...(SV.text||{})},blocks:{...DEF.blocks,...(SV.blocks||{})},spage:{...DEF.spage,...(SV.spage||{})}});
+const C=(o=>{const dm=t=>(DEF.services.find(x=>String(x.title).trim().toLowerCase()===String(t).trim().toLowerCase())||{});(o.services||[]).forEach(s=>{["more","head","blurb"].forEach(k=>{if(s[k]===undefined&&dm(s.title)[k])s[k]=dm(s.title)[k]})});return o})({...DEF,...SV,text:{...DEF.text,...(SV.text||{})},blocks:{...DEF.blocks,...(SV.blocks||{})},spage:{...DEF.spage,...(SV.spage||{})},home_img:{...DEF.home_img,...(SV.home_img||{})}});
 const slug=t=>String(t||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),X=k=>esc(C.text[k]),tel=k=>"tel:"+String(C.text[k]||"").replace(/[^\d+]/g,""),
 isV=u=>/\.(mp4|webm)(\?|$)/i.test(u),M=u=>isV(u)?`<video src="${esc(u)}" autoplay muted loop playsinline></video>`:`<img src="${esc(u)}" alt="" loading="lazy">`;
@@ -479,20 +480,22 @@ $("#nv").innerHTML=`<a href="#top">Home</a>${svcMenu}<a href="#about">About</a><
 
 // hero cells (8 in the glass panel: 4 left, 4 right)
 let cl=N==9?[0,1,2,3,4,5,[6,7],8]:S.slice(0,8).map((_,i)=>i);
-cl=cl.map(c=>Array.isArray(c)?{i:c[0],t:"Hardware & Office IT",img:S[c[0]].himg||S[c[1]].himg||S[c[1]].img}:{i:c,t:S[c].title,img:S[c].himg||S[c].img});
+cl=cl.map(c=>Array.isArray(c)?{i:(h=>h>=0?h:c[1])(S.findIndex(x=>/hardware/i.test(x.title))),t:"",img:""}:{i:c,t:S[c].title,img:S[c].himg||S[c].img});
+cl.forEach(c=>{c.t=S[c.i].title;c.img=S[c.i].himg||S[c.i].img});
 const cell=c=>`<a class="cell" href="/services/${slug(S[c.i].title)}" title="${esc(c.t)}">${isV(c.img)?`<video src="${esc(c.img)}" autoplay muted loop playsinline></video>`:`<img src="${esc(c.img)}" alt="">`}<span>${esc(c.t)}</span></a>`;
-const L=8;let lay="";for(let k=0;k<14;k++)lay+=`<img src="/img/shield.png" alt="" style="--i:${k}" ${k&&k<13?'class="mid"':""}>`;
+const L=8;let lay="";for(let k=0;k<14;k++)lay+=`<img src="${esc(C.home_img.shield)}" alt="" style="--i:${k}" ${k&&k<13?'class="mid"':""}>`;
 const PATH="M30,0H372C405,0 418,66 462,66H638C682,66 695,0 728,0H1070Q1100,0 1100,30V370Q1100,400 1070,400H728C695,400 682,334 638,334H462C418,334 405,400 372,400H30Q0,400 0,370V30Q0,0 30,0Z";
 const FZT="M0,.145C.1,.14 .22,.125 .3,.09C.4,.045 .5,.012 .62,0",FZ=FZT+"L0,0";
 const slides=(C.hero_slides||[]).filter(Boolean).length?C.hero_slides.filter(Boolean):DEF.hero_slides;
 
+const formHtml=(subject,cls,attr)=>{const t=k=>esc(C.text[k]||""),f=(k,star)=>t(k)+(star?"*":"");return `<form class="${cls||"fm"}" id="fm"${attr||""}><label>${f("f_name",1)}<input name="Name" required placeholder="${f("f_name",1)}" autocomplete="name"></label><label>${f("f_mobile")}<input name="Mobile" type="tel" placeholder="${f("f_mobile")}" autocomplete="tel"></label><label>${f("f_email",1)}<input name="Email" type="email" required placeholder="${f("f_email",1)}" autocomplete="email"></label><label>${f("f_device")}<select name="Device"><option value="">${f("f_device")}</option><option>CCTV</option><option>Door access</option><option>PABX</option><option>Software</option><option>Other</option></select></label><label class="w">${f("f_subject")}<input name="Subject" placeholder="${f("f_subject")}" value="${esc(subject||"")}"></label><label class="w">${f("f_desc")}<textarea name="Description" rows="3" placeholder="${f("f_desc")}"></textarea></label><button>${t("f_send")}</button><small role="status"></small></form>`};
 const BL=p=>{const b=(C.blocks&&C.blocks[p])||[];return b.length?`<div class="wrap">${b.map(x=>x.type=="text"?`<section class="blk"><h2>${esc(x.title)}</h2><p>${esc(x.body)}</p></section>`:x.type=="media"?`<figure class="blk">${M(x.url)}</figure>`:x.type=="gallery"?`<section class="blk">${x.title?`<h2>${esc(x.title)}</h2>`:""}<div class="gal">${(x.urls||[]).map(M).join("")}</div></section>`:x.type=="cta"?`<section class="blk"><a class="cta" href="#${esc(x.target||"contact")}">${esc(x.label)}</a></section>`:"").join("")}</div>`:""};
 const why=C.why.map((w,i)=>`<article class="${i?"":"on"}"><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p></article>`).join("");
 const clients=C.clients.map(u=>`<div class="cc">${M(u)}</div>`).join("");
 const ask=(C.ask||[]).map(a=>`<li><a href="${esc(a.href||"#contact")}"><span>${esc(a.q)}</span><i>›</i></a></li>`).join("");
 
 const T=(k,d)=>C.text[k]?esc(C.text[k]):d,lc=[0,2,4,6].filter(i=>i<N),rc=S.map((_,i)=>i).filter(i=>!lc.includes(i));
-const stats=[{n:yr-since,x:"+",l:"Years serving the UAE",img:"/img/sky1.jpg"},{n:C.branches.length,x:"",l:"Branches",img:"/img/sky3.jpg"},{n:N,x:"",l:"Services under one roof",img:"/img/sky4.jpg"},{n:100,x:"%",l:"Result-oriented service",img:"/img/sky5.jpg"}];
+const stats=[{n:yr-since,x:"+",l:"Years serving the UAE",img:C.home_img.stat1},{n:C.branches.length,x:"",l:"Branches",img:C.home_img.stat2},{n:N,x:"",l:"Services under one roof",img:C.home_img.stat3},{n:100,x:"%",l:"Result-oriented service",img:C.home_img.stat4}];
 const tile=(s,i,cut)=>{const ph=s.bg?(isV(s.bg)?`<video class="ph" src="${esc(s.bg)}" autoplay muted loop playsinline></video>`:`<div class="ph" style="background-image:url('${encodeURI(s.bg).replace(/'/g,"%27")}')"></div>`):"",ic=ph?"":`<img class="ic ${s.inv?"inv":""}" src="${esc(s.img)}" alt="">`;return `<a class="tile rv${cut?" cut-tr":""}" id="svc-${i}" href="/services/${slug(s.title)}" data-s="${esc(s.title)}" style="--h:${205+(i%5)*6};--o:${i}">${ph}${ic}<span class="go">→</span><div class="tt"><h3>${esc(s.title)}</h3><p>${esc(s.blurb||s.desc)}</p><span class="lm">Learn more</span></div></a>`};
 $("#top").innerHTML=`
 <section id="hero"><div class="sky"><div class="trk" style="--dur:${slides.length*22}s">${[...slides,...slides].map(u=>`<i style="background-image:url('${encodeURI(u)}')"></i>`).join("")}</div></div>
@@ -511,14 +514,14 @@ $("#top").innerHTML=`
  <div class="sh rv l"><div class="vb cut-tr" id="vb"><img src="${esc(C.video&&C.video.poster||"/img/video-poster.jpg")}" alt="">${(C.video&&(C.video.src||C.video.url))?`<button class="pl" id="plb" aria-label="Play video"></button>`:""}</div></div>
  <div class="abt rv r" style="--d:.12s"><div class="lb">${X("video_tag")}</div><h2>${X("video_title")}</h2><p>${X("video_p")}</p><h3>${X("video_b")}</h3><a class="btn2" href="#about">${X("video_btn")}</a></div></div></section>
 
-<section id="ask"><div class="ask"><div class="rv"><h2 class="h2">${X("ask_title")}</h2><ul class="ql">${ask}</ul></div><div class="orb rv" style="--d:.15s"><img src="/img/shield.png" alt="Topform shield"></div></div></section>
+<section id="ask"><div class="ask"><div class="rv"><h2 class="h2">${X("ask_title")}</h2><ul class="ql">${ask}</ul></div><div class="orb rv" style="--d:.15s"><img src="${esc(C.home_img.shield)}" alt="Topform shield"></div></div></section>
 
 <section id="services"><div class="hts">
  <div class="col a" id="ca"><div class="tcard cut-tr rv"><div class="lb">${X("svc_tag")}</div><h2 class="h2">${X("svc_title")}</h2></div>${lc.map((i,k)=>tile(S[i],i,k==0)).join("")}</div>
  <div class="col b" id="cb"><p class="intro rv" style="--d:.1s">${X("svc_sub")}</p>${rc.map(i=>tile(S[i],i,false)).join("")}</div></div>
  <p class="chips-t">${X("tags_title")}</p><div class="chips">${C.tags.slice(0,10).map(t=>`<span>${esc(t)}</span>`).join("")}</div>${BL("services")}</section>
 
-<section id="band"><div class="cs cut-tl-br rv"><div class="csl"><img src="/img/shield.png" alt=""></div><div class="csr"><div><small>${X("svc_since")}</small><h2>${X("svc_cta")}</h2></div><div><p>${X("svc_stmt")}</p><a class="btn2" href="#contact">${X("band_btn")}</a></div></div></div></section>
+<section id="band"><div class="cs cut-tl-br rv"><div class="csl"><img src="${esc(C.home_img.shield)}" alt=""></div><div class="csr"><div><small>${X("svc_since")}</small><h2>${X("svc_cta")}</h2></div><div><p>${X("svc_stmt")}</p><a class="btn2" href="#contact">${X("band_btn")}</a></div></div></div></section>
 
 <div class="gz">
 <section id="about"><div class="stg"><div class="sl2">${stats.map((s,i)=>`<div class="sn rv"><b data-c="${s.n}" data-x="${s.x}" style="background-image:linear-gradient(#0b1f4b8c,#0b1f4b8c),url('${s.img}')">0</b><span>${esc(s.l)}</span></div>`).join("")}</div>
@@ -526,7 +529,7 @@ $("#top").innerHTML=`
 
 <section id="why"><div class="tg"><div class="tl cut-tr rv l"><div class="lb">${X("why_tag")||"Why choose us"}</div><h2>${X("why_title")}</h2><svg class="qm" viewBox="0 0 48 36" aria-hidden="true"><path fill="#17ade8" d="M0 36V18C0 7 5 1 15 0v6c-5 1-7 4-7 9h7v21zm27 0V18C27 7 32 1 42 0v6c-5 1-7 4-7 9h7v21z"/></svg>
  <div class="sl" id="sl">${why}</div><div class="dots" id="dots">${C.why.map((_,i)=>`<button class="${i?"":"on"}" data-n="${i}" aria-label="Point ${i+1}"></button>`).join("")}</div></div>
- <div class="tr cut-tl rv r" style="--d:.12s"><img src="/img/burj-arab.webp" alt="Dubai"></div></div></section>
+ <div class="tr cut-tl rv r" style="--d:.12s"><img src="${esc(C.home_img.about)}" alt="Dubai"></div></div></section>
 <section id="clients"><div class="wrap"><h2>${X("cl_title")}</h2></div><div class="mq"><div>${clients+clients+clients+clients}</div></div></section>
 
 <section id="branches"><div class="bw"><h2 class="h2">${X("branches_title")}</h2><p class="lead">${X("branches_sub")}</p>
@@ -537,7 +540,7 @@ $("#top").innerHTML=`
 <section id="contact"><div class="ct"><div class="dev rv l" aria-hidden="true"><div class="scr"></div></div>
  <div class="rv" style="--d:.1s"><h2 class="h2">${X("contact_title")}</h2><p class="lead">${X("contact_sub")}</p>
  <div class="ci"><div><small>${X("office_label")}</small>${X("office")}</div><div><small>${X("call_label")}</small><a href="${tel("phone1")}">${X("phone1")}</a> &nbsp;·&nbsp; <a href="${tel("phone2")}">${X("phone2")}</a></div><div><small>${X("email_label")}</small><a href="mailto:${esc(C.text.email1)}">${X("email1")}</a><br><a href="mailto:${esc(C.text.email2)}">${X("email2")}</a></div></div></div>
- <form class="fm rv r" id="fm" style="--d:.2s"><label>Name*<input name="Name" required autocomplete="name"></label><label>Mobile<input name="Mobile" type="tel" autocomplete="tel"></label><label>Email*<input name="Email" type="email" required autocomplete="email"></label><label>Device type<select name="Device"><option value="">Select</option><option>CCTV</option><option>Door access</option><option>PABX</option><option>Software</option><option>Other</option></select></label><label class="w">Subject<input name="Subject"></label><label class="w">Description<textarea name="Description" rows="3"></textarea></label><button>Send enquiry</button><small role="status"></small></form></div>${BL("contact")}</section>
+ ${formHtml("","fm rv r",' style="--d:.2s"')}</div>${BL("contact")}</section>
 
 <footer><div class="ft"><div class="fl2 cut-tr rv l"><img src="${esc(C.logo)}" alt="Topform Technologies"><h4>${X("office_label")}</h4><address style="font-style:normal">${X("office")}</address><a class="ph" href="${tel("phone1")}">${X("phone1")}</a><a class="ph" href="${tel("phone2")}">${X("phone2")}</a>
  <form class="sf" id="sf"><input name="First Name" placeholder="First Name" aria-label="First Name" autocomplete="given-name"><input name="Last Name" placeholder="Last Name" aria-label="Last Name" autocomplete="family-name"><input name="Email" type="email" required placeholder="Email" aria-label="Email" autocomplete="email"><input name="Company" placeholder="Company" aria-label="Company" autocomplete="organization"><button class="btn2">Subscribe</button><small role="status"></small></form></div>
@@ -566,11 +569,11 @@ const ddEl=$(".dd");if(ddEl){["mouseenter","focusin"].forEach(ev=>ddEl.addEventL
 
 // ---- services side panel ----
 const spData=[{t:"All services",d:C.text.svc_sub||"",pts:[],ov:1},...S.map((s,i)=>({t:s.title,d:s.desc,pts:Array.isArray(s.pts)?s.pts:[],blurb:s.blurb||"",slug:slug(s.title),bg:s.bg,img:s.img,inv:s.inv,i}))];
-document.body.insertAdjacentHTML("beforeend",`<div class="spbk" aria-hidden="true"></div><aside class="sp" id="sp" aria-label="Our services" aria-hidden="true"><div class="spb"><button class="sx" id="sx" type="button" aria-label="Close services panel">×</button><div class="spi" id="spi"><ul class="spl" id="spl">${spData.map((x,k)=>`<li style="--k:${k}"><button type="button" data-k="${k}"><span class="th"><img class="${x.inv?"inv":""}" src="${x.ov?"/img/shield.png":esc(x.img)}" alt=""></span><span>${esc(x.t)}</span></button></li>`).join("")}</ul><div class="spd" id="spd" aria-live="polite"><div class="spmw"><div class="spm cut-tr" id="spm"></div></div><h3 id="sph"></h3><p class="sd" id="spdesc"></p><div class="mx" id="spmx"></div><ul class="spp" id="sppts"></ul><div class="spa" id="spact"></div></div></div></div></aside>`);
+document.body.insertAdjacentHTML("beforeend",`<div class="spbk" aria-hidden="true"></div><aside class="sp" id="sp" aria-label="Our services" aria-hidden="true"><div class="spb"><button class="sx" id="sx" type="button" aria-label="Close services panel">×</button><div class="spi" id="spi"><ul class="spl" id="spl">${spData.map((x,k)=>`<li style="--k:${k}"><button type="button" data-k="${k}"><span class="th"><img class="${x.inv?"inv":""}" src="${x.ov?esc(C.home_img.shield):esc(x.img)}" alt=""></span><span>${esc(x.t)}</span></button></li>`).join("")}</ul><div class="spd" id="spd" aria-live="polite"><div class="spmw"><div class="spm cut-tr" id="spm"></div></div><h3 id="sph"></h3><p class="sd" id="spdesc"></p><div class="mx" id="spmx"></div><ul class="spp" id="sppts"></ul><div class="spa" id="spact"></div></div></div></div></aside>`);
 const spMd=t=>{const E=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");let h="",ul=0;String(t||"").split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith("- ")){if(!ul){h+="<ul>";ul=1}h+="<li>"+E(l.slice(2))+"</li>";return}if(ul){h+="</ul>";ul=0}h+=l.startsWith("## ")?"<h4>"+E(l.slice(3))+"</h4>":"<p>"+E(l)+"</p>"});if(ul)h+="</ul>";return h};
 const sp=$("#sp"),svb=$("#svb");let spCur=-1;
 const spShow=(k,force)=>{if(k===spCur&&!force)return;spCur=k;const x=spData[k];
- $("#spm").innerHTML=x.ov?`<img class="mi ico" src="/img/shield.png" alt="">`:x.bg?(isV(x.bg)?`<video class="mi" src="${esc(x.bg)}" autoplay muted loop playsinline></video>`:`<img class="mi" src="${esc(x.bg)}" alt="">`):`<img class="mi ico ${x.inv?"inv":""}" src="${esc(x.img)}" alt="">`;
+ $("#spm").innerHTML=x.ov?`<img class="mi ico" src="${esc(C.home_img.shield)}" alt="">`:x.bg?(isV(x.bg)?`<video class="mi" src="${esc(x.bg)}" autoplay muted loop playsinline></video>`:`<img class="mi" src="${esc(x.bg)}" alt="">`):`<img class="mi ico ${x.inv?"inv":""}" src="${esc(x.img)}" alt="">`;
  $("#sph").textContent=x.t;$("#spdesc").textContent=x.ov?x.d:(x.blurb||x.d);$("#spmx").innerHTML="";$("#sppts").innerHTML=x.pts.map(p=>`<li>${esc(p)}</li>`).join("");$("#spd").scrollTop=0;
  $("#spact").innerHTML=x.ov?`<a class="btn2" href="#contact">Request a quote</a>`:`<a class="btn2" href="#contact" data-s="${esc(x.t)}">Get a quote</a><a class="gh" href="/services#${x.slug}">View in page</a>`;
  $$("#spl button").forEach(b=>b.classList.toggle("on",+b.dataset.k===k));

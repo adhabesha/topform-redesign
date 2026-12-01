@@ -16,3 +16,5 @@ With them, every save/upload is committed to the repo (data/content.json, data/u
 New homepage: static/home-9.html at /home-9 (glass-panel hero, spinning shield, sky slideshow). Slideshow images: Admin > Images & media > "Home page hero".
 Files: main.go (server, admin API, uploads), static/index.html (site), static/admin.html (admin), static/defaults.js (default content),
 static/img (built-in images), data/ (saved content + uploads)
+
+Admin > Page editor: pick a page, edit its text and images with a live preview. Home page extra images (shield, counters, about picture) are under Images & media > "Home page: other images".

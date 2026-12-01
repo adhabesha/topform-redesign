@@ -59,7 +59,29 @@ window.DEFAULTS={
   "branches_sub": "Visit our branches to find the nearest one to you.",
   "footer": "Topform Technologies LLC · Dubai, UAE",
   "stats_head": "Securing the future of your business with innovative IT solutions",
-  "stats_btn": "Request a quote"
+  "stats_btn": "Request a quote",
+  "f_name": "Name",
+  "f_mobile": "Mobile",
+  "f_email": "Email",
+  "f_device": "Device type",
+  "f_subject": "Subject",
+  "f_desc": "Description",
+  "f_send": "Send enquiry",
+  "f_ok": "Thank you. We will contact you shortly.",
+  "f_err": "Could not send. Please call us.",
+  "sd_list_title": "Services List",
+  "sd_quote_title": "Request a quote",
+  "sd_get_quote": "Get a quote",
+  "sd_all": "All services",
+  "sd_call": "Call"
+ },
+ "home_img": {
+  "shield": "/img/shield.png",
+  "stat1": "/img/sky1.jpg",
+  "stat2": "/img/sky3.jpg",
+  "stat3": "/img/sky4.jpg",
+  "stat4": "/img/sky5.jpg",
+  "about": "/img/burj-arab.webp"
  },
  "spage": {
   "banner_title": "Our Services",
