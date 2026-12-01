@@ -71,7 +71,7 @@ nav.m>.dd:hover>a::after,nav.m>.dd:focus-within>a::after{border-top-color:var(--
 .frost svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 4px #0b1f4b66)}
 .frost .ln{fill:none;stroke:#fff;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .vfade{display:none;position:absolute;inset:auto 0 0;height:22%;z-index:2;background:linear-gradient(#fff0,var(--paper));pointer-events:none}
-.hin{position:relative;z-index:3;width:100%;max-width:1920px;margin:auto;padding:118px clamp(24px,7.5vw,150px) 96px;display:grid;grid-template-columns:minmax(300px,24vw) minmax(0,1fr);gap:clamp(28px,2.6vw,52px);align-items:center}
+.hin{position:relative;z-index:3;width:100%;max-width:1920px;margin:auto;padding:150px clamp(24px,7.5vw,150px) 96px;display:grid;grid-template-columns:minmax(300px,24vw) minmax(0,1fr);gap:clamp(28px,2.6vw,52px);align-items:center}
 .hl .ey{font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.015em;margin-bottom:26px;max-width:340px;line-height:1.35}
 .hl h1{font-weight:600;font-size:clamp(2.4rem,2.55vw + 1.1rem,3.9rem);line-height:1.04;letter-spacing:-.022em}
 .hl p{margin-top:26px;font-size:clamp(1.02rem,.5vw + .85rem,1.32rem);line-height:1.5;color:#1c2f5c;max-width:470px}
@@ -99,7 +99,7 @@ nav.m>.dd:hover>a::after,nav.m>.dd:focus-within>a::after{border-top-color:var(--
 @keyframes spin{to{transform:rotateY(360deg)}}
 
 @media(max-width:1279px){
- .hin{grid-template-columns:1fr;padding-top:124px;gap:48px}
+ .hin{grid-template-columns:1fr;padding-top:150px;gap:48px}
  .hl p,.hl .ey{max-width:620px}
  .panel{justify-self:center;width:min(100%,940px)}
 }
@@ -117,13 +117,14 @@ nav.m>.dd:hover>a::after,nav.m>.dd:focus-within>a::after{border-top-color:var(--
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spin{animation:none}.trk{animation:none}*{transition-duration:.01s!important}}
 
 /* floating actions */
-.fab{position:fixed;right:clamp(14px,1.6vw,28px);bottom:clamp(14px,2.6vw,40px);z-index:55;display:grid;gap:9px;justify-items:end}
+.fab{position:fixed;right:clamp(14px,1.6vw,28px);bottom:clamp(14px,2.6vw,40px);z-index:55;display:flex;align-items:center;gap:12px}
 .fab a{display:flex;align-items:center;gap:14px;height:52px;padding:0 26px;border-radius:12px 12px 0 12px;color:#fff;font-weight:800;font-size:.94rem;text-transform:uppercase;box-shadow:0 12px 30px #0b1f4b44;transition:transform .3s}
 .fab a:hover{transform:translateX(-4px)}
 .fab .a{background:linear-gradient(90deg,#1296da,#17ade8)}.fab .a img{height:34px;background:#fff;border-radius:50%;padding:5px}
-.fab .b{background:#0a5fb0;border-radius:12px 0 12px 12px;min-width:210px;justify-content:center}
 @media(max-width:700px){.fab .b{display:none}.fab a{height:46px;padding:0 18px;font-size:.82rem}}
-.wa{position:fixed;left:clamp(14px,1.6vw,28px);bottom:clamp(14px,2.6vw,40px);z-index:55;width:54px;height:54px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px #0006;transition:transform .3s}.wa:hover{transform:scale(1.08)}.wa svg{width:28px;fill:#fff}
+.wa{flex:none;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#0a5fb0,#17ade8);display:grid;place-items:center;box-shadow:0 12px 30px #0b1f4b55;transition:transform .3s,box-shadow .3s}
+.fab .wa{width:54px;height:54px;padding:0;gap:0;border-radius:50%;display:grid;place-items:center}
+.fab .wa:hover{transform:scale(1.08);box-shadow:0 14px 34px #17ade89c}.wa svg{width:28px;fill:#fff}
 
 /* ---------- shared ---------- */
 :root{--e:cubic-bezier(.2,.7,.2,1);--c:64px}
@@ -394,6 +395,7 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
 }
 @media(max-width:820px){
  #hero{clip-path:polygon(0 0,100% 0,100% 100%,64px 100%,0 calc(100% - 64px))}
+ .frost{display:none}
  .hin{display:flex;flex-direction:column;align-items:center;text-align:center;padding:96px 18px 92px;gap:0}
  .hl{display:contents}
  .hl .ey{order:1;max-width:none;margin:0 0 14px;font-size:.84rem}
@@ -411,12 +413,9 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
 }
 @media(max-width:700px){
  body{padding-bottom:80px}
- .fab{left:10px;right:10px;bottom:10px;display:flex;gap:10px;justify-items:stretch}
- .fab a{flex:1;min-width:0;justify-content:center;height:54px;padding:0 10px;gap:10px;font-size:.78rem;border-radius:14px}
- .fab .a{border-radius:14px 14px 14px 28px}
- .fab .b{display:flex!important;min-width:0;border-radius:14px 14px 28px 14px}
- .fab a:hover{transform:none}.fab .a img{height:28px}
- .wa,.spt{display:none}
+ .fab{left:10px;right:10px;bottom:10px;gap:10px;flex-direction:row-reverse}
+ .fab .a{flex:1;min-width:0;justify-content:center;height:54px;padding:0 14px;gap:10px;font-size:.84rem;border-radius:14px 14px 14px 28px}
+ .fab .a:hover{transform:none}.fab .a img{height:28px}
  #vid{padding-top:46px}
  .vg2{padding:0 14px}
  .abt{--c:58px;text-align:center;border-radius:24px;clip-path:polygon(var(--c) 0,100% 0,100% 100%,0 100%,0 var(--c));padding:66px 24px 46px}
@@ -459,8 +458,7 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
  <nav class="m" id="nv" aria-label="Main"></nav>
  <button class="bg" id="bg" aria-label="Menu" aria-expanded="false"><i></i></button>
 </header>
-<div class="fab"><a class="a" id="fa" href="#contact"><img src="/icon.png" alt=""><span id="fat"></span></a><a class="b" id="fb" target="_blank" rel="noopener"></a></div>
-<a class="wa" id="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+<div class="fab"><a class="wa" id="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a><a class="a" id="fa" href="#contact"><img src="/icon.png" alt=""><span id="fat"></span></a></div>
 <main id="top"></main>
 
 <script>(async()=>{
@@ -473,7 +471,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cal
 document.title=C.text.site_title||document.title;
 $("#hl").src=C.logo;const ic=document.querySelector('link[rel=icon]');if(C.icon)ic.href=C.icon;
 const S=C.services,N=S.length,yr=new Date().getFullYear(),since=2010,wa="https://wa.me/"+String(C.text.whatsapp).replace(/\D/g,"");
-$("#wa").href=wa;$("#fb").href=wa;$("#fb").textContent=C.text.contact_btn;$("#fat").textContent=C.text.quote_btn;
+$("#wa").href=wa;$("#fat").textContent=C.text.quote_btn;
 
 const svcMenu=`<div class="dd"><a href="/services" id="svb" aria-haspopup="true" aria-expanded="false">Services</a><div class="mm"><div class="mmi"><ul style="--r:${Math.ceil(S.length/2)}">${S.map(s=>`<li><a href="/services/${slug(s.title)}"><span class="th"><img class="${s.inv?"inv":""}" src="${esc(s.img)}" alt=""></span><span>${esc(s.title)}</span></a></li>`).join("")}</ul><a class="mall" href="/services">View all services<i>→</i></a></div></div></div>`;
 // nav
@@ -485,7 +483,7 @@ cl=cl.map(c=>Array.isArray(c)?{i:c[0],t:"Hardware & Office IT",img:S[c[0]].himg|
 const cell=c=>`<a class="cell" href="/services/${slug(S[c.i].title)}" title="${esc(c.t)}">${isV(c.img)?`<video src="${esc(c.img)}" autoplay muted loop playsinline></video>`:`<img src="${esc(c.img)}" alt="">`}<span>${esc(c.t)}</span></a>`;
 const L=8;let lay="";for(let k=0;k<14;k++)lay+=`<img src="/img/shield.png" alt="" style="--i:${k}" ${k&&k<13?'class="mid"':""}>`;
 const PATH="M30,0H372C405,0 418,66 462,66H638C682,66 695,0 728,0H1070Q1100,0 1100,30V370Q1100,400 1070,400H728C695,400 682,334 638,334H462C418,334 405,400 372,400H30Q0,400 0,370V30Q0,0 30,0Z";
-const FZT="M0,.3C.06,.2 .2,.1 .36,.05C.46,.02 .54,0 .62,0",FZ=FZT+"L0,0";
+const FZT="M0,.145C.1,.14 .22,.125 .3,.09C.4,.045 .5,.012 .62,0",FZ=FZT+"L0,0";
 const slides=(C.hero_slides||[]).filter(Boolean).length?C.hero_slides.filter(Boolean):DEF.hero_slides;
 
 const BL=p=>{const b=(C.blocks&&C.blocks[p])||[];return b.length?`<div class="wrap">${b.map(x=>x.type=="text"?`<section class="blk"><h2>${esc(x.title)}</h2><p>${esc(x.body)}</p></section>`:x.type=="media"?`<figure class="blk">${M(x.url)}</figure>`:x.type=="gallery"?`<section class="blk">${x.title?`<h2>${esc(x.title)}</h2>`:""}<div class="gal">${(x.urls||[]).map(M).join("")}</div></section>`:x.type=="cta"?`<section class="blk"><a class="cta" href="#${esc(x.target||"contact")}">${esc(x.label)}</a></section>`:"").join("")}</div>`:""};
@@ -568,20 +566,20 @@ const ddEl=$(".dd");if(ddEl){["mouseenter","focusin"].forEach(ev=>ddEl.addEventL
 
 // ---- services side panel ----
 const spData=[{t:"All services",d:C.text.svc_sub||"",pts:[],ov:1},...S.map((s,i)=>({t:s.title,d:s.desc,pts:Array.isArray(s.pts)?s.pts:[],blurb:s.blurb||"",slug:slug(s.title),bg:s.bg,img:s.img,inv:s.inv,i}))];
-document.body.insertAdjacentHTML("beforeend",`<div class="spbk" aria-hidden="true"></div><aside class="sp" id="sp" aria-label="Our services" aria-hidden="true"><div class="spb"><button class="sx" id="sx" type="button" aria-label="Close services panel">×</button><div class="spi" id="spi"><ul class="spl" id="spl">${spData.map((x,k)=>`<li style="--k:${k}"><button type="button" data-k="${k}"><span class="th"><img class="${x.inv?"inv":""}" src="${x.ov?"/img/shield.png":esc(x.img)}" alt=""></span><span>${esc(x.t)}</span></button></li>`).join("")}</ul><div class="spd" id="spd" aria-live="polite"><div class="spmw"><div class="spm cut-tr" id="spm"></div></div><h3 id="sph"></h3><p class="sd" id="spdesc"></p><div class="mx" id="spmx"></div><ul class="spp" id="sppts"></ul><div class="spa" id="spact"></div></div></div></div></aside><button class="spt" id="spt" type="button" aria-controls="sp" aria-expanded="false">Our services</button>`);
+document.body.insertAdjacentHTML("beforeend",`<div class="spbk" aria-hidden="true"></div><aside class="sp" id="sp" aria-label="Our services" aria-hidden="true"><div class="spb"><button class="sx" id="sx" type="button" aria-label="Close services panel">×</button><div class="spi" id="spi"><ul class="spl" id="spl">${spData.map((x,k)=>`<li style="--k:${k}"><button type="button" data-k="${k}"><span class="th"><img class="${x.inv?"inv":""}" src="${x.ov?"/img/shield.png":esc(x.img)}" alt=""></span><span>${esc(x.t)}</span></button></li>`).join("")}</ul><div class="spd" id="spd" aria-live="polite"><div class="spmw"><div class="spm cut-tr" id="spm"></div></div><h3 id="sph"></h3><p class="sd" id="spdesc"></p><div class="mx" id="spmx"></div><ul class="spp" id="sppts"></ul><div class="spa" id="spact"></div></div></div></div></aside>`);
 const spMd=t=>{const E=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");let h="",ul=0;String(t||"").split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith("- ")){if(!ul){h+="<ul>";ul=1}h+="<li>"+E(l.slice(2))+"</li>";return}if(ul){h+="</ul>";ul=0}h+=l.startsWith("## ")?"<h4>"+E(l.slice(3))+"</h4>":"<p>"+E(l)+"</p>"});if(ul)h+="</ul>";return h};
-const sp=$("#sp"),spt=$("#spt"),svb=$("#svb");let spCur=-1;
+const sp=$("#sp"),svb=$("#svb");let spCur=-1;
 const spShow=(k,force)=>{if(k===spCur&&!force)return;spCur=k;const x=spData[k];
  $("#spm").innerHTML=x.ov?`<img class="mi ico" src="/img/shield.png" alt="">`:x.bg?(isV(x.bg)?`<video class="mi" src="${esc(x.bg)}" autoplay muted loop playsinline></video>`:`<img class="mi" src="${esc(x.bg)}" alt="">`):`<img class="mi ico ${x.inv?"inv":""}" src="${esc(x.img)}" alt="">`;
  $("#sph").textContent=x.t;$("#spdesc").textContent=x.ov?x.d:(x.blurb||x.d);$("#spmx").innerHTML="";$("#sppts").innerHTML=x.pts.map(p=>`<li>${esc(p)}</li>`).join("");$("#spd").scrollTop=0;
  $("#spact").innerHTML=x.ov?`<a class="btn2" href="#contact">Request a quote</a>`:`<a class="btn2" href="#contact" data-s="${esc(x.t)}">Get a quote</a><a class="gh" href="/services#${x.slug}">View in page</a>`;
  $$("#spl button").forEach(b=>b.classList.toggle("on",+b.dataset.k===k));
  if(!calm){const d=$("#spd"),m=$("#spm");d.classList.remove("fl");m.classList.remove("fl");void d.offsetWidth;d.classList.add("fl");m.classList.add("fl")}};
-const spOpen=o=>{sp.classList.toggle("on",o);sp.setAttribute("aria-hidden",String(!o));document.body.classList.toggle("spo",o);spt.setAttribute("aria-expanded",String(o));
+const spOpen=o=>{sp.classList.toggle("on",o);sp.setAttribute("aria-hidden",String(!o));document.body.classList.toggle("spo",o);
  if(o){nv.classList.remove("open");bg.setAttribute("aria-expanded","false");if(spCur<0)spShow(0);setTimeout(()=>{if(sp.classList.contains("on"))$("#sx").focus({preventScroll:true})},450)}};
 svb.addEventListener("click",e=>{if(matchMedia("(max-width:1060px)").matches){e.preventDefault();svb.parentElement.classList.toggle("open");svb.setAttribute("aria-expanded",String(svb.parentElement.classList.contains("open")))}});
 [nv,$(".logo")].forEach(el=>el&&el.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a!==svb&&sp.classList.contains("on"))spOpen(false)}));
-spt.addEventListener("click",()=>spOpen(true));
+
 $("#sx").addEventListener("click",()=>spOpen(false));
 let sht;$$("#spl button").forEach(b=>{const k=+b.dataset.k;
  b.addEventListener("mouseenter",()=>{clearTimeout(sht);sht=setTimeout(()=>spShow(k),70)});
