@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Topform mobile + typography layer
+   Loaded AFTER the page styles on services, service and home-9.
+   Only touches type, spacing, header and the slide-in menu. No images.
+   ========================================================================== */
+
+/* ---------- typeface: Plus Jakarta Sans (one family, clear weight scale) ---------- */
+:root{
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);font-feature-settings:"kern","liga";text-rendering:optimizeLegibility;line-height:1.6}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,.h2{text-wrap:balance}
+p,li{text-wrap:pretty}
+
+/* headings were set in 300 (too thin for this face): give them real weight */
+.h2,.abt h2,.tcard .h2,.ct .h2,.ask .h2,.csr h2,.sr .h2,.tl h2,
+.sv-ban h1,.sv-himg h2,.sv-hcard h3,.sv-txt h2,.sd-main h2.sd-h{font-weight:500}
+.hl h1{font-weight:700}
+
+/* ---------- header, burger and slide-in menu (tablet + phone) ---------- */
+.nv-ov{display:none}
+@media(max-width:1060px){
+  header,header.sc{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff;padding:8px 16px;box-shadow:0 2px 18px #0b1f4b1a}
+  header .logo img,header.sc .logo img{height:38px}
+  body.inner header:not(.sc) .logo{padding:0;background:none;box-shadow:none}
+
+  .bg{position:relative;z-index:3;width:44px;height:44px;border-radius:12px;background:#0b1f4b0d;transition:background .3s}
+  .bg i,.bg i::before,.bg i::after{border-radius:2px;transition:top .3s var(--ease),transform .45s var(--ease),background .25s,width .3s var(--ease)}
+  .bg i{width:20px}.bg i::before,.bg i::after{width:20px}
+  .bg i::after{width:13px;left:auto;right:0}
+  .bg[aria-expanded="true"]{background:#0b1f4b12}
+  .bg[aria-expanded="true"] i{background:transparent}
+  .bg[aria-expanded="true"] i::before{top:0;transform:rotate(45deg)}
+  .bg[aria-expanded="true"] i::after{top:0;width:20px;transform:rotate(-45deg)}
+
+  /* dim layer sits inside the header so it also covers the logo bar */
+  .nv-ov{display:block;position:fixed;inset:0;z-index:0;background:#06183e80;opacity:0;visibility:hidden;
+    transition:opacity .45s ease,visibility 0s linear .45s;-webkit-tap-highlight-color:transparent}
+  body.nv-open .nv-ov{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+  body.nv-open{overflow:hidden;touch-action:none}
+
+  /* the drawer: full-height panel gliding in from the right */
+  nav.m{
+    position:fixed;z-index:2;inset:0 0 0 auto;width:min(86vw,380px);height:100vh;height:100dvh;max-height:none;
+    padding:84px 24px calc(28px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,#f4f8fd 0,#fff 160px);
+    border-radius:26px 0 0 26px;
+    box-shadow:-30px 0 70px #06183e47;
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    opacity:1;translate:none;transform:translateX(104%);visibility:hidden;
+    font-size:1rem;text-transform:none;letter-spacing:0;
+    transition:transform .55s var(--ease),visibility 0s linear .55s;
+  }
+  nav.m.open{translate:none;transform:none;visibility:visible;transition:transform .55s var(--ease),visibility 0s}
+
+  nav.m>a,nav.m>.dd>a{
+    display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:14px 2px;
+    font-size:1.06rem;font-weight:600;letter-spacing:-.005em;text-transform:none;color:var(--ink);
+    border-bottom:1px solid #0b1f4b12;
+  }
+  body.inner header:not(.sc) nav.m>a,body.inner header:not(.sc) nav.m>.dd>a{color:var(--ink);text-shadow:none}
+  nav.m>a:active,nav.m>.dd>a:active{color:var(--btn)}
+  .dd>a::after{margin-left:auto}
+
+  /* services accordion inside the drawer */
+  .mm{padding:0}
+  .mmi{padding:2px 0 8px;background:transparent}
+  .mm ul{gap:0}
+  .mm li a{padding:11px 4px;font-size:.92rem;font-weight:600;gap:12px;color:#2f3a52}
+  .mm li .th{width:34px;height:34px;border-radius:9px}
+  .mm li a:hover,.mm li a:focus-visible{transform:none}
+  .mall{margin:6px 0 2px;padding:12px 14px;font-size:.78rem}
+
+  /* call to action pinned under the links */
+  .nv-cta{display:flex;align-items:center;justify-content:center;margin-top:auto;min-height:52px;
+    border-radius:14px;background:linear-gradient(90deg,#0a7fc2,#17ade8);color:#fff;font-weight:700;
+    font-size:.95rem;box-shadow:0 12px 26px #0a7fc24d}
+  nav.m>a.nv-cta{justify-content:center;flex:none;border-bottom:0;color:#fff;margin-top:auto;padding:14px 20px}
+  nav.m>.nv-cta:active{color:#fff;filter:brightness(.95)}
+  nav.m>*:nth-last-child(2){margin-bottom:28px}
+  nav.m>*{flex:none}
+
+  /* staggered entrance for the links */
+  nav.m>*{opacity:0;transform:translateX(28px);transition:opacity .35s ease,transform .45s var(--ease)}
+  nav.m.open>*{opacity:1;transform:none}
+  nav.m.open>*:nth-child(1){transition-delay:.16s}
+  nav.m.open>*:nth-child(2){transition-delay:.21s}
+  nav.m.open>*:nth-child(3){transition-delay:.26s}
+  nav.m.open>*:nth-child(4){transition-delay:.31s}
+  nav.m.open>*:nth-child(5){transition-delay:.36s}
+  nav.m.open>*:nth-child(6){transition-delay:.41s}
+  nav.m.open>*:nth-child(7){transition-delay:.46s}
+}
+@media(prefers-reduced-motion:reduce){
+  nav.m,nav.m>*,.nv-ov,.bg i,.bg i::before,.bg i::after{transition-duration:.01s!important;transition-delay:0s!important}
+}
+
+/* ---------- phone type scale and spacing ---------- */
+@media(max-width:700px){
+  body{font-size:15px}
+
+  /* floating buttons: compact, no longer a full-width bar over the content */
+  .fab{left:auto;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));gap:8px;flex-direction:row-reverse}
+  .fab .a{flex:0 0 auto;height:46px;padding:0 16px 0 10px;gap:8px;font-size:.76rem;border-radius:23px}
+  .fab .a img{height:26px;padding:4px}
+  .wa{width:46px;height:46px}.wa svg{width:22px;height:22px}
+  body{padding-bottom:72px}
+
+  /* inner-page banner: smaller title, shorter diagonal, no clash with the cut */
+  .sv-ban{padding:92px 0 46px;min-height:0;clip-path:polygon(0 0,100% 0,100% 100%,34px 100%,0 calc(100% - 34px))}
+  .sv-ban h1{font-size:clamp(1.55rem,7vw,1.95rem);font-weight:600;line-height:1.14;letter-spacing:-.022em;max-width:100%;text-shadow:none}
+  .sv-ban .orb2{opacity:.28;width:58vw;right:-12vw;bottom:-8vw}
+  .sv-crumb{padding:12px 0 4px;font-size:.74rem}
+  .sv-crumb span{margin:0 4px}
+
+  /* services page */
+  .sv-hero{margin-top:6px}
+  .sv-himg{height:230px}
+  .sv-himg h2{font-size:clamp(1.35rem,6.2vw,1.7rem);font-weight:600;line-height:1.14;left:20px;max-width:86%}
+  .sv-hcard{padding:26px 22px 24px;margin:-34px 0 0 14px;width:calc(100% - 14px)}
+  .sv-hcard h3{font-size:1.2rem;font-weight:600;line-height:1.2}
+  .sv-hcard p,.sv-vtx p,.sv-txt p{font-size:.92rem;line-height:1.65}
+  .sv-vtx{padding:28px 22px}
+  .sv-txt h2{font-size:clamp(1.35rem,5.8vw,1.6rem);font-weight:600;line-height:1.15}
+  .sv-row{margin-bottom:46px}
+
+  /* service detail page */
+  .sd-wrap{padding:18px 0 64px;gap:28px;width:min(100% - 32px,1180px)}
+  .sd-img{aspect-ratio:1.65;border-radius:20px}
+  .sd-main h2.sd-h{font-size:clamp(1.35rem,5.9vw,1.6rem);font-weight:600;line-height:1.18;margin:24px 0 10px}
+  .sd-lead{font-size:.98rem;line-height:1.65}
+  .sd-body{margin-top:14px}
+  .sd-body p{font-size:.93rem;line-height:1.7}
+  .sd-body h3{margin:26px 0 2px;font-size:1.08rem;font-weight:700}
+  .sd-body li{font-size:.92rem;padding-left:32px}
+  .sd-cta{gap:10px;margin-top:28px}
+  .sd-card{padding:18px 14px 8px}.sd-card h3{font-size:1.02rem}
+  .sd-list a{font-size:.88rem;padding:12px 6px}
+  .sd-q{padding:22px 18px 20px}.sd-q h3{font-size:1.1rem}
+
+  /* home page */
+  .hin{padding:84px 18px 76px}
+  .hl .ey{font-size:.7rem;letter-spacing:.07em;margin-bottom:12px}
+  .hl h1{font-size:clamp(1.85rem,8.4vw,2.3rem);line-height:1.13;letter-spacing:-.026em}
+  .hl p{font-size:.98rem;line-height:1.6;margin-top:18px}
+  .hl .cta,.cta{height:50px;padding:0 26px;font-size:.84rem;margin-top:22px}
+  .panel{--H:min(54vw,210px);gap:8px}
+  .cell{min-height:54px;font-size:12.5px;font-weight:700}
+  .cell img,.cell video{height:32px}
+
+  .h2,.abt h2,.tcard .h2,.ct .h2{font-size:clamp(1.55rem,6.9vw,1.9rem);font-weight:600;line-height:1.16;letter-spacing:-.02em}
+  .ask .h2{font-size:1.65rem}
+  .csr h2{font-size:clamp(1.45rem,6.4vw,1.75rem);font-weight:600;line-height:1.18}
+  .tl h2{font-size:1.1rem;font-weight:600;line-height:1.32}
+  .sr .h2{font-size:clamp(1.5rem,6.6vw,1.85rem);font-weight:600;line-height:1.16}
+  .abt{padding:58px 22px 40px}
+  .abt p,.vtx p,.csr p,.sr p{font-size:.93rem;line-height:1.65}
+  .lb{font-size:.68rem}
+  .tile{min-height:392px;padding:22px 20px 22px}
+  .tile h3{font-size:1.32rem;font-weight:700;line-height:1.18}
+  .tile p{font-size:.88rem;line-height:1.6}
+  .tile .ic{height:104px;top:22px}
+  .tile .lm{height:40px;padding:0 20px;font-size:.74rem}
+  .ql a,.ql li{font-size:.95rem}
+  .sn b{font-size:clamp(3.4rem,17vw,4.4rem)}
+  .sn span{font-size:.95rem}
+  .sl h3,.why h3{font-size:1.15rem}
+
+  /* forms: 16px stops iOS from zooming in on focus */
+  .fm input,.fm select,.fm textarea,.sf input,.sd-q .fm input,.sd-q .fm select,.sd-q .fm textarea{font-size:16px;padding:12px 13px}
+  .fm label{font-size:.78rem}
+  .fm button,.sd-q .fm button{height:48px;font-size:.84rem}
+
+  /* footer */
+  footer{font-size:.84rem}
+  .fl2,.fr2{padding-left:22px;padding-right:22px}
+}
+
+/* very small phones */
+@media(max-width:360px){
+  .hl h1{font-size:1.75rem}
+  .sv-ban h1{font-size:1.45rem}
+  nav.m{width:92vw;padding-left:20px;padding-right:20px}
+}
+
+/* desktop: the hero text column is narrow by design, so keep the headline in proportion */
+@media(min-width:1061px){
+  .hl h1{font-size:clamp(2.1rem,1.7vw + 1rem,3.2rem);line-height:1.08}
+}

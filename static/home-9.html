@@ -5,7 +5,7 @@
 <meta name="description" content="CCTV, door access, PABX, software and IT security solutions in Dubai since 2010.">
 <link rel="icon" href="/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0b1f4b;--navy:#1a4a9e;--blue:#17ade8;--btn:#0a7fc2;--paper:#f1f5fa;--mute:#4a5a78;--sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -452,7 +452,7 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
  .fr2{padding:48px 24px 28px}
 }
 @media(prefers-reduced-motion:reduce){.rv{opacity:1}.rv.in,.tile.in .ph,.sn.in b{animation:none!important}.csl img,.orb img{animation:none}}
-</style><script src="/defaults.js"></script>
+</style><link rel="stylesheet" href="/mobile.css?v=1"><script src="/defaults.js"></script>
 </head><body>
 <header id="hd">
  <a class="logo" href="#top" aria-label="Topform Technologies home"><img id="hl" alt="Topform Technologies LLC"></a>
@@ -621,4 +621,5 @@ $$(".sl2 .sn").forEach((el,k)=>el.style.setProperty("--d",(k*.08)+"s"));
 const rvo=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rvo.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
 $$(".rv").forEach(el=>calm?el.classList.add("in"):rvo.observe(el));
 })();
-</script></body></html>
+</script><script src="/mobile.js?v=1" defer></script>
+</body></html>
