@@ -158,6 +158,20 @@ func logout(w http.ResponseWriter, r *http.Request) {
 
 func contentPath() string { return filepath.Join(dataDir, "content.json") }
 
+// withContent puts the saved site content straight into the page, so the page can draw at once instead of
+// waiting for a second request (which left an empty page on screen for a moment).
+func withContent(page []byte) []byte {
+	cmu.RLock()
+	c, err := os.ReadFile(contentPath())
+	cmu.RUnlock()
+	if err != nil || !json.Valid(c) {
+		c = []byte("{}")
+	}
+	c = bytes.ReplaceAll(c, []byte("<"), []byte("\\u003c"))
+	tag := append(append([]byte("<script>window.__SV="), c...), []byte("</script></head>")...)
+	return bytes.Replace(page, []byte("</head>"), tag, 1)
+}
+
 func getContent(w http.ResponseWriter, r *http.Request) {
 	cmu.RLock()
 	b, err := os.ReadFile(contentPath())
@@ -557,10 +571,7 @@ func secure(next http.Handler) http.Handler {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
-		h.Set("X-Frame-Options", "SAMEORIGIN")
-		if !strings.HasPrefix(r.URL.Path, "/uploads/") && !strings.HasPrefix(r.URL.Path, "/img/") {
-			h.Set("Cache-Control", "no-cache")
-		}
+		h.Set("X-Frame-Options", "DENY")
 		if strings.HasPrefix(r.URL.Path, "/admin") || strings.HasPrefix(r.URL.Path, "/api/admin") {
 			h.Set("X-Robots-Tag", "noindex, nofollow")
 			h.Set("Cache-Control", "no-store")
@@ -608,7 +619,8 @@ func main() {
 		}
 		return func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Write(b)
+			w.Header().Set("Cache-Control", "no-cache")
+			w.Write(withContent(b))
 		}
 	}
 	mux.HandleFunc("/home-1", homePage("home-1.html"))
