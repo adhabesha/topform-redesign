@@ -60,9 +60,6 @@ nav.m>.dd:hover>a::after,nav.m>.dd:focus-within>a::after{border-top-color:var(--
  .mm li a{padding:10px 4px;font-size:.86rem}.mall{margin-top:4px}
 }
 
-/* hide the empty page shell until the page has been drawn (falls back to visible after 4s) */
-body:not(.rd) header,body:not(.rd) .fab{visibility:hidden;animation:rdf 0s 4s forwards}
-@keyframes rdf{to{visibility:visible}}
 /* ---------- hero ---------- */
 #hero{position:relative;min-height:max(100svh,760px);display:grid;align-items:center;overflow:hidden;background:#9cc4ee;clip-path:polygon(0 0,100% 0,100% 100%,92px 100%,0 calc(100% - 92px))}
 .sky{position:absolute;inset:0;overflow:hidden}
@@ -78,6 +75,8 @@ body:not(.rd) header,body:not(.rd) .fab{visibility:hidden;animation:rdf 0s 4s fo
 .hl .ey{font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.015em;margin-bottom:26px;max-width:340px;line-height:1.35}
 .hl h1{font-weight:600;font-size:clamp(2.4rem,2.55vw + 1.1rem,3.9rem);line-height:1.04;letter-spacing:-.022em}
 .hl p{margin-top:26px;font-size:clamp(1.02rem,.5vw + .85rem,1.32rem);line-height:1.5;color:#1c2f5c;max-width:470px}
+.hbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.hb{display:inline-flex;align-items:center;gap:12px;height:46px;padding:0 26px;border-radius:12px;background:#5a8fd6;color:#fff;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 12px 26px #1a4a9a55,inset 0 1px 0 #ffffff55;transition:transform .25s,background .25s}.hb:hover{transform:translateY(-3px);background:#4a84d0}
+.hb.p{border-radius:999px;height:50px;padding:0 24px 0 20px}.hb.q{padding-left:6px}.hb .hci{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center}.hb .hci img{width:26px;height:24px;filter:brightness(0) invert(13%) sepia(90%) saturate(2600%) hue-rotate(205deg)}.hb svg.wi{width:26px;height:26px;fill:#fff}
 .cta{display:inline-flex;align-items:center;margin-top:40px;height:60px;padding:0 34px;border-radius:7px;background:var(--btn);color:#fff;font-weight:800;font-size:1rem;text-transform:uppercase;letter-spacing:.01em;box-shadow:0 14px 30px #0a7fc254;transition:background .3s,transform .3s}
 .cta:hover{background:var(--navy);transform:translateY(-2px)}
 
@@ -285,6 +284,7 @@ body{background:#eceef1}
 .fm input:focus,.fm select:focus,.fm textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #17ade833}
 .fm button{grid-column:1/-1;justify-self:end;height:40px;padding:0 28px;border-radius:7px;background:#09aaf0;color:#fff;font-weight:800;font-size:.82rem;text-transform:uppercase;transition:background .3s}.fm button:hover{background:#0a5fb0}
 .fm small{grid-column:1/-1;min-height:1.2em;color:#33425f}
+.fm{color-scheme:light}.fm input,.fm select,.fm textarea{color:#0b1f4b!important;-webkit-text-fill-color:#0b1f4b;caret-color:#0b1f4b;background:#fff;border-color:#9fb0c8}.fm ::placeholder{color:#5f6f8c;opacity:1;-webkit-text-fill-color:#5f6f8c}.fm select option{color:#0b1f4b;background:#fff}.fm input:-webkit-autofill,.fm textarea:-webkit-autofill{-webkit-text-fill-color:#0b1f4b;box-shadow:0 0 0 40px #fff inset}.fm label{color:#1d2b4a}.fm button{color:#fff}
 @media(max-width:1000px){.ct{grid-template-columns:1fr 1fr}.dev{display:none}}
 @media(max-width:700px){.ct{grid-template-columns:1fr}}@media(max-width:520px){.fm{grid-template-columns:1fr}}
 
@@ -404,7 +404,7 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
  .hl .ey{order:1;max-width:none;margin:0 0 14px;font-size:.84rem}
  .hl h1{order:2;font-size:clamp(2.3rem,9.4vw,3.4rem)}
  .hl p{order:4;max-width:520px;margin-top:26px;font-size:1.04rem}
- .hl .cta{order:5;margin-top:28px;height:54px;padding:0 30px}
+ .hl .hbs{order:5;margin-top:24px}.hb{width:100%;justify-content:center}
  .panel{--H:min(74vw,290px);order:3;position:relative;aspect-ratio:auto;container-type:normal;display:grid;grid-template-columns:1fr;gap:10px;width:min(81%,440px);margin:calc(var(--H)*.62 + 26px) auto 0;padding:calc(var(--H)*.4 + 16px) 15px 24px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
  .panel::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:-4.8%;right:-4.8%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpath%20d='M13%20.4H87Q95.6%20.4%2095.6%203V34L100%2038V62L95.6%2066V97Q95.6%2099.6%2087%2099.6H13Q4.4%2099.6%204.4%2097V66L0%2062V38L4.4%2034V3Q4.4%20.4%2013%20.4Z'%20fill='white'%20fill-opacity='.32'%20stroke='white'%20stroke-width='2.4'%20stroke-linejoin='round'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center/100% 100%;filter:drop-shadow(0 0 8px #ffffffb3) drop-shadow(0 3px 8px #0b1f4b33)}
  .pshape{display:none}
@@ -465,8 +465,8 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
 <main id="top"></main>
 
 <script>(async()=>{
-const DEF=window.DEFAULTS;let SV=window.__SV||null;if(!SV){SV={};try{const r=await fetch("/api/content",{cache:"no-store"});if(r.ok)SV=await r.json()}catch(e){}}
-const C=(o=>{const dm=t=>(DEF.services.find(x=>String(x.title).trim().toLowerCase()===String(t).trim().toLowerCase())||{});(o.services||[]).forEach(s=>{["more","head","blurb"].forEach(k=>{if(s[k]===undefined&&dm(s.title)[k])s[k]=dm(s.title)[k]})});return o})({...DEF,...SV,text:{...DEF.text,...(SV.text||{})},blocks:{...DEF.blocks,...(SV.blocks||{})},spage:{...DEF.spage,...(SV.spage||{})}});
+const DEF=window.DEFAULTS;let SV={};try{const r=await fetch("/api/content",{cache:"no-store"});if(r.ok)SV=await r.json()}catch(e){}
+const C=(o=>{const dm=t=>(DEF.services.find(x=>String(x.title).trim().toLowerCase()===String(t).trim().toLowerCase())||{});(o.services||[]).forEach(s=>{["more","head","blurb"].forEach(k=>{if(s[k]===undefined&&dm(s.title)[k])s[k]=dm(s.title)[k]})});return o})({...DEF,...SV,text:{...DEF.text,...(SV.text||{})},blocks:{...DEF.blocks,...(SV.blocks||{})},spage:{...DEF.spage,...(SV.spage||{})},home_img:{...DEF.home_img,...(SV.home_img||{})}});
 const slug=t=>String(t||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),X=k=>esc(C.text[k]),tel=k=>"tel:"+String(C.text[k]||"").replace(/[^\d+]/g,""),
 isV=u=>/\.(mp4|webm)(\?|$)/i.test(u),M=u=>isV(u)?`<video src="${esc(u)}" autoplay muted loop playsinline></video>`:`<img src="${esc(u)}" alt="" loading="lazy">`;
@@ -474,34 +474,36 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cal
 document.title=C.text.site_title||document.title;
 $("#hl").src=C.logo;const ic=document.querySelector('link[rel=icon]');if(C.icon)ic.href=C.icon;
 const S=C.services,N=S.length,yr=new Date().getFullYear(),since=2010,wa="https://wa.me/"+String(C.text.whatsapp).replace(/\D/g,"");
-$("#wa").href=wa;$("#fat").textContent=C.text.quote_btn;document.body.classList.add("rd");
+$("#wa").href=wa;$("#fat").textContent=C.text.quote_btn;
 
-const svcMenu=`<div class="dd"><a href="/services" id="svb" aria-haspopup="true" aria-expanded="false">Services</a><div class="mm"><div class="mmi"><ul style="--r:${Math.ceil(S.length/2)}">${S.map(s=>`<li><a href="/services/${slug(s.title)}"><span class="th"><img class="${s.inv?"inv":""}" src="${esc(s.img)}" alt=""></span><span>${esc(s.title)}</span></a></li>`).join("")}</ul><a class="mall" href="/services">View all services<i>→</i></a></div></div></div>`;
+const svcMenu=`<div class="dd"><a href="/services" id="svb" aria-haspopup="true" aria-expanded="false">${X("nav_services")}</a><div class="mm"><div class="mmi"><ul style="--r:${Math.ceil(S.length/2)}">${S.map(s=>`<li><a href="/services/${slug(s.title)}"><span class="th"><img class="${s.inv?"inv":""}" src="${esc(s.img)}" alt=""></span><span>${esc(s.title)}</span></a></li>`).join("")}</ul><a class="mall" href="/services">${X("svc_view_all")}<i>→</i></a></div></div></div>`;
 // nav
-$("#nv").innerHTML=`<a href="#top">Home</a>${svcMenu}<a href="#about">About</a><a href="#why">Why us</a><a href="#branches">Branches</a><a href="#contact">${X("get_in_touch")}</a>`;
+$("#nv").innerHTML=`<a href="#top">${X("nav_home")}</a>${svcMenu}<a href="#about">${X("nav_about")}</a><a href="#why">${X("nav_why")}</a><a href="#branches">${X("nav_branches")}</a><a href="#contact">${X("get_in_touch")}</a>`;
 
 // hero cells (8 in the glass panel: 4 left, 4 right)
 let cl=N==9?[0,1,2,3,4,5,[6,7],8]:S.slice(0,8).map((_,i)=>i);
-cl=cl.map(c=>Array.isArray(c)?{i:c[0],t:"Hardware & Office IT",img:S[c[0]].himg||S[c[1]].himg||S[c[1]].img}:{i:c,t:S[c].title,img:S[c].himg||S[c].img});
+cl=cl.map(c=>Array.isArray(c)?{i:(h=>h>=0?h:c[1])(S.findIndex(x=>/hardware/i.test(x.title))),t:"",img:""}:{i:c,t:S[c].title,img:S[c].himg||S[c].img});
+cl.forEach(c=>{c.t=S[c.i].title;c.img=S[c.i].himg||S[c.i].img});
 const cell=c=>`<a class="cell" href="/services/${slug(S[c.i].title)}" title="${esc(c.t)}">${isV(c.img)?`<video src="${esc(c.img)}" autoplay muted loop playsinline></video>`:`<img src="${esc(c.img)}" alt="">`}<span>${esc(c.t)}</span></a>`;
-const L=8;let lay="";for(let k=0;k<14;k++)lay+=`<img src="/img/shield.png" alt="" style="--i:${k}" ${k&&k<13?'class="mid"':""}>`;
+const L=8;let lay="";for(let k=0;k<14;k++)lay+=`<img src="${esc(C.home_img.shield)}" alt="" style="--i:${k}" ${k&&k<13?'class="mid"':""}>`;
 const PATH="M30,0H372C405,0 418,66 462,66H638C682,66 695,0 728,0H1070Q1100,0 1100,30V370Q1100,400 1070,400H728C695,400 682,334 638,334H462C418,334 405,400 372,400H30Q0,400 0,370V30Q0,0 30,0Z";
 const FZT="M0,.145C.1,.14 .22,.125 .3,.09C.4,.045 .5,.012 .62,0",FZ=FZT+"L0,0";
 const slides=(C.hero_slides||[]).filter(Boolean).length?C.hero_slides.filter(Boolean):DEF.hero_slides;
 
+const formHtml=(subject,cls,attr)=>{const t=k=>esc(C.text[k]||""),f=(k,star)=>t(k)+(star?"*":"");return `<form class="${cls||"fm"}" id="fm"${attr||""}><label>${f("f_name",1)}<input name="Name" required placeholder="${f("f_name",1)}" autocomplete="name"></label><label>${f("f_mobile")}<input name="Mobile" type="tel" placeholder="${f("f_mobile")}" autocomplete="tel"></label><label>${f("f_email",1)}<input name="Email" type="email" required placeholder="${f("f_email",1)}" autocomplete="email"></label><label>${f("f_device")}<select name="Device"><option value="">${f("f_device")}</option>${String(C.text.f_opts||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label class="w">${f("f_subject")}<input name="Subject" placeholder="${f("f_subject")}" value="${esc(subject||"")}"></label><label class="w">${f("f_desc")}<textarea name="Description" rows="3" placeholder="${f("f_desc")}"></textarea></label><button>${t("f_send")}</button><small role="status"></small></form>`};
 const BL=p=>{const b=(C.blocks&&C.blocks[p])||[];return b.length?`<div class="wrap">${b.map(x=>x.type=="text"?`<section class="blk"><h2>${esc(x.title)}</h2><p>${esc(x.body)}</p></section>`:x.type=="media"?`<figure class="blk">${M(x.url)}</figure>`:x.type=="gallery"?`<section class="blk">${x.title?`<h2>${esc(x.title)}</h2>`:""}<div class="gal">${(x.urls||[]).map(M).join("")}</div></section>`:x.type=="cta"?`<section class="blk"><a class="cta" href="#${esc(x.target||"contact")}">${esc(x.label)}</a></section>`:"").join("")}</div>`:""};
 const why=C.why.map((w,i)=>`<article class="${i?"":"on"}"><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p></article>`).join("");
 const clients=C.clients.map(u=>`<div class="cc">${M(u)}</div>`).join("");
 const ask=(C.ask||[]).map(a=>`<li><a href="${esc(a.href||"#contact")}"><span>${esc(a.q)}</span><i>›</i></a></li>`).join("");
 
 const T=(k,d)=>C.text[k]?esc(C.text[k]):d,lc=[0,2,4,6].filter(i=>i<N),rc=S.map((_,i)=>i).filter(i=>!lc.includes(i));
-const stats=[{n:yr-since,x:"+",l:"Years serving the UAE",img:"/img/sky1.jpg"},{n:C.branches.length,x:"",l:"Branches",img:"/img/sky3.jpg"},{n:N,x:"",l:"Services under one roof",img:"/img/sky4.jpg"},{n:100,x:"%",l:"Result-oriented service",img:"/img/sky5.jpg"}];
-const tile=(s,i,cut)=>{const ph=s.bg?(isV(s.bg)?`<video class="ph" src="${esc(s.bg)}" autoplay muted loop playsinline></video>`:`<div class="ph" style="background-image:url('${encodeURI(s.bg).replace(/'/g,"%27")}')"></div>`):"",ic=ph?"":`<img class="ic ${s.inv?"inv":""}" src="${esc(s.img)}" alt="">`;return `<a class="tile rv${cut?" cut-tr":""}" id="svc-${i}" href="/services/${slug(s.title)}" data-s="${esc(s.title)}" style="--h:${205+(i%5)*6};--o:${i}">${ph}${ic}<span class="go">→</span><div class="tt"><h3>${esc(s.title)}</h3><p>${esc(s.blurb||s.desc)}</p><span class="lm">Learn more</span></div></a>`};
+const stats=[{n:yr-since,x:"+",l:C.text.st1_l,img:C.home_img.stat1},{n:C.branches.length,x:"",l:C.text.st2_l,img:C.home_img.stat2},{n:N,x:"",l:C.text.st3_l,img:C.home_img.stat3},{n:parseInt(C.text.st4_n)||100,x:"%",l:C.text.st4_l,img:C.home_img.stat4}];
+const tile=(s,i,cut)=>{const ph=s.bg?(isV(s.bg)?`<video class="ph" src="${esc(s.bg)}" autoplay muted loop playsinline></video>`:`<div class="ph" style="background-image:url('${encodeURI(s.bg).replace(/'/g,"%27")}')"></div>`):"",ic=ph?"":`<img class="ic ${s.inv?"inv":""}" src="${esc(s.img)}" alt="">`;return `<a class="tile rv${cut?" cut-tr":""}" id="svc-${i}" href="/services/${slug(s.title)}" data-s="${esc(s.title)}" style="--h:${205+(i%5)*6};--o:${i}">${ph}${ic}<span class="go">→</span><div class="tt"><h3>${esc(s.title)}</h3><p>${esc(s.blurb||s.desc)}</p><span class="lm">${X("learn_more")}</span></div></a>`};
 $("#top").innerHTML=`
 <section id="hero"><div class="sky"><div class="trk" style="--dur:${slides.length*22}s">${[...slides,...slides].map(u=>`<i style="background-image:url('${encodeURI(u)}')"></i>`).join("")}</div></div>
  <div class="frost" aria-hidden="true"><div class="fz"></div><svg viewBox="0 0 1 1" preserveAspectRatio="none"><defs><clipPath id="fzc" clipPathUnits="objectBoundingBox"><path d="${FZ}Z"/></clipPath><filter id="fgl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs><path class="ln" d="${FZT}" stroke-width="9" stroke-opacity=".5" filter="url(#fgl)"/><path class="ln" d="${FZT}" stroke-width="2.5"/><path class="ln" d="${FZT}" stroke-width="1.5" stroke-opacity=".6" transform="translate(0 .018)"/></svg></div><div class="vfade"></div>
  <div class="hin">
-  <div class="hl"><div class="ey">${X("loader_tagline")}</div><h1>${X("hero_title")}</h1><p>${X("hero_sub")}</p><a class="cta" href="#contact">${X("hero_cta")}</a></div>
+  <div class="hl"><div class="ey">${X("loader_tagline")}</div><h1>${X("hero_title")}</h1><p>${X("hero_sub")}</p><div class="hbs"><a class="hb" href="#contact">Request a free demo</a><a class="hb p" href="${wa}" target="_blank" rel="noopener"><svg class="wi" viewBox="0 0 32 32"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.4 1.7 6.3L3 29l7.4-1.9a12.6 12.6 0 0 0 5.6 1.3c7 0 12.6-5.6 12.6-12.5S23 3 16 3zm6.300 17.600c-.3.800-1.600 1.500-2.200 1.600-.6.100-1.300.100-2.100-.1-.5-.2-1.200-.4-2-.8-3.500-1.500-5.800-5-6-5.300-.2-.3-1.400-1.900-1.400-3.600 0-1.700.9-2.500 1.200-2.900.3-.3.700-.4.900-.4h.7c.2 0 .5-.1.800.6l1 2.500c.1.200.1.400 0 .6l-.4.600-.6.700c-.2.200-.4.400-.2.800.2.400 1 1.600 2.100 2.600 1.500 1.300 2.700 1.700 3.100 1.900.4.200.6.200.9-.1.200-.3 1-1.100 1.300-1.500.3-.4.500-.3.900-.2l2.400 1.100c.4.200.6.300.7.500.1.200.1 1-.2 1.800z"/></svg>Free consultancy</a><a class="hb p q" href="#contact"><span class="hci"><img src="${esc(C.icon)}" alt=""></span>Get a free quote</a></div></div>
   <div class="panel">
    <svg class="pshape" viewBox="0 0 1100 400" aria-hidden="true"><defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient></defs><path d="${PATH}" fill="url(#pf)"/><path d="${PATH}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${PATH}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12" vector-effect="non-scaling-stroke" transform="translate(550 200) scale(.985 .94) translate(-550 -200)"/></svg>
    <div class="wing l">${cl.slice(0,4).map(cell).join("")}</div>
@@ -514,14 +516,14 @@ $("#top").innerHTML=`
  <div class="sh rv l"><div class="vb cut-tr" id="vb"><img src="${esc(C.video&&C.video.poster||"/img/video-poster.jpg")}" alt="">${(C.video&&(C.video.src||C.video.url))?`<button class="pl" id="plb" aria-label="Play video"></button>`:""}</div></div>
  <div class="abt rv r" style="--d:.12s"><div class="lb">${X("video_tag")}</div><h2>${X("video_title")}</h2><p>${X("video_p")}</p><h3>${X("video_b")}</h3><a class="btn2" href="#about">${X("video_btn")}</a></div></div></section>
 
-<section id="ask"><div class="ask"><div class="rv"><h2 class="h2">${X("ask_title")}</h2><ul class="ql">${ask}</ul></div><div class="orb rv" style="--d:.15s"><img src="/img/shield.png" alt="Topform shield"></div></div></section>
+<section id="ask"><div class="ask"><div class="rv"><h2 class="h2">${X("ask_title")}</h2><ul class="ql">${ask}</ul></div><div class="orb rv" style="--d:.15s"><img src="${esc(C.home_img.shield)}" alt="Topform shield"></div></div></section>
 
 <section id="services"><div class="hts">
  <div class="col a" id="ca"><div class="tcard cut-tr rv"><div class="lb">${X("svc_tag")}</div><h2 class="h2">${X("svc_title")}</h2></div>${lc.map((i,k)=>tile(S[i],i,k==0)).join("")}</div>
  <div class="col b" id="cb"><p class="intro rv" style="--d:.1s">${X("svc_sub")}</p>${rc.map(i=>tile(S[i],i,false)).join("")}</div></div>
  <p class="chips-t">${X("tags_title")}</p><div class="chips">${C.tags.slice(0,10).map(t=>`<span>${esc(t)}</span>`).join("")}</div>${BL("services")}</section>
 
-<section id="band"><div class="cs cut-tl-br rv"><div class="csl"><img src="/img/shield.png" alt=""></div><div class="csr"><div><small>${X("svc_since")}</small><h2>${X("svc_cta")}</h2></div><div><p>${X("svc_stmt")}</p><a class="btn2" href="#contact">${X("band_btn")}</a></div></div></div></section>
+<section id="band"><div class="cs cut-tl-br rv"><div class="csl"><img src="${esc(C.home_img.shield)}" alt=""></div><div class="csr"><div><small>${X("svc_since")}</small><h2>${X("svc_cta")}</h2></div><div><p>${X("svc_stmt")}</p><a class="btn2" href="#contact">${X("band_btn")}</a></div></div></div></section>
 
 <div class="gz">
 <section id="about"><div class="stg"><div class="sl2">${stats.map((s,i)=>`<div class="sn rv"><b data-c="${s.n}" data-x="${s.x}" style="background-image:linear-gradient(#0b1f4b8c,#0b1f4b8c),url('${s.img}')">0</b><span>${esc(s.l)}</span></div>`).join("")}</div>
@@ -529,7 +531,7 @@ $("#top").innerHTML=`
 
 <section id="why"><div class="tg"><div class="tl cut-tr rv l"><div class="lb">${X("why_tag")||"Why choose us"}</div><h2>${X("why_title")}</h2><svg class="qm" viewBox="0 0 48 36" aria-hidden="true"><path fill="#17ade8" d="M0 36V18C0 7 5 1 15 0v6c-5 1-7 4-7 9h7v21zm27 0V18C27 7 32 1 42 0v6c-5 1-7 4-7 9h7v21z"/></svg>
  <div class="sl" id="sl">${why}</div><div class="dots" id="dots">${C.why.map((_,i)=>`<button class="${i?"":"on"}" data-n="${i}" aria-label="Point ${i+1}"></button>`).join("")}</div></div>
- <div class="tr cut-tl rv r" style="--d:.12s"><img src="/img/burj-arab.webp" alt="Dubai"></div></div></section>
+ <div class="tr cut-tl rv r" style="--d:.12s"><img src="${esc(C.home_img.about)}" alt="Dubai"></div></div></section>
 <section id="clients"><div class="wrap"><h2>${X("cl_title")}</h2></div><div class="mq"><div>${clients+clients+clients+clients}</div></div></section>
 
 <section id="branches"><div class="bw"><h2 class="h2">${X("branches_title")}</h2><p class="lead">${X("branches_sub")}</p>
@@ -540,15 +542,15 @@ $("#top").innerHTML=`
 <section id="contact"><div class="ct"><div class="dev rv l" aria-hidden="true"><div class="scr"></div></div>
  <div class="rv" style="--d:.1s"><h2 class="h2">${X("contact_title")}</h2><p class="lead">${X("contact_sub")}</p>
  <div class="ci"><div><small>${X("office_label")}</small>${X("office")}</div><div><small>${X("call_label")}</small><a href="${tel("phone1")}">${X("phone1")}</a> &nbsp;·&nbsp; <a href="${tel("phone2")}">${X("phone2")}</a></div><div><small>${X("email_label")}</small><a href="mailto:${esc(C.text.email1)}">${X("email1")}</a><br><a href="mailto:${esc(C.text.email2)}">${X("email2")}</a></div></div></div>
- <form class="fm rv r" id="fm" style="--d:.2s"><label>Name*<input name="Name" required autocomplete="name"></label><label>Mobile<input name="Mobile" type="tel" autocomplete="tel"></label><label>Email*<input name="Email" type="email" required autocomplete="email"></label><label>Device type<select name="Device"><option value="">Select</option><option>CCTV</option><option>Door access</option><option>PABX</option><option>Software</option><option>Other</option></select></label><label class="w">Subject<input name="Subject"></label><label class="w">Description<textarea name="Description" rows="3"></textarea></label><button>Send enquiry</button><small role="status"></small></form></div>${BL("contact")}</section>
+ ${formHtml("","fm rv r",' style="--d:.2s"')}</div>${BL("contact")}</section>
 
 <footer><div class="ft"><div class="fl2 cut-tr rv l"><img src="${esc(C.logo)}" alt="Topform Technologies"><h4>${X("office_label")}</h4><address style="font-style:normal">${X("office")}</address><a class="ph" href="${tel("phone1")}">${X("phone1")}</a><a class="ph" href="${tel("phone2")}">${X("phone2")}</a>
- <form class="sf" id="sf"><input name="First Name" placeholder="First Name" aria-label="First Name" autocomplete="given-name"><input name="Last Name" placeholder="Last Name" aria-label="Last Name" autocomplete="family-name"><input name="Email" type="email" required placeholder="Email" aria-label="Email" autocomplete="email"><input name="Company" placeholder="Company" aria-label="Company" autocomplete="organization"><button class="btn2">Subscribe</button><small role="status"></small></form></div>
- <div class="fr2 cut-tl rv r" style="--d:.1s"><div class="fc"><div><b>Company</b><a href="#about">About</a><a href="#services">Services</a><a href="#why">Why us</a><a href="#branches">Branches</a></div>
- <div><b>Services</b>${S.slice(0,9).map((s,i)=>`<a href="/services/${slug(s.title)}">${esc(s.title)}</a>`).join("")}</div>
- <div><b>Get in touch</b><a href="mailto:${esc(C.text.email1)}">${X("email1")}</a><a href="mailto:${esc(C.text.email2)}">${X("email2")}</a><a href="${tel("phone2")}">${X("phone2")}</a><a href="${tel("phone1")}">${X("phone1")}</a></div>
- <div><b>Quick links</b><a href="#contact">Request a quote</a><a href="${wa}" target="_blank" rel="noopener">WhatsApp us</a></div></div>
- <div class="cp"><span>© ${yr} ${X("footer")}</span><span>Secure · Connect · Power</span></div></div></div></footer>`;
+ <form class="sf" id="sf"><input name="First Name" placeholder="${X("ft_first")}" aria-label="${X("ft_first")}" autocomplete="given-name"><input name="Last Name" placeholder="${X("ft_last")}" aria-label="${X("ft_last")}" autocomplete="family-name"><input name="Email" type="email" required placeholder="${X("ft_email")}" aria-label="${X("ft_email")}" autocomplete="email"><input name="Company" placeholder="${X("ft_company_ph")}" aria-label="${X("ft_company_ph")}" autocomplete="organization"><button class="btn2">${X("ft_sub")}</button><small role="status"></small></form></div>
+ <div class="fr2 cut-tl rv r" style="--d:.1s"><div class="fc"><div><b>${X("ft_company")}</b><a href="#about">${X("nav_about")}</a><a href="#services">${X("nav_services")}</a><a href="#why">${X("nav_why")}</a><a href="#branches">${X("nav_branches")}</a></div>
+ <div><b>${X("ft_services")}</b>${S.slice(0,9).map((s,i)=>`<a href="/services/${slug(s.title)}">${esc(s.title)}</a>`).join("")}</div>
+ <div><b>${X("ft_touch")}</b><a href="mailto:${esc(C.text.email1)}">${X("email1")}</a><a href="mailto:${esc(C.text.email2)}">${X("email2")}</a><a href="${tel("phone2")}">${X("phone2")}</a><a href="${tel("phone1")}">${X("phone1")}</a></div>
+ <div><b>${X("ft_quick")}</b><a href="#contact">${X("ft_quote")}</a><a href="${wa}" target="_blank" rel="noopener">${X("ft_wa")}</a></div></div>
+ <div class="cp"><span>© ${yr} ${X("footer")}</span><span>${X("ft_tag")}</span></div></div></div></footer>`;
 
 // video play
 const plb=$("#plb");if(plb)plb.onclick=()=>{const v=C.video,u=v.src||v.url,vb=$("#vb");let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/),vm=u.match(/vimeo\.com\/(\d+)/);
@@ -569,13 +571,13 @@ const ddEl=$(".dd");if(ddEl){["mouseenter","focusin"].forEach(ev=>ddEl.addEventL
 
 // ---- services side panel ----
 const spData=[{t:"All services",d:C.text.svc_sub||"",pts:[],ov:1},...S.map((s,i)=>({t:s.title,d:s.desc,pts:Array.isArray(s.pts)?s.pts:[],blurb:s.blurb||"",slug:slug(s.title),bg:s.bg,img:s.img,inv:s.inv,i}))];
-document.body.insertAdjacentHTML("beforeend",`<div class="spbk" aria-hidden="true"></div><aside class="sp" id="sp" aria-label="Our services" aria-hidden="true"><div class="spb"><button class="sx" id="sx" type="button" aria-label="Close services panel">×</button><div class="spi" id="spi"><ul class="spl" id="spl">${spData.map((x,k)=>`<li style="--k:${k}"><button type="button" data-k="${k}"><span class="th"><img class="${x.inv?"inv":""}" src="${x.ov?"/img/shield.png":esc(x.img)}" alt=""></span><span>${esc(x.t)}</span></button></li>`).join("")}</ul><div class="spd" id="spd" aria-live="polite"><div class="spmw"><div class="spm cut-tr" id="spm"></div></div><h3 id="sph"></h3><p class="sd" id="spdesc"></p><div class="mx" id="spmx"></div><ul class="spp" id="sppts"></ul><div class="spa" id="spact"></div></div></div></div></aside>`);
+document.body.insertAdjacentHTML("beforeend",`<div class="spbk" aria-hidden="true"></div><aside class="sp" id="sp" aria-label="Our services" aria-hidden="true"><div class="spb"><button class="sx" id="sx" type="button" aria-label="Close services panel">×</button><div class="spi" id="spi"><ul class="spl" id="spl">${spData.map((x,k)=>`<li style="--k:${k}"><button type="button" data-k="${k}"><span class="th"><img class="${x.inv?"inv":""}" src="${x.ov?esc(C.home_img.shield):esc(x.img)}" alt=""></span><span>${esc(x.t)}</span></button></li>`).join("")}</ul><div class="spd" id="spd" aria-live="polite"><div class="spmw"><div class="spm cut-tr" id="spm"></div></div><h3 id="sph"></h3><p class="sd" id="spdesc"></p><div class="mx" id="spmx"></div><ul class="spp" id="sppts"></ul><div class="spa" id="spact"></div></div></div></div></aside>`);
 const spMd=t=>{const E=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");let h="",ul=0;String(t||"").split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith("- ")){if(!ul){h+="<ul>";ul=1}h+="<li>"+E(l.slice(2))+"</li>";return}if(ul){h+="</ul>";ul=0}h+=l.startsWith("## ")?"<h4>"+E(l.slice(3))+"</h4>":"<p>"+E(l)+"</p>"});if(ul)h+="</ul>";return h};
 const sp=$("#sp"),svb=$("#svb");let spCur=-1;
 const spShow=(k,force)=>{if(k===spCur&&!force)return;spCur=k;const x=spData[k];
- $("#spm").innerHTML=x.ov?`<img class="mi ico" src="/img/shield.png" alt="">`:x.bg?(isV(x.bg)?`<video class="mi" src="${esc(x.bg)}" autoplay muted loop playsinline></video>`:`<img class="mi" src="${esc(x.bg)}" alt="">`):`<img class="mi ico ${x.inv?"inv":""}" src="${esc(x.img)}" alt="">`;
+ $("#spm").innerHTML=x.ov?`<img class="mi ico" src="${esc(C.home_img.shield)}" alt="">`:x.bg?(isV(x.bg)?`<video class="mi" src="${esc(x.bg)}" autoplay muted loop playsinline></video>`:`<img class="mi" src="${esc(x.bg)}" alt="">`):`<img class="mi ico ${x.inv?"inv":""}" src="${esc(x.img)}" alt="">`;
  $("#sph").textContent=x.t;$("#spdesc").textContent=x.ov?x.d:(x.blurb||x.d);$("#spmx").innerHTML="";$("#sppts").innerHTML=x.pts.map(p=>`<li>${esc(p)}</li>`).join("");$("#spd").scrollTop=0;
- $("#spact").innerHTML=x.ov?`<a class="btn2" href="#contact">Request a quote</a>`:`<a class="btn2" href="#contact" data-s="${esc(x.t)}">Get a quote</a><a class="gh" href="/services#${x.slug}">View in page</a>`;
+ $("#spact").innerHTML=x.ov?`<a class="btn2" href="#contact">${X("ft_quote")}</a>`:`<a class="btn2" href="#contact" data-s="${esc(x.t)}">${X("svc_get_quote")}</a><a class="gh" href="/services#${x.slug}">${X("svc_view_page")}</a>`;
  $$("#spl button").forEach(b=>b.classList.toggle("on",+b.dataset.k===k));
  if(!calm){const d=$("#spd"),m=$("#spm");d.classList.remove("fl");m.classList.remove("fl");void d.offsetWidth;d.classList.add("fl");m.classList.add("fl")}};
 const spOpen=o=>{sp.classList.toggle("on",o);sp.setAttribute("aria-hidden",String(!o));document.body.classList.toggle("spo",o);
