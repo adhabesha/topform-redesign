@@ -634,6 +634,7 @@ func main() {
 	mux.HandleFunc("/home-8", homePage("home-8.html"))
 	// services list (like the reference page) and one page per service
 	mux.HandleFunc("/services", homePage("services.html"))
+	mux.HandleFunc("/contact", homePage("contact.html"))
 	servicePage := homePage("service.html")
 	mux.HandleFunc("/services/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.Trim(r.URL.Path, "/") == "services" {
