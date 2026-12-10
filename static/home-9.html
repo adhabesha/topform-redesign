@@ -439,27 +439,27 @@ body.spo .logo{background:#fffffff2;border-radius:14px;padding:5px 12px;box-shad
  .fr2{padding:48px 24px 28px}
 }
 /* ---------- floating Contact us button + flyout ---------- */
-.cu{position:fixed;right:clamp(14px,1.6vw,28px);bottom:clamp(14px,2.6vw,40px);z-index:58;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
-.cu-btn{position:relative;display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 28px 0 20px;border-radius:999px;color:#fff;font-weight:800;font-size:.9rem;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(90deg,#0a5fb0,#17ade8,#0a8fd8,#0a5fb0);background-size:300% 100%;isolation:isolate;box-shadow:0 14px 34px #0a5fb066;animation:cushift 5s linear infinite,cuglow 2.6s ease-in-out infinite;transition:transform .3s var(--e)}
-.cu-btn svg{width:24px;height:24px;flex:none}
-.cu-btn::before{content:"";position:absolute;inset:-5px;border-radius:inherit;background:inherit;filter:blur(15px);opacity:.6;z-index:-1}
-.cu-ring{position:absolute;inset:0;border-radius:inherit;border:2px solid #8fe0ff;pointer-events:none;animation:curing 2.6s ease-out infinite}
-.cu-btn:hover,.cu-btn:focus-visible{outline:0;transform:translateY(-3px) scale(1.04)}
-.cu.on .cu-btn{animation-play-state:paused,paused}
+.cu{position:fixed;right:clamp(14px,1.6vw,28px);bottom:clamp(14px,2.6vw,40px);z-index:58;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.cu-bw{display:block;filter:drop-shadow(0 6px 12px #0a5fb066) drop-shadow(0 0 8px #17ade855);animation:cuglow 2.6s ease-in-out infinite}
+.cu-btn{--c:14px;display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 18px 0 14px;border-radius:12px;color:#fff;font-weight:800;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,#0a5fb0,#17ade8,#0a8fd8,#0a5fb0);background-size:300% 100%;clip-path:polygon(var(--c) 0,100% 0,100% 100%,0 100%,0 var(--c));animation:cushift 5s linear infinite;transition:transform .3s var(--e)}
+.cu-btn svg{width:18px;height:18px;flex:none}
+.cu-btn:hover,.cu-btn:focus-visible{outline:0;transform:translateY(-2px)}
 @keyframes cushift{to{background-position:300% 0}}
-@keyframes cuglow{0%,100%{box-shadow:0 14px 34px #0a5fb066,0 0 22px #17ade866}50%{box-shadow:0 18px 48px #17ade8aa,0 0 42px #17ade899}}
-@keyframes curing{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.28,1.7);opacity:0}}
-.cu-fly{display:grid;gap:10px;justify-items:end;pointer-events:none}
+@keyframes cuglow{0%,100%{filter:drop-shadow(0 6px 12px #0a5fb066) drop-shadow(0 0 8px #17ade855)}50%{filter:drop-shadow(0 8px 18px #17ade8aa) drop-shadow(0 0 20px #17ade8cc)}}
+.cu.on .cu-bw{animation-play-state:paused}
+.cu-fly{display:grid;gap:8px;justify-items:end;pointer-events:none;filter:drop-shadow(0 10px 18px #0b1f4b2e)}
 .cu.on .cu-fly{pointer-events:auto}
-.cu-it{display:flex;align-items:center;gap:14px;width:min(330px,calc(100vw - 32px));padding:12px 18px 12px 12px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 18px 44px #0b1f4b33;opacity:0;transform:translateY(26px) scale(.9);transform-origin:bottom right;transition:opacity .3s,transform .5s var(--e),box-shadow .3s;transition-delay:calc(var(--k)*.06s)}
+.cu-it{--c:14px;position:relative;display:flex;align-items:center;gap:10px;width:min(268px,calc(100vw - 32px));padding:8px 14px 8px 8px;border-radius:12px;background:#fff;color:var(--ink);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);opacity:0;transform:translateY(20px) scale(.92);transform-origin:bottom right;transition:opacity .3s,transform .45s var(--e),background .25s;transition-delay:calc(var(--k)*.06s)}
+.cu-it::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--blue);box-shadow:0 0 10px 2px #17ade8aa;opacity:0;transition:opacity .25s}
 .cu.on .cu-it{opacity:1;transform:none}
-.cu.on .cu-it:hover,.cu.on .cu-it:focus-visible{outline:0;transform:translateX(-5px);box-shadow:0 18px 44px #17ade873,0 0 0 2px #17ade8;transition-delay:0s}
-.cu-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0a5fb0,#17ade8);box-shadow:0 0 18px #17ade866}
-.cu-ic svg{width:23px;height:23px}.cu-ic svg.w{fill:#fff}
-.cu-tx b{display:block;font-size:.93rem;line-height:1.2}.cu-tx small{display:block;margin-top:3px;font-size:.76rem;color:var(--mute);line-height:1.3}
+.cu.on .cu-it:hover,.cu.on .cu-it:focus-visible{outline:0;transform:translateX(-4px);background:linear-gradient(90deg,#e4f5ff,#fff 80%);transition-delay:0s}
+.cu.on .cu-it:hover::before,.cu.on .cu-it:focus-visible::before{opacity:1}
+.cu-ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#0a5fb0,#17ade8);box-shadow:0 0 12px #17ade855}
+.cu-ic svg{width:18px;height:18px}.cu-ic svg.w{fill:#fff}
+.cu-tx b{display:block;font-size:.8rem;line-height:1.2}.cu-tx small{display:block;margin-top:2px;font-size:.68rem;color:var(--mute);line-height:1.25}
 body:not(.rd) .cu{visibility:hidden;animation:rdf 0s 4s forwards}
-@media(max-width:700px){.cu{right:12px;bottom:12px}.cu-btn{height:54px;padding:0 24px 0 18px;font-size:.84rem}}
-@media(prefers-reduced-motion:reduce){.cu-btn,.cu-ring{animation:none}}
+@media(max-width:700px){.cu{right:12px;bottom:12px}.cu-btn{height:40px;padding:0 16px 0 12px;font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){.cu-bw,.cu-btn{animation:none}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1}.rv.in,.tile.in .ph,.sn.in b{animation:none!important}.csl img,.orb img{animation:none}}
 </style><script src="/defaults.js"></script>
 </head><body>
@@ -490,7 +490,7 @@ document.body.classList.add("rd");
   head:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="12.5" width="4" height="6.5" rx="1.6"/><rect x="17" y="12.5" width="4" height="6.5" rx="1.6"/><path d="M19 19c0 1.7-1.8 2.5-4.5 2.5H13"/></svg>'};
  const it=[{l:CF.demo_label,n:CF.demo_note,h:CF.demo_link||"/contact?topic=demo",i:ico.demo},{l:CF.consult_label,n:CF.consult_note,h:wl,i:ico.wa,x:1},{l:CF.quote_label,n:CF.quote_note,h:CF.quote_link||"/contact?topic=quote",i:ico.quote}];
  const box=$("#cu");if(!box)return;
- box.innerHTML=`<div class="cu-fly" id="cufly" role="menu" aria-hidden="true">${it.map((x,k)=>`<a role="menuitem" class="cu-it" style="--k:${2-k}" href="${esc(x.h)}"${x.x?' target="_blank" rel="noopener"':""}><span class="cu-ic">${x.i}</span><span class="cu-tx"><b>${esc(x.l)}</b><small>${esc(x.n)}</small></span></a>`).join("")}</div><button class="cu-btn" id="cub" type="button" aria-expanded="false" aria-controls="cufly"><span class="cu-ring"></span>${ico.head}<span>${esc(CF.button_label||"Contact us")}</span></button>`;
+ box.innerHTML=`<div class="cu-fly" id="cufly" role="menu" aria-hidden="true">${it.map((x,k)=>`<a role="menuitem" class="cu-it" style="--k:${2-k}" href="${esc(x.h)}"${x.x?' target="_blank" rel="noopener"':""}><span class="cu-ic">${x.i}</span><span class="cu-tx"><b>${esc(x.l)}</b><small>${esc(x.n)}</small></span></a>`).join("")}</div><span class="cu-bw"><button class="cu-btn" id="cub" type="button" aria-expanded="false" aria-controls="cufly">${ico.head}<span>${esc(CF.button_label||"Contact us")}</span></button></span>`;
  const set=o=>{box.classList.toggle("on",o);$("#cub").setAttribute("aria-expanded",String(o));$("#cufly").setAttribute("aria-hidden",String(!o))};
  $("#cub").addEventListener("click",e=>{e.stopPropagation();set(!box.classList.contains("on"))});
  document.addEventListener("click",e=>{if(!e.target.closest("#cu"))set(false)});
@@ -524,7 +524,7 @@ $("#top").innerHTML=`
 <section id="hero"><div class="sky"><div class="trk" style="--dur:${slides.length*22}s">${[...slides,...slides].map(u=>`<i style="background-image:url('${encodeURI(u)}')"></i>`).join("")}</div></div>
  <div class="frost" aria-hidden="true"><div class="fz"></div><svg viewBox="0 0 1 1" preserveAspectRatio="none"><defs><clipPath id="fzc" clipPathUnits="objectBoundingBox"><path d="${FZ}Z"/></clipPath><filter id="fgl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs><path class="ln" d="${FZT}" stroke-width="9" stroke-opacity=".5" filter="url(#fgl)"/><path class="ln" d="${FZT}" stroke-width="2.5"/><path class="ln" d="${FZT}" stroke-width="1.5" stroke-opacity=".6" transform="translate(0 .018)"/></svg></div><div class="vfade"></div>
  <div class="hin">
-  <div class="hl"><div class="ey">${X("loader_tagline")}</div><h1>${X("hero_title")}</h1><p>${X("hero_sub")}</p><a class="cta" href="#contact">${X("hero_cta")}</a></div>
+  <div class="hl"><div class="ey">${X("loader_tagline")}</div><h1>${X("hero_title")}</h1><p>${X("hero_sub")}</p></div>
   <div class="panel">
    <svg class="pshape" viewBox="0 0 1100 400" aria-hidden="true"><defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient></defs><path d="${PATH}" fill="url(#pf)"/><path d="${PATH}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${PATH}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12" vector-effect="non-scaling-stroke" transform="translate(550 200) scale(.985 .94) translate(-550 -200)"/></svg>
    <div class="wing l">${cl.slice(0,4).map(cell).join("")}</div>
