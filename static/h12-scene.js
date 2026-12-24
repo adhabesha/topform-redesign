@@ -23,8 +23,8 @@ const rig=new THREE.Group(),ball=new THREE.Group();rig.add(ball);scene.add(rig);
 ball.add(new THREE.Mesh(geo,mat(ballF)));
 const noise=`float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 /* three drifting cloud shells */
-const clouds=[[1.008,.32,.06],[1.03,.24,.14],[1.075,.18,.1]].map(([s,a,w],i)=>{const m=new THREE.Mesh(geo,mat(noise+`void main(){vec3 p=o*${2.4+i}.+t*.05;float c=ns(p)*.6+ns(p*2.3)*.3+ns(p*5.)*.1;gl_FragColor=vec4(1.,1.,1.,smoothstep(.52,.82,c)*a);}`,a,{transparent:true,depthWrite:false}));m.scale.setScalar(s);m.userData.w=w;rig.add(m);return m});
-const halo=new THREE.Mesh(geo,mat(`void main(){float f=pow(max(0.,-dot(normalize(n),normalize(v))),2.5);gl_FragColor=vec4(.85,.95,1.,f*a);}`,1.1,{side:THREE.BackSide,transparent:true,depthWrite:false}));halo.scale.setScalar(1.22);rig.add(halo);
+const clouds=[[1.008,.32,.06],[1.03,.24,.14],[1.075,.18,.1]].map(([s,a,w],i)=>{const m=new THREE.Mesh(geo,mat(noise+`void main(){vec3 p=o*${(2.4+i).toFixed(2)}+t*.05;float c=ns(p)*.6+ns(p*2.3)*.3+ns(p*5.)*.1;gl_FragColor=vec4(1.,1.,1.,smoothstep(.52,.82,c)*a);}`,a,{transparent:true,depthWrite:false}));m.scale.setScalar(s);m.userData.w=w;rig.add(m);return m});
+const halo=new THREE.Mesh(geo,mat(`void main(){float f=pow(max(0.,-dot(normalize(n),normalize(v))),2.5);gl_FragColor=vec4(.85,.95,1.,f*a);}`,.75,{side:THREE.BackSide,transparent:true,depthWrite:false}));halo.scale.setScalar(1.22);rig.add(halo);
 /* dots: radar pings on the ball, motes and sparkles around */
 function dots(n,pos,color,size,ring,parent){const p=new Float32Array(n*3),q=new Float32Array(n);for(let i=0;i<n;i++){p.set(pos(),i*3);q[i]=Math.random()}
 const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.BufferAttribute(p,3));G.setAttribute("q",new THREE.BufferAttribute(q,1));
@@ -33,7 +33,7 @@ vertexShader:`attribute float q;uniform float t,s;varying float k;void main(){k=
 fragmentShader:`uniform vec3 c;varying float k;void main(){float d=length(gl_PointCoord-.5)*2.;float a=${ring?"(smoothstep(.12,0.,abs(d-k))*(1.-k)+smoothstep(.2,0.,d))":"smoothstep(1.,0.,d)*abs(sin(k*6.283))"};gl_FragColor=vec4(c,a);}`});
 const P=new THREE.Points(G,m);parent.add(P);return P}
 const onBall=()=>{const v=new THREE.Vector3().randomDirection().multiplyScalar(1.02);return[v.x,v.y,v.z]},around=()=>[(Math.random()-.5)*16,(Math.random()-.5)*8,(Math.random()-.5)*5];
-const pings=dots(60,onBall,"#ffc24d",18,true,ball);dots(320,around,"#ffffff",9,false,scene);dots(500,around,"#e8f4ff",3,false,scene);
+const pings=dots(60,onBall,"#ffc24d",18,true,ball);dots(160,around,"#ffffff",7,false,scene);dots(260,around,"#e8f4ff",3,false,scene);
 /* mirror reflection and soft shadow */
 const mirror=new THREE.Mesh(geo,mat(ballF,.24,{transparent:true,depthWrite:false}));scene.add(mirror);
 const sc=document.createElement("canvas");sc.width=sc.height=128;const x=sc.getContext("2d"),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(40,60,110,.55)");gr.addColorStop(1,"rgba(40,60,110,0)");x.fillStyle=gr;x.fillRect(0,0,128,128);
@@ -43,15 +43,15 @@ let W=0,Hh=0,mx=0,my=0,cur=0;
 function size(){W=cv.clientWidth;Hh=cv.clientHeight;R.setSize(W,Hh,false);comp.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();
 const ia=sky.width/sky.height,k=cam.aspect/ia;bg.repeat.set(Math.min(k,1),Math.min(1/k,1));bg.offset.set((1-bg.repeat.x)/2,(1-bg.repeat.y)/2)}
 addEventListener("resize",size);size();addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-/* scroll keyframes: page progress, x, y, scale. Huge and low, swings left then right, settles at the CTA */
-const K=[[0,0,-.95,1.3],[.2,-.72,-.15,1],[.42,.7,0,.8],[.65,-.65,.1,.65],[.83,.6,0,.75],[1,0,-.25,1.05]];
-const at=p=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const a=K[i],b=K[i+1];let k=Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0])));k=k*k*(3-2*k);return[1,2,3].map(j=>a[j]+(b[j]-a[j])*k)};
+/* page progress, x (of half width), y and radius (of half height), tilt: huge like the template's Earth */
+const K=[[0,0,-1.5,1.2,-.88],[.18,-.62,-.25,1.05,-.1],[.42,.6,-.15,.95,0],[.64,-.6,-.1,.9,.05],[.83,.55,-.1,.9,0],[1,0,-.15,1.02,-.05]];
+const at=p=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const a=K[i],b=K[i+1];let k=Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0])));k=k*k*(3-2*k);return[1,2,3,4].map(n=>a[n]+(b[n]-a[n])*k)};
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,start=performance.now();
 (function frame(now=start){const t=calm?0:(now-start)/1000,max=document.documentElement.scrollHeight-innerHeight;
 cur+=((max>0?scrollY/max:0)-cur)*(calm?1:.07);
-const [fx,fy,s]=at(cur),h=2.91,fit=Math.min(1,cam.aspect*1.15),r=1.55*s*fit,rise=calm?0:Math.max(0,1-t/1.6)**3;
-rig.position.set(fx*h*cam.aspect*.85,fy*h+Math.sin(t*1.2)*.07-rise*3,0);rig.scale.setScalar(r);
-ball.rotation.set(.08+my*.25,Math.sin(t*.35)*.3+mx*.5+Math.sin(cur*Math.PI*5)*.45,0);
+const [fx,fy,fr,tilt]=at(cur),h=2.91,r=fr*h*Math.min(1,cam.aspect*1.25),rise=calm?0:Math.max(0,1-t/1.6)**3;
+rig.position.set(fx*h*cam.aspect,fy*h+(fr*h-r)*Math.max(0,1-cur/.18)+Math.sin(t*1.2)*.07-rise*3,0);rig.scale.setScalar(r);
+ball.rotation.set(tilt+my*.12,Math.sin(t*.35)*.18+mx*.3,0);
 clouds.forEach(c=>c.rotation.y=t*c.userData.w);pings.rotation.y=t*.03;
 const floor=Math.min(-1.7,rig.position.y-r*1.12);
 shadow.position.set(rig.position.x,floor,0);shadow.scale.setScalar(r);
