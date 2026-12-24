@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Topform website: going live on your company server</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 20px;line-height:1.6;color:#1b2333}h1{color:#0a4a9a}h2{margin-top:2.2em;color:#0a4a9a;border-bottom:2px solid #d6e4f5;padding-bottom:.2em}h3{color:#16396b}pre{background:#0f1b33;color:#e8f1ff;padding:14px 16px;border-radius:8px;overflow:auto;font-size:.88rem}code{background:#eef3fa;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}th,td{border:1px solid #cfd9e8;padding:7px 10px;vertical-align:top;text-align:left}th{background:#eaf2fc}blockquote{background:#f3f8ff;border-left:4px solid #17ade8;margin:1em 0;padding:.4em 1em}</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Topform website: going live on your company
+server</h1>
+</header>
+<h1 id="topform-website-going-live-on-your-company-server">Topform
+website: going live on your company server</h1>
+<p>This guide assumes you know nothing about servers. Follow the parts
+in order. Every command can be copied and pasted.</p>
+<p><strong>The whole job in one picture</strong></p>
+<ol type="1">
+<li>On your own Windows PC you run <strong>one command</strong>. It
+uploads the update to GitHub, downloads everything from GitHub (code,
+your saved text, your pictures), checks it, and builds <strong>one
+package</strong>.</li>
+<li>You copy that package to the company server.</li>
+<li>On the server you run <strong>one installer</strong> that asks you
+only two questions (website address, admin password).</li>
+<li>You open the website’s admin, type in your email settings, and you
+are live.</li>
+</ol>
+<hr />
+<h2 id="part-0.-what-you-need-before-you-start">Part 0. What you need
+before you start</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>You need</th>
+<th>Why</th>
+<th>Who gives it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A <strong>server</strong> (a computer that stays on all the time)
+with Windows Server or Linux (Ubuntu/Debian)</td>
+<td>The website runs there</td>
+<td>IT department</td>
+</tr>
+<tr class="even">
+<td><strong>Administrator</strong> access to that server (Windows:
+administrator login; Linux: a user that can use <code>sudo</code>)</td>
+<td>To install</td>
+<td>IT department</td>
+</tr>
+<tr class="odd">
+<td>A way to copy a file to the server (Remote Desktop, a shared folder,
+or <code>scp</code>)</td>
+<td>To move the package</td>
+<td>IT department</td>
+</tr>
+<tr class="even">
+<td>For a public website: a <strong>domain name</strong> (for example
+www.yourcompany.com) and permission to change its DNS</td>
+<td>So people can reach the site</td>
+<td>Whoever manages your domain / IT</td>
+</tr>
+<tr class="odd">
+<td>Internet access <strong>from</strong> the server (to download one
+small program, Caddy, for HTTPS)</td>
+<td>Automatic HTTPS</td>
+<td>IT department</td>
+</tr>
+<tr class="even">
+<td>Your <strong>email account details</strong> (see Part 6)</td>
+<td>To receive enquiries</td>
+<td>IT department / email provider</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Copy this message and send it to your IT team</strong> (it
+saves time):</p>
+<blockquote>
+<p>Hello. We are installing our company website (a single program, about
+20 MB, no database). Please confirm: 1. Which operating system will the
+server run (Windows Server which version / Ubuntu which version)? 2.
+Please give me administrator access to the server, and a way to copy a
+file onto it. 3. Public website: please open <strong>inbound ports 80
+and 443</strong> from the internet to this server (port-forward on the
+firewall if the server is on the internal network), and tell me the
+server’s <strong>public IP address</strong>. 4. Please create a DNS
+<strong>A record</strong> for our website name (and <code>www</code>)
+pointing to that public IP. (Internal-only website: tell me the server
+name instead.) 5. The server must be able to reach the internet
+(outbound) to download the free “Caddy” HTTPS program, and to send email
+on port 587. 6. Email: which SMTP server, port and login should the
+website use to send enquiry emails to info@topformtechnologies.com?</p>
+</blockquote>
+<hr />
+<h2 id="part-1.-one-time-setup-on-your-windows-pc-5-minutes">Part 1.
+One-time setup on your Windows PC (5 minutes)</h2>
+<p>You only do this once. You need <strong>Git</strong> and
+<strong>Go</strong> installed on the PC where you run the command.</p>
+<ol type="1">
+<li>Click Start, type <strong>PowerShell</strong>, press Enter.</li>
+<li>Paste these two lines (press Enter after each). Say
+<strong>Yes</strong> if Windows asks permission.</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>winget install <span class="op">--</span>id Git<span class="op">.</span><span class="fu">Git</span> <span class="op">-</span>e</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>winget install <span class="op">--</span>id GoLang<span class="op">.</span><span class="fu">Go</span> <span class="op">-</span>e</span></code></pre></div>
+<ol start="3" type="1">
+<li><strong>Close PowerShell and open it again.</strong> Then
+check:</li>
+</ol>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>git <span class="op">--</span>version</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>go version</span></code></pre></div>
+<p>You should see two version lines, for example
+<code>git version 2.4x</code> and <code>go version go1.2x</code>. If you
+get “not recognized”, the install did not finish: close and reopen
+PowerShell, or ask IT to install Git and Go (Go version 1.22 or
+newer).</p>
+<hr />
+<h2
+id="part-2.-the-one-command-update-github-build-the-deployment-package">Part
+2. The ONE command (update + GitHub + build the deployment package)</h2>
+<ol type="1">
+<li>Save these two files together in your <strong>Downloads</strong>
+folder: <code>topform-update-v22.zip</code> and
+<code>RUN-ME.ps1</code>.</li>
+<li>Open PowerShell and paste this single command:</li>
+</ol>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>powershell <span class="op">-</span>ExecutionPolicy Bypass <span class="op">-</span>File <span class="st">&quot;$env:USERPROFILE\Downloads\RUN-ME.ps1&quot;</span></span></code></pre></div>
+<p>(If your project is not in
+<code>C:\Users\&lt;you&gt;\topform-redesign</code>, add
+<code>-Project "D:\the\folder"</code> at the end.)</p>
+<p><strong>What it does by itself, with a message for each of 5
+steps</strong></p>
+<ol type="1">
+<li>Finds the update and your project folder.</li>
+<li>Downloads the newest files from GitHub first (so it never overwrites
+newer work).</li>
+<li>Puts the update into your project. It never touches your
+<code>data</code> folder.</li>
+<li>Uploads the update to GitHub (so GitHub always matches what you
+deploy).</li>
+<li>Builds the package: checks the program, compiles it for Windows and
+Linux, downloads <strong>your saved content and pictures from
+GitHub</strong> into a <code>data</code> folder, adds the installers and
+this guide, and zips everything.</li>
+</ol>
+<p>It takes about 2 to 5 minutes. When it finishes you will see green
+text:</p>
+<pre><code>DONE. The deployment package is ready:
+  Folder : C:\Users\&lt;you&gt;\topform-release
+  Windows server file : C:\Users\&lt;you&gt;\topform-release.zip
+  Linux server file   : C:\Users\&lt;you&gt;\topform-release.tar.gz</code></pre>
+<p><strong>If it stops with red text</strong> the message tells you what
+to do. The common ones:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>'git' is not installed</code> /
+<code>'go' is not installed</code></td>
+<td>Run the install command it prints, close and reopen PowerShell, run
+the command again</td>
+</tr>
+<tr class="even">
+<td><code>I could not find topform-update-v22.zip</code></td>
+<td>Put the zip in the same folder as RUN-ME.ps1</td>
+</tr>
+<tr class="odd">
+<td><code>Your project folder has unsaved changes</code></td>
+<td>Ask for help, or run
+<code>git -C "$env:USERPROFILE\topform-redesign" stash</code> and run
+again</td>
+</tr>
+<tr class="even">
+<td>A login window or <code>Authentication failed</code> when
+uploading</td>
+<td>Sign in to GitHub in the window that opens (the same account you
+always use), then run again</td>
+</tr>
+<tr class="odd">
+<td><code>The program check failed</code> or
+<code>Building ... failed</code> with Go error lines</td>
+<td>Stop. Copy all the red/white error lines and send them to me.
+Nothing was deployed</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-3.-copy-the-package-to-the-server">Part 3. Copy the package
+to the server</h2>
+<p>Use the file that matches the server:
+<strong><code>topform-release.zip</code> for Windows</strong>,
+<strong><code>topform-release.tar.gz</code> for Linux</strong>.</p>
+<p><strong>Windows server, using Remote Desktop</strong></p>
+<ol type="1">
+<li>Click Start on your PC, type <strong>Remote Desktop
+Connection</strong>, open it.</li>
+<li>Click <strong>Show Options</strong>, then the <strong>Local
+Resources</strong> tab, then <strong>More…</strong>, tick
+<strong>Drives</strong> (or your C: drive), OK.</li>
+<li>Type the server name or IP in <strong>Computer</strong>, click
+Connect, sign in with the administrator account.</li>
+<li>On the server open File Explorer, go to <strong>This PC</strong>.
+Your PC’s drives appear (for example <code>C on YOURPC</code>). Copy
+<code>topform-release.zip</code> from <code>Users\&lt;you&gt;</code> to
+the server’s <code>C:\</code>. (Alternatively select the file on your
+PC, press Ctrl+C, click inside the server window and press Ctrl+V.)</li>
+<li>On the server, right-click <code>topform-release.zip</code>, choose
+<strong>Extract All…</strong>, extract to
+<code>C:\topform-release</code>.</li>
+</ol>
+<p><strong>Linux server, using PowerShell on your PC</strong></p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>scp <span class="st">&quot;$env:USERPROFILE\topform-release.tar.gz&quot;</span> YOURUSER@SERVER<span class="op">-</span>ADDRESS<span class="op">:/</span>tmp<span class="op">/</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ssh YOURUSER@SERVER<span class="op">-</span>ADDRESS</span></code></pre></div>
+<p>Then on the server:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/topform-release <span class="kw">&amp;&amp;</span> <span class="fu">tar</span> <span class="at">-xzf</span> /tmp/topform-release.tar.gz <span class="at">-C</span> ~/topform-release <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/topform-release</span></code></pre></div>
+<hr />
+<h2 id="part-4a.-install-on-a-windows-server">Part 4A. Install on a
+Windows server</h2>
+<ol type="1">
+<li>On the server click Start, type <strong>PowerShell</strong>,
+<strong>right-click</strong> it and choose <strong>Run as
+administrator</strong>.</li>
+<li>Paste these lines:</li>
+</ol>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\topform<span class="op">-</span>release</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Set-ExecutionPolicy</span> <span class="op">-</span>Scope <span class="kw">Process</span> <span class="op">-</span>ExecutionPolicy Bypass <span class="op">-</span>Force</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\install<span class="op">-</span>windows<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<ol start="3" type="1">
+<li>Answer the two questions:
+<ul>
+<li><strong>Domain name</strong>: type your website address, for example
+<code>www.yourcompany.com</code>. For several names type them with a
+space between. <strong>Press Enter with nothing typed</strong> if the
+site is only for your internal network.</li>
+<li><strong>Admin password</strong>: choose a long password (10+
+characters). Write it in your password manager. You type it twice.</li>
+</ul></li>
+<li>Wait about 30 seconds. At the end you should see green text:
+<strong>“The website is running (health check answered
+‘ok’).”</strong></li>
+</ol>
+<p>What the installer did for you: created <code>C:\topform</code>,
+copied the program and your content, saved your settings in
+<code>C:\topform\config.env</code> (readable only by administrators),
+made the site start automatically whenever the server restarts (and
+restart itself if it ever stops), scheduled a <strong>daily backup at 3
+am</strong> (kept 30 days), opened the firewall ports, and, if you gave
+a domain, downloaded Caddy and set up automatic HTTPS.</p>
+<p>Test on the server: open a browser and go to
+<code>http://localhost/</code> (internal site) or, for a domain with
+HTTPS, follow Part 5 first.</p>
+<h2 id="part-4b.-install-on-a-linux-server">Part 4B. Install on a Linux
+server</h2>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/topform-release</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash install-linux.sh</span></code></pre></div>
+<p>Answer the two questions exactly as in 4A (domain name or Enter;
+admin password twice). At the end you should see <strong>“The website is
+running.”</strong> The installer created <code>/opt/topform</code>, a
+service that starts on boot and restarts if it stops, a nightly backup
+at 3 am, and (with a domain) Caddy with automatic HTTPS.</p>
+<hr />
+<h2
+id="part-5.-make-the-website-reachable-by-its-name-public-sites">Part 5.
+Make the website reachable by its name (public sites)</h2>
+<p>This part is done with IT. If your site is internal only, skip it and
+open <code>http://SERVER-NAME/</code>.</p>
+<ol type="1">
+<li><strong>DNS</strong>: the domain must point to the server’s public
+IP (the A record from the IT message in Part 0). DNS changes can take
+from a few minutes to a few hours.</li>
+<li><strong>Ports 80 and 443</strong> must be open from the internet to
+the server. HTTPS certificates are issued automatically by Caddy the
+first time the site is opened, and this <strong>only works if the domain
+already points to the server and port 80 is reachable</strong>.</li>
+<li>Test from your phone using mobile data (not the office Wi-Fi): open
+<code>https://www.yourcompany.com</code>. You should see the website
+with a padlock.</li>
+</ol>
+<p>If the certificate is not issued yet, wait 5 minutes and try again.
+If it still fails, see Part 9.</p>
+<hr />
+<h2 id="part-6.-first-login-email-setup-and-the-checks">Part 6. First
+login, email setup and the checks</h2>
+<p>Open <code>https://YOURDOMAIN/admin</code> (or
+<code>http://SERVER-NAME/admin</code>) and log in with the <strong>admin
+password</strong> you chose.</p>
+<h3 id="set-up-email-so-every-enquiry-reaches-your-inbox">6.1 Set up
+email (so every enquiry reaches your inbox)</h3>
+<p>Click the <strong>Email &amp; enquiries</strong> tab and fill in:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>What to type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Choose your email provider</td>
+<td>Pick Gmail, Zoho, Microsoft 365 or Other. It fills the server
+fields</td>
+</tr>
+<tr class="even">
+<td>Mail server, Port, Connection security</td>
+<td>See the table below</td>
+</tr>
+<tr class="odd">
+<td>Login user name</td>
+<td>Usually the full email address of the sending mailbox</td>
+</tr>
+<tr class="even">
+<td>Password</td>
+<td>The mailbox password, or an App Password (Gmail)</td>
+</tr>
+<tr class="odd">
+<td>Send emails from</td>
+<td>An address of that mailbox, for example
+<code>website@yourcompany.com</code></td>
+</tr>
+<tr class="even">
+<td>Send enquiries to</td>
+<td>Where you want to receive them, for example
+<code>info@topformtechnologies.com</code>. Several addresses can be
+separated with commas</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Provider</th>
+<th>Server</th>
+<th>Port</th>
+<th>Security</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gmail / Google Workspace</td>
+<td>smtp.gmail.com</td>
+<td>587</td>
+<td>STARTTLS</td>
+<td>Turn on 2-Step Verification, then create an <strong>App
+Password</strong> (Google Account, Security, App passwords) and use that
+as the password. A normal password does not work</td>
+</tr>
+<tr class="even">
+<td>Zoho Mail</td>
+<td>smtp.zoho.com (your Zoho region may differ: smtp.zoho.eu,
+smtp.zoho.in; business plans may use smtppro.zoho.com)</td>
+<td>587</td>
+<td>STARTTLS</td>
+<td>Use the address shown in Zoho Mail, Settings, Mail Accounts</td>
+</tr>
+<tr class="odd">
+<td>Microsoft 365</td>
+<td>smtp.office365.com</td>
+<td>587</td>
+<td>STARTTLS</td>
+<td>Microsoft switches <strong>off</strong> password-based SMTP sending
+by default at the end of 2026. Ask IT to enable <em>Authenticated
+SMTP</em> for the mailbox, or to create an SMTP relay connector. If IT
+cannot, use Gmail/Zoho or another provider</td>
+</tr>
+<tr class="even">
+<td>Your own / company mail server</td>
+<td>Ask IT</td>
+<td>Ask IT</td>
+<td>Ask IT</td>
+<td>Port 25 is often blocked; prefer 587</td>
+</tr>
+</tbody>
+</table>
+<p>Then:</p>
+<ol type="1">
+<li>Click <strong>Send a test email</strong>. You should see a green
+tick message, and the email arrives within a minute (check the spam
+folder once). If you see a red message, read it: it says what is wrong
+(wrong password, wrong server, blocked port).</li>
+<li>Tick <strong>Send an email for every new enquiry</strong>.</li>
+<li>Click <strong>Save email settings</strong>.</li>
+</ol>
+<p>Your email password is stored privately on the server. It is never
+shown on the website and never copied to GitHub.</p>
+<h3 id="check-the-contact-details">6.2 Check the contact details</h3>
+<p>Open the <strong>Contact us</strong> tab. Confirm the
+<strong>WhatsApp number</strong> (the glowing Contact us button’s “Free
+consultancy” opens WhatsApp with it), both phone numbers, both email
+addresses and the office address. Click Save.</p>
+<h3 id="send-a-real-test-enquiry">6.3 Send a real test enquiry</h3>
+<p>Open <code>/contact</code> on the website, fill the form, send it.
+Then:</p>
+<ul>
+<li>An email arrives at your inbox (if email is on).</li>
+<li>The enquiry appears in <strong>admin, Email &amp; enquiries,
+Enquiries received</strong> with the line “Email: emailed”. Even if
+email ever fails, the enquiry is kept there. There is a <strong>Download
+as spreadsheet (CSV)</strong> button.</li>
+</ul>
+<hr />
+<h2 id="part-7.-final-checklist-before-you-announce-the-site">Part 7.
+Final checklist before you announce the site</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />The home address opens the new
+design (padlock visible for public sites)</label></li>
+<li><label><input type="checkbox" />Services menu, a service page,
+<code>/services</code>, <code>/contact</code> all open on desktop
+<strong>and on your phone</strong></label></li>
+<li><label><input type="checkbox" />The glowing <strong>Contact
+us</strong> button opens three choices: Book a free demo, Free
+consultancy (opens WhatsApp), Get a free quote</label></li>
+<li><label><input type="checkbox" />A test enquiry arrived by email and
+shows in the admin inbox</label></li>
+<li><label><input type="checkbox" />You can log in to
+<code>/admin</code>, change a word, Save, and see it on the website
+after a refresh (Ctrl+F5)</label></li>
+<li><label><input type="checkbox" /><code>/healthz</code> answers
+<code>ok</code></label></li>
+<li><label><input type="checkbox" />You know where the backups are (Part
+8)</label></li>
+</ul>
+<hr />
+<h2 id="part-8.-everyday-operations">Part 8. Everyday operations</h2>
+<p><strong>Edit the website:</strong> log in at <code>/admin</code>,
+change text and pictures, press Save. No command needed.</p>
+<p><strong>Release an update later:</strong> repeat Part 2 (the one
+command), copy the new package, and run the installer again on the
+server (4A or 4B). It recognises the existing installation and
+<strong>replaces only the program</strong>. Your settings, content,
+pictures, email settings and enquiries stay as they are.</p>
+<p><strong>Backups:</strong> every night at 3 am the whole
+<code>data</code> folder is zipped. Windows:
+<code>C:\topform\backups\</code>. Linux:
+<code>/opt/topform/backups/</code>. The data folder holds your content,
+pictures, email settings and enquiries. <em>Copy the backups to another
+computer or a cloud drive regularly.</em></p>
+<p><strong>Restore a backup (Windows):</strong></p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Stop<span class="op">-</span>ScheduledTask <span class="op">-</span>TaskName TopformSite</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>Expand<span class="op">-</span>Archive <span class="op">-</span>Path <span class="st">&quot;C:\topform\backups\topform-data-2026-12-14.zip&quot;</span> <span class="op">-</span>DestinationPath <span class="st">&quot;C:\topform\data&quot;</span> <span class="op">-</span>Force</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Start<span class="op">-</span>ScheduledTask <span class="op">-</span>TaskName TopformSite</span></code></pre></div>
+<p><strong>Restore a backup (Linux):</strong></p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl stop topform</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> tar <span class="at">-xzf</span> /opt/topform/backups/topform-data-2026-12-14.tgz <span class="at">-C</span> /opt/topform</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> chown <span class="at">-R</span> topform:topform /opt/topform/data</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start topform</span></code></pre></div>
+<p><strong>Restart the website</strong></p>
+<ul>
+<li>Windows (as administrator):
+<code>Stop-ScheduledTask -TaskName TopformSite; Start-ScheduledTask -TaskName TopformSite</code></li>
+<li>Linux: <code>sudo systemctl restart topform</code></li>
+</ul>
+<p><strong>See the log (to find problems)</strong></p>
+<ul>
+<li>Windows:
+<code>Get-Content C:\topform\logs\app.log -Tail 50</code></li>
+<li>Linux: <code>journalctl -u topform -n 50 --no-pager</code></li>
+</ul>
+<p><strong>Change the admin password:</strong> open
+<code>C:\topform\config.env</code> (Windows, in Notepad run as
+administrator) or <code>/opt/topform/config.env</code> (Linux,
+<code>sudo nano /opt/topform/config.env</code>), change the line
+<code>ADMIN_PASSWORD=...</code>, save, then restart the website
+(above).</p>
+<p><strong>Go back to the old home page design</strong> (if ever
+needed): in <code>config.env</code> change
+<code>HOME_PAGE=home-9.html</code> to <code>HOME_PAGE=index.html</code>
+and restart.</p>
+<hr />
+<h2 id="part-9.-troubleshooting">Part 9. Troubleshooting</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Likely cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Installer: “app.exe was not found”</td>
+<td>You ran it from the wrong folder</td>
+<td><code>cd C:\topform-release</code> first</td>
+</tr>
+<tr class="even">
+<td>Installer says health check did not answer; log mentions “address
+already in use”</td>
+<td>Another program (for example IIS) uses port 80</td>
+<td>Stop IIS (<code>iisreset /stop</code> and disable the <em>World Wide
+Web Publishing</em> service) or ask IT; then run the installer
+again</td>
+</tr>
+<tr class="odd">
+<td>Site works on <code>http://SERVER/</code> but the domain does
+not</td>
+<td>DNS not pointing to the server yet</td>
+<td>Wait, or check with IT (Part 5)</td>
+</tr>
+<tr class="even">
+<td>Domain opens but no padlock / certificate error</td>
+<td>Port 80 or 443 blocked, or DNS wrong</td>
+<td>Ask IT to open both ports to the server; wait 5 minutes; check
+<code>C:\topform\caddy</code> log or
+<code>journalctl -u caddy</code></td>
+</tr>
+<tr class="odd">
+<td>Admin login says wrong password</td>
+<td>Typo, or <code>config.env</code> was edited</td>
+<td>Fix <code>ADMIN_PASSWORD</code> in <code>config.env</code> and
+restart</td>
+</tr>
+<tr class="even">
+<td>Test email: “login was refused”</td>
+<td>Wrong user or password. Gmail needs an App Password. Microsoft 365
+may have SMTP password login switched off</td>
+<td>See the provider table in Part 6.1</td>
+</tr>
+<tr class="odd">
+<td>Test email: “could not connect”</td>
+<td>Server cannot reach the mail server: wrong host/port, or the
+firewall blocks outbound port 587</td>
+<td>Ask IT to allow outbound 587 (or 465) from the server</td>
+</tr>
+<tr class="even">
+<td>Test email works but enquiries are not emailed</td>
+<td>The “Send an email for every new enquiry” box is not ticked, or you
+did not click Save</td>
+<td>Tick it, Save. The admin inbox shows the reason in “Email: …” on
+each enquiry</td>
+</tr>
+<tr class="odd">
+<td>Pictures you uploaded disappeared after moving to the new
+server</td>
+<td>The old content was not in GitHub when the package was built</td>
+<td>Part 2 uses what is in GitHub. Re-upload the pictures in the
+admin</td>
+</tr>
+<tr class="even">
+<td>“Too many messages from your connection”</td>
+<td>Spam protection: 6 messages per 10 minutes per visitor</td>
+<td>Wait 10 minutes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-10.-undo-go-back-to-the-previous-version">Part 10. Undo (go
+back to the previous version)</h2>
+<ul>
+<li><strong>Windows:</strong> stop the site, restore the previous
+program, start it:</li>
+</ul>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Stop<span class="op">-</span>ScheduledTask <span class="op">-</span>TaskName TopformSite</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Copy-Item</span> C<span class="op">:</span>\topform\app<span class="op">.</span><span class="fu">previous</span><span class="op">.</span><span class="fu">exe</span> C<span class="op">:</span>\topform\app<span class="op">.</span><span class="fu">exe</span> <span class="op">-</span>Force</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>Start<span class="op">-</span>ScheduledTask <span class="op">-</span>TaskName TopformSite</span></code></pre></div>
+<ul>
+<li><strong>Linux:</strong></li>
+</ul>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl stop topform</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp /opt/topform/app.previous /opt/topform/app</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start topform</span></code></pre></div>
+<p>Your content and settings are never touched by a program update, so
+you do not need to restore them for this.</p>
+<p><strong>Remove the website completely (Windows):</strong> run as
+administrator:
+<code>Unregister-ScheduledTask TopformSite,TopformCaddy,TopformBackup -Confirm:$false</code>
+and delete <code>C:\topform</code>.</p>
+<hr />
+<h2 id="part-11.-security-notes">Part 11. Security notes</h2>
+<ul>
+<li>Always choose a long admin password and keep it in a password
+manager.</li>
+<li>The admin must only be used over <strong>HTTPS</strong> on a public
+site (Part 5).</li>
+<li><code>config.env</code>, <code>data\settings.json</code> (email
+login) and <code>data\enquiries.jsonl</code> are private. Never email
+them or commit them to GitHub (they are already excluded from
+GitHub).</li>
+<li>Keep the server’s Windows/Linux updates on. Release a fresh package
+from time to time (Part 8).</li>
+<li>Enquiries contain customers’ personal details. Download and delete
+what you no longer need, according to your company policy.</li>
+</ul>
+</body>
+</html>

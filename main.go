@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/tls"
 	"crypto/subtle"
 	"embed"
 	"encoding/base64"
@@ -17,6 +18,7 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"net/smtp"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -29,6 +31,37 @@ import (
 
 //go:embed static
 var content embed.FS
+
+var _ = loadConfigEnv()
+
+// loadConfigEnv reads KEY=value lines from config.env (or the file named in CONFIG_FILE), so all settings
+// live in one file next to the program on any operating system. Real environment variables win.
+func loadConfigEnv() bool {
+	path := os.Getenv("CONFIG_FILE")
+	if path == "" {
+		path = "config.env"
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		line = strings.TrimSpace(strings.TrimPrefix(line, "\ufeff"))
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		i := strings.Index(line, "=")
+		if i <= 0 {
+			continue
+		}
+		k := strings.TrimSpace(line[:i])
+		v := strings.Trim(strings.TrimSpace(line[i+1:]), "\"'")
+		if k != "" && os.Getenv(k) == "" {
+			os.Setenv(k, v)
+		}
+	}
+	return true
+}
 
 var (
 	dataDir   = env("DATA_DIR", "data")
@@ -552,6 +585,348 @@ type enquiry struct {
 	Name, Mobile, Email, Device, Subject, Description string
 }
 
+// ---- email settings: private, kept in data/settings.json (never sent to visitors, never copied to GitHub) ----
+
+type mailCfg struct {
+	Enabled  bool   `json:"enabled"`
+	Host     string `json:"host"`
+	Port     int    `json:"port"`
+	Security string `json:"security"` // starttls, ssl or none
+	User     string `json:"user"`
+	Pass     string `json:"pass,omitempty"`
+	PassSet  bool   `json:"passSet"`
+	From     string `json:"from"`
+	FromName string `json:"fromName"`
+	To       string `json:"to"`
+}
+
+var smu sync.Mutex
+
+func settingsPath() string { return filepath.Join(dataDir, "settings.json") }
+
+func loadMail() mailCfg {
+	smu.Lock()
+	defer smu.Unlock()
+	var c mailCfg
+	if b, err := os.ReadFile(settingsPath()); err == nil {
+		json.Unmarshal(b, &c)
+	}
+	if c.Port == 0 {
+		c.Port = 587
+	}
+	if c.Security == "" {
+		c.Security = "starttls"
+	}
+	return c
+}
+
+func mailSettings(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	switch r.Method {
+	case http.MethodGet:
+		c := loadMail()
+		c.PassSet = c.Pass != ""
+		c.Pass = ""
+		json.NewEncoder(w).Encode(c)
+	case http.MethodPut:
+		var in mailCfg
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<14)).Decode(&in) != nil {
+			http.Error(w, "invalid settings", http.StatusBadRequest)
+			return
+		}
+		if in.Pass == "" {
+			in.Pass = loadMail().Pass
+		}
+		in.PassSet = false
+		in.Host = strings.TrimSpace(in.Host)
+		in.User = strings.TrimSpace(in.User)
+		in.From = strings.TrimSpace(in.From)
+		in.To = strings.TrimSpace(in.To)
+		if in.Port <= 0 || in.Port > 65535 {
+			in.Port = 587
+		}
+		if in.Security != "ssl" && in.Security != "none" {
+			in.Security = "starttls"
+		}
+		b, err := json.MarshalIndent(in, "", " ")
+		if err == nil {
+			smu.Lock()
+			err = os.WriteFile(settingsPath(), b, 0o600)
+			smu.Unlock()
+		}
+		if err != nil {
+			http.Error(w, "could not save: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Write([]byte(`{"ok":true}`))
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+func mailTest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	c := loadMail()
+	var in mailCfg
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<14)).Decode(&in) == nil && strings.TrimSpace(in.Host) != "" {
+		if in.Pass == "" {
+			in.Pass = c.Pass
+		}
+		if in.Port <= 0 || in.Port > 65535 {
+			in.Port = 587
+		}
+		c = in
+	}
+	err := sendMail(c, "Topform website: test email", "This is a test message from the Topform admin.\n\nIf you can read this, enquiries from the website will reach this inbox.", "")
+	if err != nil {
+		json.NewEncoder(w).Encode(map[string]any{"ok": false, "error": err.Error()})
+		return
+	}
+	json.NewEncoder(w).Encode(map[string]any{"ok": true})
+}
+
+func cleanHdr(s string) string {
+	return strings.TrimSpace(strings.NewReplacer("\r", " ", "\n", " ").Replace(s))
+}
+
+func splitAddrs(s string) []string {
+	var out []string
+	for _, p := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ';' || r == ' ' || r == '\n' || r == '\r' }) {
+		if p = cleanHdr(p); strings.Contains(p, "@") {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// sendMail sends one plain-text message through the configured SMTP server.
+func sendMail(c mailCfg, subject, body, replyTo string) error {
+	to := splitAddrs(c.To)
+	from := cleanHdr(c.From)
+	if c.Host == "" || from == "" || len(to) == 0 {
+		return fmt.Errorf("fill in the mail server, the From address and at least one recipient first")
+	}
+	fromHdr := from
+	if name := cleanHdr(c.FromName); name != "" {
+		enc := mime.QEncoding.Encode("utf-8", name)
+		if enc == name {
+			enc = "\"" + strings.ReplaceAll(name, "\"", "") + "\""
+		}
+		fromHdr = enc + " <" + from + ">"
+	}
+	var msg bytes.Buffer
+	msg.WriteString("From: " + fromHdr + "\r\n")
+	msg.WriteString("To: " + strings.Join(to, ", ") + "\r\n")
+	if rt := cleanHdr(replyTo); strings.Contains(rt, "@") {
+		msg.WriteString("Reply-To: " + rt + "\r\n")
+	}
+	msg.WriteString("Subject: " + mime.QEncoding.Encode("utf-8", cleanHdr(subject)) + "\r\n")
+	msg.WriteString("Date: " + time.Now().Format(time.RFC1123Z) + "\r\n")
+	msg.WriteString("MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n")
+	msg.WriteString(strings.ReplaceAll(strings.ReplaceAll(body, "\r\n", "\n"), "\n", "\r\n"))
+
+	addr := net.JoinHostPort(c.Host, strconv.Itoa(c.Port))
+	dialer := &net.Dialer{Timeout: 15 * time.Second}
+	var conn net.Conn
+	var err error
+	if c.Security == "ssl" {
+		conn, err = tls.DialWithDialer(dialer, "tcp", addr, &tls.Config{ServerName: c.Host})
+	} else {
+		conn, err = dialer.Dial("tcp", addr)
+	}
+	if err != nil {
+		return fmt.Errorf("could not connect to %s: %v", addr, err)
+	}
+	conn.SetDeadline(time.Now().Add(40 * time.Second))
+	cl, err := smtp.NewClient(conn, c.Host)
+	if err != nil {
+		conn.Close()
+		return fmt.Errorf("the mail server did not answer properly: %v", err)
+	}
+	defer cl.Close()
+	if c.Security == "starttls" {
+		if ok, _ := cl.Extension("STARTTLS"); !ok {
+			return fmt.Errorf("this server does not offer STARTTLS; choose another security option")
+		}
+		if err := cl.StartTLS(&tls.Config{ServerName: c.Host}); err != nil {
+			return fmt.Errorf("could not start a secure connection: %v", err)
+		}
+	}
+	if c.User != "" {
+		if err := cl.Auth(smtp.PlainAuth("", c.User, c.Pass, c.Host)); err != nil {
+			return fmt.Errorf("login was refused, check the user name and password: %v", err)
+		}
+	}
+	if err := cl.Mail(from); err != nil {
+		return fmt.Errorf("the From address was refused: %v", err)
+	}
+	for _, rcpt := range to {
+		if err := cl.Rcpt(rcpt); err != nil {
+			return fmt.Errorf("recipient %s was refused: %v", rcpt, err)
+		}
+	}
+	wc, err := cl.Data()
+	if err != nil {
+		return err
+	}
+	if _, err := wc.Write(msg.Bytes()); err != nil {
+		return err
+	}
+	if err := wc.Close(); err != nil {
+		return err
+	}
+	return cl.Quit()
+}
+
+// ---- enquiry inbox: every enquiry is saved in data/enquiries.jsonl, even when email is off or fails ----
+
+type inboxItem struct {
+	ID          string `json:"id"`
+	Kind        string `json:"kind,omitempty"`
+	Time        string `json:"time,omitempty"`
+	Name        string `json:"name,omitempty"`
+	Email       string `json:"email,omitempty"`
+	Mobile      string `json:"mobile,omitempty"`
+	Service     string `json:"service,omitempty"`
+	Topic       string `json:"topic,omitempty"`
+	Message     string `json:"message,omitempty"`
+	IP          string `json:"ip,omitempty"`
+	EmailStatus string `json:"emailStatus,omitempty"`
+}
+
+var imu sync.Mutex
+
+func inboxPath() string { return filepath.Join(dataDir, "enquiries.jsonl") }
+
+func appendInbox(it inboxItem) {
+	b, err := json.Marshal(it)
+	if err != nil {
+		return
+	}
+	imu.Lock()
+	defer imu.Unlock()
+	f, err := os.OpenFile(inboxPath(), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		log.Println("inbox:", err)
+		return
+	}
+	defer f.Close()
+	f.Write(append(b, '\n'))
+}
+
+func readInbox(limit int) []inboxItem {
+	imu.Lock()
+	b, err := os.ReadFile(inboxPath())
+	imu.Unlock()
+	items := []inboxItem{}
+	if err != nil {
+		return items
+	}
+	idx := map[string]int{}
+	for _, line := range strings.Split(string(b), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		var it inboxItem
+		if json.Unmarshal([]byte(line), &it) != nil {
+			continue
+		}
+		if it.Kind == "status" {
+			if i, ok := idx[it.ID]; ok {
+				items[i].EmailStatus = it.EmailStatus
+			}
+			continue
+		}
+		idx[it.ID] = len(items)
+		items = append(items, it)
+	}
+	for i, j := 0, len(items)-1; i < j; i, j = i+1, j-1 {
+		items[i], items[j] = items[j], items[i]
+	}
+	if len(items) > limit {
+		items = items[:limit]
+	}
+	return items
+}
+
+func inbox(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(readInbox(500))
+}
+
+// ---- protection against someone flooding the form: 6 messages per 10 minutes per visitor ----
+
+var (
+	rlMu  sync.Mutex
+	rlHit = map[string][]time.Time{}
+)
+
+func rateOK(ip string) bool {
+	rlMu.Lock()
+	defer rlMu.Unlock()
+	if len(rlHit) > 5000 {
+		rlHit = map[string][]time.Time{}
+	}
+	now := time.Now()
+	cut := now.Add(-10 * time.Minute)
+	kept := rlHit[ip][:0]
+	for _, t := range rlHit[ip] {
+		if t.After(cut) {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) >= 6 {
+		rlHit[ip] = kept
+		return false
+	}
+	rlHit[ip] = append(kept, now)
+	return true
+}
+
+func clientIP(r *http.Request) string {
+	if f := r.Header.Get("X-Forwarded-For"); f != "" {
+		return strings.TrimSpace(strings.Split(f, ",")[0])
+	}
+	h, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return h
+}
+
+func clip(s string, n int) string {
+	s = strings.TrimSpace(s)
+	if rs := []rune(s); len(rs) > n {
+		s = string(rs[:n])
+	}
+	return s
+}
+
+func enquiryBody(it inboxItem) string {
+	var b strings.Builder
+	b.WriteString("New enquiry from the Topform website\n\n")
+	fmt.Fprintf(&b, "Name:     %s\nEmail:    %s\nPhone:    %s\n", it.Name, it.Email, it.Mobile)
+	if it.Service != "" {
+		fmt.Fprintf(&b, "Service:  %s\n", it.Service)
+	}
+	if it.Topic != "" {
+		fmt.Fprintf(&b, "Topic:    %s\n", it.Topic)
+	}
+	fmt.Fprintf(&b, "Received: %s (IP %s)\n", it.Time, it.IP)
+	if it.Message != "" {
+		fmt.Fprintf(&b, "\nMessage:\n%s\n", it.Message)
+	}
+	b.WriteString("\nYou can reply to this email to answer the customer directly.\n")
+	return b.String()
+}
+
 func contact(w http.ResponseWriter, r *http.Request) {
 	var e enquiry
 	if r.Method != http.MethodPost || json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&e) != nil ||
@@ -559,7 +934,34 @@ func contact(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Please enter your name and a valid email.", http.StatusBadRequest)
 		return
 	}
-	log.Printf("ENQUIRY %+v", e) // TODO: forward to info@topformtechnologies.com (SMTP/Resend)
+	ip := clientIP(r)
+	if !rateOK(ip) {
+		http.Error(w, "Too many messages from your connection. Please try again later or call us.", http.StatusTooManyRequests)
+		return
+	}
+	it := inboxItem{ID: rnd(6), Time: time.Now().Format("2006-01-02 15:04:05"), Name: clip(e.Name, 120), Email: clip(e.Email, 160),
+		Mobile: clip(e.Mobile, 60), Service: clip(e.Device, 160), Topic: clip(e.Subject, 200), Message: clip(e.Description, 4000), IP: ip}
+	cfg := loadMail()
+	it.EmailStatus = "email is off"
+	if cfg.Enabled {
+		it.EmailStatus = "sending"
+	}
+	log.Printf("ENQUIRY %s from %s <%s> %s", it.ID, it.Name, it.Email, it.Topic)
+	appendInbox(it)
+	if cfg.Enabled {
+		go func(it inboxItem, cfg mailCfg) {
+			topic := it.Topic
+			if topic == "" {
+				topic = "Contact"
+			}
+			status := "emailed"
+			if err := sendMail(cfg, "New website enquiry: "+topic+" from "+it.Name, enquiryBody(it), it.Email); err != nil {
+				status = "email failed: " + err.Error()
+				log.Println("enquiry email:", err)
+			}
+			appendInbox(inboxItem{ID: it.ID, Kind: "status", EmailStatus: status})
+		}(it, cfg)
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Write([]byte(`{"ok":true}`))
 }
@@ -626,6 +1028,7 @@ func main() {
 	mux.HandleFunc("/home-1", homePage("home-1.html"))
 	mux.HandleFunc("/home-2", homePage("index.html"))
 	mux.HandleFunc("/home-9", homePage("home-9.html"))
+	mux.HandleFunc("/home-11", homePage("home-11.html"))
 	mux.HandleFunc("/home-3", homePage("home-3.html"))
 	mux.HandleFunc("/home-4", homePage("home-4.html"))
 	mux.HandleFunc("/home-5", homePage("home-5.html"))
@@ -635,6 +1038,14 @@ func main() {
 	// services list (like the reference page) and one page per service
 	mux.HandleFunc("/services", homePage("services.html"))
 	mux.HandleFunc("/contact", homePage("contact.html"))
+	home := env("HOME_PAGE", "home-9.html")
+	if _, herr := fs.Stat(site, home); herr != nil {
+		home = "home-9.html"
+	}
+	mux.HandleFunc("/{$}", homePage(home))
+	mux.HandleFunc("/api/admin/settings", guard(mailSettings))
+	mux.HandleFunc("/api/admin/settings/test", guard(mailTest))
+	mux.HandleFunc("/api/admin/enquiries", guard(inbox))
 	servicePage := homePage("service.html")
 	mux.HandleFunc("/services/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.Trim(r.URL.Path, "/") == "services" {

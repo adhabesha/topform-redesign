@@ -1,5 +1,7 @@
 # Topform Technologies website (Go)
 
+Going live on the company server, step by step: see DEPLOYMENT-GUIDE.html (or .md). Everything is built by deploy\make-release.ps1.
+
 Run locally:  `go run .`  then open http://localhost:8080
 Admin:        http://localhost:8080/admin  (on localhost the password is `admin`)
 
@@ -16,5 +18,3 @@ With them, every save/upload is committed to the repo (data/content.json, data/u
 New homepage: static/home-9.html at /home-9 (glass-panel hero, spinning shield, sky slideshow). Slideshow images: Admin > Images & media > "Home page hero".
 Files: main.go (server, admin API, uploads), static/index.html (site), static/admin.html (admin), static/defaults.js (default content),
 static/img (built-in images), data/ (saved content + uploads)
-
-Admin > Page editor: pick a page, edit its text and images with a live preview. Home page extra images (shield, counters, about picture) are under Images & media > "Home page: other images".

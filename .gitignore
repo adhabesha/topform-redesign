@@ -1,3 +1,10 @@
 app
 app.exe
 data/*.tmp
+
+# private files created on the server: never commit these
+data/settings.json
+data/enquiries.jsonl
+data/.session_secret
+config.env
+release/

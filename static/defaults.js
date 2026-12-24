@@ -123,6 +123,17 @@ window.DEFAULTS={
   "info_visit": "Visit us",
   "map_title": "Find us across the map"
  },
+ "images": {
+  "hero_shield": "/img/shield.png",
+  "ask_orb": "/img/shield.png",
+  "band_img": "/img/shield.png",
+  "testi_img": "/img/burj-arab.webp",
+  "stat1": "/img/sky1.jpg",
+  "stat2": "/img/sky3.jpg",
+  "stat3": "/img/sky4.jpg",
+  "stat4": "/img/sky5.jpg",
+  "device_img": "/img/video-poster.jpg"
+ },
  "hero_slides": [
   "/img/sky1.jpg",
   "/img/sky2.jpg",
