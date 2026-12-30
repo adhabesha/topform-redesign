@@ -1,7 +1,7 @@
 /* Showrooms: section zoom + 3D product view. Prices and specs below are DEMO DATA. */
 (()=>{
 let lib;
-const show=({title,img,alt,sec:SEC,zm:ZM,type:TYPE,lab:LAB},room,back,calm)=>{
+const show=({title,img,alt,sec:SEC,zm:ZM,type:TYPE,lab:LAB,ring:RING},room,back,calm)=>{
 const W=1344,H=756;
 /* type: p PTZ dome, t turret, b bullet, r recorder, s switch, h hard drive, c cable, a accessory, m monitor */
 const items=SEC.map(([name,box,list])=>{const n={};return list.split(" ").map(s=>{const t=s[0],[x,y]=s.slice(1).split(",").map(Number);n[t]=(n[t]||0)+1;const d=TYPE[t],k=n[t];
@@ -12,6 +12,7 @@ const css=`.atc #ttl,.atc #exp{display:none}
 .cc-stg{position:relative;flex:none;margin:auto;width:max(100vw,177.78svh);aspect-ratio:16/9;transform-origin:0 0;transition:transform .9s cubic-bezier(.22,.7,.2,1)}
 .cc-stg>img{position:absolute;inset:0;width:100%;height:100%}
 .cc-room:before{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(#030a1fc0,transparent);z-index:2;pointer-events:none}
+.cc-ring{display:none;position:absolute;left:35.714%;top:14.55%;width:28.571%;height:22.487%;pointer-events:none}
 .cc-stg button{position:absolute;border:0;padding:0;cursor:pointer;background:transparent}
 .cc-sec{border-radius:8px;transition:box-shadow .3s,background .3s}.cc-sec:hover,.cc-sec:focus-visible{box-shadow:0 0 0 2px #17ade8,0 0 30px #17ade8bb;background:#17ade812}
 .cc-dot{display:none;translate:-50% -50%;width:1.35%;aspect-ratio:1;border-radius:50%}
@@ -40,7 +41,7 @@ const css=`.atc #ttl,.atc #exp{display:none}
 if(!document.getElementById("cc-css"))document.head.insertAdjacentHTML("beforeend",'<style id="cc-css">'+css+"</style>");
 const pc=(v,t)=>(v/t*100).toFixed(2)+"%";
 room.className="rs cc-rs";room.removeAttribute("style");
-room.innerHTML=`<div class="cc-room"><div class="cc-sv"><div class="cc-stg"><img src="${img}" alt="${alt}">
+room.innerHTML=`<div class="cc-room"><div class="cc-sv"><div class="cc-stg"><img src="${img}" alt="${alt}"><canvas class="cc-ring" width="1152" height="510" aria-hidden="true"></canvas>
 ${SEC.map(([n,[x1,y1,x2,y2]],i)=>`<button class="cc-sec" data-s="${i}" aria-label="${n}" data-tip="${n}" style="left:${pc(x1,W)};top:${pc(y1,H)};width:${pc(x2-x1,W)};height:${pc(y2-y1,H)}"></button>`).join("")}
 ${items.map((l,i)=>l.map((p,j)=>`<button class="cc-dot" data-s="${i}" data-j="${j}" aria-label="${p.brand} ${p.title}, ${p.model}" data-tip="${p.title} · AED ${p.price.toLocaleString("en-US")} (demo)" style="left:${pc(p.x,W)};top:${pc(p.y,H)}"></button>`).join("")).join("")}</div></div>
 <div class="cc-pv" role="dialog" aria-label="Product details"><canvas></canvas><svg></svg><div class="cc-head"><h3></h3><p></p></div><div class="cc-cards"></div></div>
@@ -75,13 +76,31 @@ root.addEventListener("pointerleave",()=>{tx=ty=0;unhover()});
 /* pointing at a section walks a little closer to it */
 room.querySelectorAll(".cc-sec").forEach(b=>{b.onpointerenter=e=>{if(!mouse(e)||calm||sec>=0)return;const k=1.12,cx=b.offsetLeft+b.offsetWidth/2,cy=b.offsetTop+b.offsetHeight/2;stg.style.transform=`translate(${cx*(1-k)}px,${cy*(1-k)}px) scale(${k})`};b.onpointerleave=()=>{if(sec<0)stg.style.transform=""}});
 /* mouse-driven camera */
-(function cam3d(){requestAnimationFrame(cam3d);if(!sv.clientWidth)return;
+(function cam3d(t){requestAnimationFrame(cam3d);if(!sv.clientWidth)return;
+ if(!calm&&!prod){rc.style.display="block";drawRing(t||0)}
  if(!centred){centred=true;sv.scrollLeft=(sv.scrollWidth-sv.clientWidth)/2}
  if(calm||prod||!matchMedia("(pointer:fine)").matches)return;mx+=(tx-mx)*.06;my+=(ty-my)*.06;const a=sec<0?1:.45;
  sv.style.transform=`perspective(1400px) translate3d(${-mx*22*a}px,${-my*14*a}px,0) rotateY(${mx*2.6*a}deg) rotateX(${-my*2*a}deg) scale(1.04)`})();
 pv.addEventListener("wheel",e=>{e.preventDefault();zs=Math.max(.6,Math.min(1.5,zs-e.deltaY*.0012))},{passive:false});
 cards.addEventListener("pointerover",e=>{const c=e.target.closest(".cc-card");hi=c?[...cards.children].indexOf(c):-1});
 cards.addEventListener("pointerout",()=>hi=-1);
+/* ---------- the title text travels round the blue ring ---------- */
+const TOP=[[488,172,196],[496,162,192],[506,153,187],[530,140,178],[553,132,171],[600,123,164],[640,120,161],[674,119,160],[720,120,162],[760,124,166],[796,132,172],[830,145,182],[845,155,189],[856,168,196]],
+ LOW=[[499,207,225],[506,212,234],[520,220,242],[539,229,251],[565,236,259],[593,242,265],[640,247,270],[674,248,271],[720,247,270],[742,245,268],[780,238,261],[809,229,251],[830,219,241],[845,208,228]];
+const S3=3,RX=480,RY=110,rc=q(".cc-ring"),rg=rc.getContext("2d");
+function strip(text,h){const c=document.createElement("canvas"),x=c.getContext("2d"),font=`700 ${Math.round(h*.78)}px "Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif`,sq=.86;
+ x.font=font;const L=Math.ceil((x.measureText(text+"   •   ").width)*sq);c.width=L*2;c.height=h;
+ x.font=font;x.textBaseline="middle";x.fillStyle="#f4f9ff";x.shadowColor="#6fc4ff";x.shadowBlur=h*.12;x.scale(sq,1);
+ for(let i=0;i<2;i++)x.fillText(text+"   •   ",i*L/sq,h*.53);return{c,L,mid:x.measureText(text).width*sq/2}}
+const bands=[[TOP,strip(RING[0],34*S3),-1],[LOW,strip(RING[1],19*S3),1]];
+function edge(B,x){let i=1;while(i<B.length-1&&B[i][0]<x)i++;const a=B[i-1],b=B[i],k=(x-a[0])/(b[0]-a[0]);return[a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+const arc=x=>Math.asin(Math.max(-.985,Math.min(.985,(x-672)/192)))*192*S3;
+function drawRing(t){rg.clearRect(0,0,rc.width,rc.height);
+ for(const [B,st,dir] of bands){const x0=B[0][0],x1=B[B.length-1][0],Y=v=>(v-RY)*S3;
+  rg.beginPath();B.forEach((p,i)=>rg[i?"lineTo":"moveTo"]((p[0]-RX)*S3,Y(p[1])));for(let i=B.length-1;i>=0;i--)rg.lineTo((B[i][0]-RX)*S3,Y(B[i][2]));rg.closePath();
+  const gr=rg.createLinearGradient((x0-RX)*S3,0,(x1-RX)*S3,0);gr.addColorStop(0,"#2a2f45");gr.addColorStop(.09,"#1b3562");gr.addColorStop(.5,"#1d3a68");gr.addColorStop(.91,"#1b3562");gr.addColorStop(1,"#2a2f45");rg.fillStyle=gr;rg.fill();
+  for(let x=x0;x<x1;x+=.5){const [a,b]=edge(B,x+.25),u=arc(x),du=arc(x+.5)-u,sx=(((u+dir*t*.018*S3+st.mid)%st.L)+st.L)%st.L,pad=(b-a)*.09;
+   rg.drawImage(st.c,sx,0,Math.max(.2,du),st.c.height,(x-RX)*S3,Y(a+pad),1.9,(b-a-pad*2)*S3)}}}
 /* ---------- 3D ---------- */
 let R,scene,cam,model,anchors,raf,ry=-.5,rx=.12,drag=null;
 const load=()=>lib||(lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/three.min.js";s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)}));
@@ -113,6 +132,11 @@ function build(t){const T=THREE,g=new T.Group(),M=(c,r=.45,m=.1,o={})=>new T.Mes
  else if(t=="y"){add(new T.TorusGeometry(1.15,.11,16,64,Math.PI),dark,0,.1,0);for(const s of[-1,1]){cyl(.52,.52,.34,black,s*1.15,-.2,0).rotation.z=Math.PI/2;add(new T.TorusGeometry(.38,.14,16,40),dark,s*.92,-.2,0).rotation.y=Math.PI/2;cyl(.2,.2,.04,blue,s*1.34,-.2,0).rotation.z=Math.PI/2}const boom=cyl(.04,.04,1.2,grey,-.95,-.8,.45);boom.rotation.set(1.0,0,-.6);add(new T.SphereGeometry(.12,16,12),black,-.55,-1.1,.92);A=[[0,1.25,0],[1.36,-.2,0],[-1.36,-.2,0],[.92,-.55,.35],[-.55,-1.1,1.0],[-.8,.95,0]]}
  else if(t=="u"){box(2.5,2.3,.75,dark,0,0,0);box(2.2,1.5,.04,black,0,.2,.39);box(.9,.1,.03,grey,-.5,.78,.42);for(let i=0;i<6;i++)add(new T.SphereGeometry(.04,8,8),blue,-.9+i*.2,-.35,.43);for(let i=0;i<8;i++)box(.18,.2,.05,grey,-.91+i*.26,-.85,.39);A=[[-.5,.78,.45],[1.25,.9,.2],[-.6,-.35,.45],[.9,-.85,.42],[-1.25,-.2,.2],[.5,.2,.45]]}
  else if(t=="z"){box(1.9,3,.9,black,0,0,0);for(let i=0;i<9;i++){const y=1.25-i*.31;box(1.65,.22,.04,i%3?dark:grey,0,y,.47);for(let j=0;j<4;j++)add(new T.SphereGeometry(.028,8,8),blue,-.65+j*.14,y,.51)}for(const x of[-.9,.9])box(.07,3.02,.05,grey,x,0,.47);A=[[0,1.25,.55],[-.95,.7,.3],[.95,.5,.3],[-.65,-.3,.55],[.6,-.6,.55],[0,-1.45,.5]]}
+ else if(t=="j"){const k=new T.Group();k.rotation.x=Math.PI/2-.25;g.add(k);cyl(1.4,1.5,.34,white,0,0,0,k);cyl(1.15,1.38,.16,white,0,.24,0,k);add(new T.TorusGeometry(.5,.05,10,48),blue,0,.34,0,k).rotation.x=Math.PI/2;k.updateMatrixWorld();A=[[0,.36,-.5],[-1.3,.2,0],[1.3,.2,0],[-.8,.2,1],[.5,.36,.2],[0,0,1.45]].map(a=>new T.Vector3(...a).applyMatrix4(k.matrix).toArray())}
+ else if(t=="R"){box(3,.45,1.5,black,0,-.6,0);for(const x of[-1.35,-.6,.6,1.35]){const a=box(.16,1.8,.1,dark,x*1.06,.45,-.7);a.rotation.z=-x*.1}for(let i=0;i<6;i++)add(new T.SphereGeometry(.045,8,8),blue,-.8+i*.3,-.55,.77);A=[[1.45,1.3,-.7],[-1.45,1.2,-.7],[-.2,-.55,.78],[-1.5,-.7,.4],[1.5,-.7,.4],[.2,-.38,0]]}
+ else if(t=="F"){box(3,.6,1.5,M(0xe6e8eb,.35),0,0,0);box(3.02,.54,.04,dark,0,0,.75);box(.75,.56,.05,M(0xc62f35,.4),-1.05,0,.77);for(let i=0;i<8;i++)box(.13,.12,.04,grey,-.45+i*.19,-.08,.79);for(let i=0;i<5;i++)add(new T.SphereGeometry(.03,8,8),blue,-.4+i*.19,.15,.79);A=[[-1.05,0,.82],[1.5,.3,0],[.2,-.08,.82],[-1.5,-.3,.4],[1.3,0,.8],[0,.3,0]]}
+ else if(t=="V"){box(3,1.1,1.8,dark,0,0,0);for(let i=0;i<8;i++){const x=-1.22+i*.3;box(.25,.82,.05,black,x,-.05,.91);box(.17,.05,.03,grey,x,.24,.95);add(new T.SphereGeometry(.028,8,8),blue,x,-.36,.95)}box(.22,.82,.06,grey,1.3,-.05,.91);A=[[-1.22,.24,.98],[1.3,.2,.95],[-.3,-.36,.98],[-1.5,-.4,.4],[1.5,-.45,.5],[0,.57,0]]}
+ else if(t=="T"){box(1.55,2.7,.55,M(0xf2b61f,.45),0,0,0);box(1.2,2.3,.06,black,0,-.05,.29);box(.95,.95,.04,M(0x1d6fb0,.15,.1,{emissive:0x1d6fb0,emissiveIntensity:.5}),0,.5,.33);for(let r=0;r<3;r++)for(let c=0;c<3;c++)box(.2,.14,.06,grey,-.28+c*.28,-.3-r*.24,.33);for(const x of[-.35,.35])box(.3,.3,.3,dark,x,1.48,0);A=[[0,.5,.36],[.35,1.6,.1],[-.78,.5,.2],[.28,-.54,.36],[-.6,-1.2,.3],[.78,-.6,.2]]}
  else if(t=="q"){box(2.6,1.8,1.1,white,0,0,0);box(2.62,.42,1.12,blue,0,.45,0);box(1.1,.7,.04,dark,-.45,-.3,.56);box(.6,.1,.03,grey,.75,-.2,.56);box(.6,.1,.03,grey,.75,-.45,.56);A=[[0,.45,.6],[-1.3,.8,.4],[.75,-.2,.6],[-.45,-.3,.6],[1.3,-.8,.4],[0,.92,0]]}
  else{box(1.8,1.8,.6,white,0,0,0);cyl(.65,.65,.14,grey,0,0,.34).rotation.x=Math.PI/2;cyl(.4,.4,.16,white,0,0,.38).rotation.x=Math.PI/2;for(const x of[-.7,.7])for(const y of[-.7,.7])add(new T.SphereGeometry(.08,12,10),grey,x,y,.31);A=[[0,0,.5],[-.9,.5,.3],[.9,.5,.3],[-.9,-.5,.3],[.9,-.5,.3],[0,-.9,.2]]}
  anchors=A.map(a=>new T.Vector3(...a));return g}
@@ -155,7 +179,7 @@ function open(p,dot){prod=p;last=dot;ry=-.5;rx=.12;zs=1;hi=-1;tip.classList.remo
 function close(){prod=null;cancelAnimationFrame(raf);pv.classList.remove("on");ui();last&&last.focus({preventScroll:true})}
 ui();
 };
-const CCTV={title:"CCTV & Security Systems",img:"/img/cctv-room.jpg",alt:"CCTV and security systems showroom",
+const CCTV={title:"CCTV & Security Systems",img:"/img/cctv-room.jpg",ring:["CCTV & SECURITY SYSTEMS","CCTV & SECURITY SOLUTIONS"],alt:"CCTV and security systems showroom",
 sec:[
 ["Hikvision",[18,145,230,660],"p44,371 p86,369 p125,375 t158,381 p181,378 p207,382 t55,405 t163,412 t180,412 t198,413 t55,445 t163,441 b195,442 t45,481 t163,472 t180,470 m106,428 r52,520 r98,513 r152,507 r186,502 r45,580 r92,560 r133,545 r178,534"],
 ["Dahua",[246,260,406,585],"p267,389 p304,390 p333,388 p362,392 p382,394 b261,419 b286,417 b355,421 b380,422 b259,446 b285,442 t355,441 b381,440 b265,465 b283,465 b355,461 b381,460 m318,431 a262,521 a305,517 a333,513 a353,502 a374,501"],
@@ -176,7 +200,7 @@ c:["Network cable","CB",95,["Cat6 UTP","23 AWG copper","Up to 250 MHz","30 m rol
 a:["Camera accessory","AC",120,["Junction box / mount","Die-cast aluminium","Indoor / outdoor","Cable concealment","Universal fit"]],
 m:["Monitoring display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
 lab:{p:["Resolution","Zoom lens","Night vision","Protection","Power"],t:["Resolution","Lens","Night vision","Protection","Power"],b:["Resolution","Lens","Night vision","Protection","Power"],r:["Channels","Recording","Storage","Output","Ports"],s:["Ports","Uplink","PoE","Mounting","Type"],h:["Capacity","Interface","Cache","Duty","Warranty"],c:["Category","Conductor","Bandwidth","Length","Use"],a:["Item","Material","Use","Feature","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
-const DOOR={title:"Door Access & Time Attendance",img:"/img/door-room.jpg",alt:"Door access and time attendance showroom",
+const DOOR={title:"Door Access & Time Attendance",img:"/img/door-room.jpg",ring:["DOOR ACCESS & TIME ATTENDANCE","BIOMETRICS • ACCESS CONTROL • SECURITY SOLUTIONS"],alt:"Door access and time attendance showroom",
 sec:[
 ["Suprema",[18,145,230,660],"f25,409 f48,411 f21,462 f45,461 m106,429 k150,415 k168,416 k183,417 k150,456 k166,456 k182,454 g46,506 g90,498 g151,490 g173,487 g195,484 o48,583 o94,565 o140,550 o185,535"],
 ["ZKTeco",[246,260,406,590],"g254,419 g275,420 g254,451 g276,450 g355,423 g355,448 k374,425 k374,448 f335,472 f386,469 n264,526 n326,522 n376,516 m318,432"],
@@ -198,7 +222,7 @@ i:["Video door station","VD",760,["2 MP wide angle","Two-way audio","IP65 outdoo
 q:["Access control accessory","KT",190,["Boxed kit","Power, bracket or cards","New in box","1 year warranty","Universal fit"]],
 m:["Management display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
 lab:{f:["Verification","Capacity","Speed","Protection","Network"],g:["Verification","Users","Log memory","Screen","Network"],k:["Card type","Frequency","Read range","Protection","Output"],o:["Doors","Users","Event memory","Network","Power"],n:["Type","Throughput","Lane width","Safety","Body"],l:["Holding force","Voltage","Mode","Sensor","Finish"],e:["Type","Material","Mode","Life","Doors"],x:["Action","Contacts","Rating","Mounting","Use"],i:["Camera","Audio","Protection","Power","Access"],q:["Item","Includes","Condition","Warranty","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
-const TEL={title:"Telecom & PABX Systems",img:"/img/telecom-room.jpg",alt:"Telecom and PABX systems showroom",
+const TEL={title:"Telecom & PABX Systems",img:"/img/telecom-room.jpg",ring:["TELECOM & PABX SYSTEMS","IP PBX • VOIP PHONES • UNIFIED COMMUNICATIONS • TELEPHONY"],alt:"Telecom and PABX systems showroom",
 sec:[
 ["Panasonic",[18,145,230,660],"u41,357 u108,366 d158,378 d184,380 d41,434 d159,435 d184,434 d44,505 d95,498 d152,490 d190,486 m106,429 o48,583 o94,564 o140,548 o184,535"],
 ["Yealink",[246,260,406,590],"d268,390 d267,434 d360,435 d366,399 d262,479 d262,522 v317,394 v301,519 v344,512 m318,432 w302,475 w346,472 y375,468 y376,501"],
@@ -221,6 +245,28 @@ q:["Telecom accessory","KT",120,["Boxed accessory","Adapter or module","New in b
 m:["Management display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
 lab:{d:["Lines","Screen","Audio","Network","Headset"],u:["Capacity","Line types","Voicemail","Call routing","Mounting"],v:["Coverage","Microphones","Audio","Power","Wireless"],w:["Standard","Range","Battery","Screen","Includes"],y:["Sound","Connection","Microphone","Battery","Works with"],z:["Capacity","System","Backup","Size","Management"],o:["Ports","Protocol","Fax","Network","Mounting"],s:["Ports","Voice","PoE","Mounting","Type"],c:["Category","Conductor","Bandwidth","Length","Use"],q:["Item","Includes","Condition","Warranty","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
 window.telRoom=(...a)=>show(TEL,...a);
+const NET={title:"IT, Networking & AMC",img:"/img/network-room.jpg",ring:["IT, NETWORKING & AMC SERVICES","ROUTERS • SWITCHES • SERVERS • FIREWALLS • ANNUAL MAINTENANCE CONTRACTS"],alt:"IT networking and AMC showroom",
+sec:[
+["Cisco",[18,145,230,660],"s46,359 s45,406 s44,454 j85,361 j121,367 j155,372 j178,377 o157,413 o180,414 o169,450 m106,429 s50,511 s107,507 s152,500 s182,491 s45,584 s94,565 s140,547 s182,535"],
+["Ubiquiti",[246,260,406,590],"j252,385 j273,387 j300,389 j328,391 j354,394 j372,394 s270,419 s269,448 s366,422 s363,447 m318,432 R356,471 R374,469 s271,486 s321,481 s273,527 s323,517 s370,507"],
+["Fortinet / Sophos",[420,308,574,545],"F444,400 F492,402 F539,404 F443,424 F539,425 F443,446 F539,445 m493,433 F444,474 F498,472 F543,469 F444,502 F492,497 F539,494"],
+["IT & Network Operations",[586,328,760,532],"m672,420"],
+["Dell / HPE",[772,322,932,545],"V807,404 V857,401 V906,399 V807,425 V906,425 V807,444 V906,445 m856,433 V808,467 V856,469 V906,471 V806,492 V859,494 V906,499"],
+["Netgear / TP-Link",[944,258,1100,590],"j978,394 j998,393 j1023,391 j1047,389 R1074,387 s985,420 s985,446 s1078,417 R1078,448 R1052,482 R1084,486 m1033,431 s980,476 o1008,480 o979,510 o1014,516 o1039,511 o1063,524 o1088,519"],
+["IT AMC & Cabling",[1112,145,1328,690],"s1173,373 s1172,408 c1287,361 q1313,354 c1285,409 c1307,408 c1167,455 m1232,430 T1286,461 T1312,463 c1140,491 c1185,491 c1201,500 s1280,510 q1141,534 q1172,539 q1205,555 s1258,569 q1292,576 q1315,578"]],
+zm:[[18,335,222,600],[246,365,404,540],[420,385,574,520],[586,370,760,480],[772,385,932,515],[944,370,1100,540],[1112,330,1328,590]],
+type:{s:["Network switch","SW",980,["24 ports + 4 SFP","Gigabit / 10G uplink","PoE+ 370 W","1U rack mount","Managed (L2/L3)"]],
+j:["Wi-Fi access point","AP",540,["Wi-Fi 6","Up to 3 Gbps","200+ clients","PoE powered","Ceiling / wall"]],
+R:["Wireless router","WR",420,["Wi-Fi 6 dual band","Up to 5.4 Gbps","4 × Gigabit LAN","4 external antennas","VPN ready"]],
+o:["Router / gateway","RT",1350,["Dual WAN","1 Gbps routing","IPsec and SSL VPN","4 × Gigabit","Cloud managed"]],
+F:["Security firewall","FW",2900,["Next generation","1 Gbps protection","IPS, web filtering","8 × Gigabit ports","1 year licence"]],
+V:["Rack server","SV",9800,["Intel Xeon","64 GB ECC","8 drive bays","2U rack mount","Redundant supply"]],
+T:["Cable tester","CT",1650,["Cat5e to Cat8","Wiremap and length","Colour screen","Rechargeable","PDF reports"]],
+c:["Network cable","CB",95,["Cat6 UTP","23 AWG copper","Up to 250 MHz","3 to 305 m","PoE ready"]],
+q:["Network accessory","KT",140,["Boxed accessory","Module or adapter","New in box","1 year warranty","Universal fit"]],
+m:["Monitoring display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
+lab:{s:["Ports","Uplink","PoE","Mounting","Type"],j:["Standard","Speed","Clients","Power","Mounting"],R:["Standard","Speed","LAN","Antennas","Security"],o:["WAN","Throughput","VPN","Ports","Management"],F:["Type","Throughput","Protection","Ports","Licence"],V:["Processor","Memory","Storage","Size","Power"],T:["Tests","Measures","Screen","Battery","Reports"],c:["Category","Conductor","Bandwidth","Length","Use"],q:["Item","Includes","Condition","Warranty","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
+window.netRoom=(...a)=>show(NET,...a);
 window.cctvRoom=(...a)=>show(CCTV,...a);
 window.doorRoom=(...a)=>show(DOOR,...a);
 })();
