@@ -18,6 +18,8 @@ const css=`.atc #ttl,.atc #exp{display:none}
 .cc-dot:after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid #17ade8;box-shadow:0 0 6px #17ade8;transition:.2s}
 .cc-dot:hover:after,.cc-dot:focus-visible:after{inset:-22%;background:#17ade833;border-width:2px}
 .cc-dot.on{display:block}
+.cc-tip{position:absolute;z-index:9;left:0;top:0;pointer-events:none;padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s}.cc-tip.on{opacity:1}
+.cc-card{transition:opacity .4s,scale .25s,box-shadow .25s}.cc-card:hover{scale:1.08;box-shadow:0 0 34px #17ade8,inset 0 0 16px #ffffff80}.cc-pv line.hl{stroke:#4cd4ff;stroke-width:3.5}
 .cc-glass{background:#ffffff70;border:1px solid #ffffffd0;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 0 24px #17ade866,inset 0 0 16px #ffffff80;color:#08183a}
 .cc-bar{position:absolute;z-index:8;left:50%;bottom:22px;translate:-50%;display:grid;justify-items:center;gap:8px;width:max-content;max-width:94vw}
 .cc-bar button{font:600 14px inherit;font-family:inherit;padding:11px 28px;border-radius:99px;cursor:pointer}.cc-bar button:hover{background:#ffffffb0}
@@ -33,16 +35,16 @@ const css=`.atc #ttl,.atc #exp{display:none}
 .cc-card.pr b{font-size:clamp(17px,1.8vw,24px)}
 .cc-head{position:absolute;top:96px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 16px #000b;pointer-events:none}
 .cc-head h3{margin:0;font-size:clamp(19px,2.4vw,30px);font-weight:600}.cc-head p{margin:2px 0 0;font-size:12.5px}
-.cc-fade .cc-card,.cc-fade svg{opacity:0}.cc-card,.cc-pv svg{transition:opacity .4s}
+.cc-fade .cc-card,.cc-fade svg{opacity:0}.cc-pv svg{transition:opacity .4s}
 @media(max-width:700px){.cc-bar{bottom:84px}.cc-card{width:31vw;padding:8px 6px;min-height:70px;border-radius:26px}.cc-card b{font-size:11px}.cc-card.pr b{font-size:14px}.cc-card small{font-size:8.5px;letter-spacing:.08em}.cc-head{top:76px}}`;
 if(!document.getElementById("cc-css"))document.head.insertAdjacentHTML("beforeend",'<style id="cc-css">'+css+"</style>");
 const pc=(v,t)=>(v/t*100).toFixed(2)+"%";
 room.className="rs cc-rs";room.removeAttribute("style");
 room.innerHTML=`<div class="cc-room"><div class="cc-sv"><div class="cc-stg"><img src="${img}" alt="${alt}">
-${SEC.map(([n,[x1,y1,x2,y2]],i)=>`<button class="cc-sec" data-s="${i}" aria-label="${n}" style="left:${pc(x1,W)};top:${pc(y1,H)};width:${pc(x2-x1,W)};height:${pc(y2-y1,H)}"></button>`).join("")}
-${items.map((l,i)=>l.map((p,j)=>`<button class="cc-dot" data-s="${i}" data-j="${j}" aria-label="${p.brand} ${p.title}, ${p.model}" title="${p.title}" style="left:${pc(p.x,W)};top:${pc(p.y,H)}"></button>`).join("")).join("")}</div></div>
+${SEC.map(([n,[x1,y1,x2,y2]],i)=>`<button class="cc-sec" data-s="${i}" aria-label="${n}" data-tip="${n}" style="left:${pc(x1,W)};top:${pc(y1,H)};width:${pc(x2-x1,W)};height:${pc(y2-y1,H)}"></button>`).join("")}
+${items.map((l,i)=>l.map((p,j)=>`<button class="cc-dot" data-s="${i}" data-j="${j}" aria-label="${p.brand} ${p.title}, ${p.model}" data-tip="${p.title} · AED ${p.price.toLocaleString("en-US")} (demo)" style="left:${pc(p.x,W)};top:${pc(p.y,H)}"></button>`).join("")).join("")}</div></div>
 <div class="cc-pv" role="dialog" aria-label="Product details"><canvas></canvas><svg></svg><div class="cc-head"><h3></h3><p></p></div><div class="cc-cards"></div></div>
-<div class="cc-bar"><span class="cc-glass"></span><button class="cc-glass"></button></div></div>`;
+<div class="cc-tip cc-glass"></div><div class="cc-bar"><span class="cc-glass"></span><button class="cc-glass"></button></div></div>`;
 const q=s=>room.querySelector(s),root=q(".cc-room"),sv=q(".cc-sv"),stg=q(".cc-stg"),pv=q(".cc-pv"),cv=q(".cc-pv canvas"),svg=q(".cc-pv svg"),cards=q(".cc-cards"),hint=q(".cc-bar span"),btn=q(".cc-bar button");
 let sec=-1,prod=null,last=null;
 function zoom(){if(sec<0){stg.style.transform="";sv.style.overflowX="";return}
@@ -57,12 +59,29 @@ function ui(){const lock=sec>=0;document.body.classList.toggle("lock",lock);cons
  room.querySelectorAll(".cc-dot").forEach(b=>b.classList.toggle("on",+b.dataset.s===sec));
  btn.textContent=lock?"← Go back":"← Back to eShop";hint.style.display=prod?"none":"";
  hint.textContent=lock?SEC[sec][0]+" · choose a product":title+" · choose a section"}
-function goBack(){if(prod){close()}else if(sec>=0){sec=-1;zoom();ui()}else back()}
+function goBack(){tip.classList.remove("on");if(prod){close()}else if(sec>=0){sec=-1;zoom();ui()}else back()}
 btn.onclick=goBack;
 addEventListener("keydown",e=>{if(e.key=="Escape"&&sec>=0)goBack()});
 addEventListener("resize",()=>{zoom();if(prod)layout()});
-room.querySelectorAll(".cc-sec").forEach(b=>b.onclick=()=>{sec=+b.dataset.s;zoom();ui()});
+room.querySelectorAll(".cc-sec").forEach(b=>b.onclick=()=>{sec=+b.dataset.s;tip.classList.remove("on");zoom();ui()});
 room.querySelectorAll(".cc-dot").forEach(b=>b.onclick=()=>open(items[sec][+b.dataset.j],b));
+/* ---------- mouse ---------- */
+const tip=q(".cc-tip"),mouse=e=>e.pointerType=="mouse";let tx=0,ty=0,mx=0,my=0,used=false,zs=1,hi=-1,centred=false;
+const unhover=()=>{tip.classList.remove("on");if(sec<0)stg.style.transform=""};
+root.addEventListener("pointermove",e=>{if(!mouse(e))return;const r=root.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;used=true;
+ const t=!prod&&e.target.closest("[data-tip]");
+ if(t){tip.textContent=t.dataset.tip;tip.classList.add("on");tip.style.transform=`translate(${Math.min(e.clientX-r.left+16,r.width-tip.offsetWidth-8)}px,${e.clientY-r.top-44}px)`}else tip.classList.remove("on")});
+root.addEventListener("pointerleave",()=>{tx=ty=0;unhover()});
+/* pointing at a section walks a little closer to it */
+room.querySelectorAll(".cc-sec").forEach(b=>{b.onpointerenter=e=>{if(!mouse(e)||calm||sec>=0)return;const k=1.12,cx=b.offsetLeft+b.offsetWidth/2,cy=b.offsetTop+b.offsetHeight/2;stg.style.transform=`translate(${cx*(1-k)}px,${cy*(1-k)}px) scale(${k})`};b.onpointerleave=()=>{if(sec<0)stg.style.transform=""}});
+/* mouse-driven camera */
+(function cam3d(){requestAnimationFrame(cam3d);if(!sv.clientWidth)return;
+ if(!centred){centred=true;sv.scrollLeft=(sv.scrollWidth-sv.clientWidth)/2}
+ if(calm||prod||!matchMedia("(pointer:fine)").matches)return;mx+=(tx-mx)*.06;my+=(ty-my)*.06;const a=sec<0?1:.45;
+ sv.style.transform=`perspective(1400px) translate3d(${-mx*22*a}px,${-my*14*a}px,0) rotateY(${mx*2.6*a}deg) rotateX(${-my*2*a}deg) scale(1.04)`})();
+pv.addEventListener("wheel",e=>{e.preventDefault();zs=Math.max(.6,Math.min(1.5,zs-e.deltaY*.0012))},{passive:false});
+cards.addEventListener("pointerover",e=>{const c=e.target.closest(".cc-card");hi=c?[...cards.children].indexOf(c):-1});
+cards.addEventListener("pointerout",()=>hi=-1);
 /* ---------- 3D ---------- */
 let R,scene,cam,model,anchors,raf,ry=-.5,rx=.12,drag=null;
 const load=()=>lib||(lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/three.min.js";s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)}));
@@ -86,6 +105,14 @@ function build(t){const T=THREE,g=new T.Group(),M=(c,r=.45,m=.1,o={})=>new T.Mes
  else if(t=="e"){box(.9,2.6,.18,grey,0,0,0);cyl(.3,.3,.2,white,0,.35,.18).rotation.x=Math.PI/2;box(1.5,.2,.2,white,.55,.35,.42);cyl(.2,.2,.16,dark,0,-.55,.16).rotation.x=Math.PI/2;for(const y of[-1.08,1.08])cyl(.08,.08,.08,dark,0,y,.12).rotation.x=Math.PI/2;A=[[1.2,.35,.55],[-.45,.9,.1],[0,.35,.55],[-.45,-.2,.1],[0,-.55,.28],[.45,-1.2,.1]]}
  else if(t=="x"){box(1.9,1.9,.45,M(0x1f8f55,.4),0,0,0);box(1.25,1.25,.06,white,0,0,.25);cyl(.38,.38,.22,M(0xd23b3b,.35),0,0,.36).rotation.x=Math.PI/2;add(new T.TorusGeometry(.48,.05,10,40),grey,0,0,.3);A=[[0,0,.5],[-.95,.8,.2],[.95,.8,.2],[-.95,-.8,.2],[.95,-.8,.2],[0,-.62,.3]]}
  else if(t=="i"){box(1.3,2.7,.3,grey,0,0,0);lens(0,.95,.12,.2);for(let i=0;i<5;i++)box(.8,.06,.03,black,0,.4-i*.13,.17);box(.7,.35,.04,blue,0,-.42,.17);cyl(.22,.22,.1,white,0,-.98,.18).rotation.x=Math.PI/2;A=[[0,.95,.3],[-.65,.4,.15],[.4,.15,.2],[-.65,-.5,.15],[.35,-.42,.2],[0,-.98,.25]]}
+ else if(t=="d"){const b=new T.Group();b.rotation.x=-.55;g.add(b);const P=(w,h,d,m,x,y,z)=>box(w,h,d,m,x,y,z,b);P(3,2.2,.3,dark,0,0,0);P(1.35,.85,.04,M(0x1d6fb0,.15,.1,{emissive:0x1d6fb0,emissiveIntensity:.5}),.5,.55,.17);for(let r=0;r<4;r++)for(let c=0;c<3;c++)P(.26,.18,.08,grey,.14+c*.36,-.12-r*.25,.18);P(.55,2.05,.36,black,-.95,0,.33);P(.68,.55,.42,black,-.95,.82,.36);P(.68,.55,.42,black,-.95,-.82,.36);add(new T.TorusGeometry(.33,.045,10,40,Math.PI*1.5),black,-1.45,-1.15,.15,b);
+  const v=(x,y,z)=>{const c=Math.cos(-.55),n=Math.sin(-.55);return[x,y*c-z*n,y*n+z*c]};A=[v(.5,.55,.22),v(-.95,.85,.6),v(1.4,.9,.18),v(-1.45,-1.15,.2),v(.5,-.5,.25),v(1.45,-1,.18)]}
+ else if(t=="v"){const k=new T.Group();k.rotation.x=.55;g.add(k);cyl(.75,.85,.28,dark,0,0,0,k);for(let i=0;i<3;i++){const a=i*Math.PI*2/3,arm=box(.55,.2,1.3,black,Math.sin(a)*1.05,-.02,Math.cos(a)*1.05,k);arm.rotation.y=a;add(new T.SphereGeometry(.07,12,10),blue,Math.sin(a)*1.55,.12,Math.cos(a)*1.55,k)}cyl(.4,.4,.04,black,0,.16,0,k);add(new T.TorusGeometry(.5,.03,8,48),blue,0,.17,0,k).rotation.x=Math.PI/2;
+  k.updateMatrixWorld();A=[[0,.2,0],[0,.1,1.6],[1.35,.1,-.8],[-1.35,.1,-.8],[.5,.18,.3],[-.7,-.15,.3]].map(a=>new T.Vector3(...a).applyMatrix4(k.matrix).toArray())}
+ else if(t=="w"){box(.95,2.5,.35,black,0,.25,0);box(.72,.95,.04,M(0x1d6fb0,.15,.1,{emissive:0x1d6fb0,emissiveIntensity:.5}),0,.65,.19);for(let r=0;r<4;r++)for(let c=0;c<3;c++)box(.18,.13,.06,grey,-.24+c*.24,-.08-r*.2,.19);box(.3,.06,.03,grey,0,1.32,.19);box(1.4,.55,1,dark,0,-1.2,0);add(new T.SphereGeometry(.05,10,8),blue,.45,-1.1,.52);A=[[0,.65,.22],[0,1.32,.22],[.48,.1,.18],[-.48,-.3,.18],[.45,-1.1,.52],[-.7,-1.3,.4]]}
+ else if(t=="y"){add(new T.TorusGeometry(1.15,.11,16,64,Math.PI),dark,0,.1,0);for(const s of[-1,1]){cyl(.52,.52,.34,black,s*1.15,-.2,0).rotation.z=Math.PI/2;add(new T.TorusGeometry(.38,.14,16,40),dark,s*.92,-.2,0).rotation.y=Math.PI/2;cyl(.2,.2,.04,blue,s*1.34,-.2,0).rotation.z=Math.PI/2}const boom=cyl(.04,.04,1.2,grey,-.95,-.8,.45);boom.rotation.set(1.0,0,-.6);add(new T.SphereGeometry(.12,16,12),black,-.55,-1.1,.92);A=[[0,1.25,0],[1.36,-.2,0],[-1.36,-.2,0],[.92,-.55,.35],[-.55,-1.1,1.0],[-.8,.95,0]]}
+ else if(t=="u"){box(2.5,2.3,.75,dark,0,0,0);box(2.2,1.5,.04,black,0,.2,.39);box(.9,.1,.03,grey,-.5,.78,.42);for(let i=0;i<6;i++)add(new T.SphereGeometry(.04,8,8),blue,-.9+i*.2,-.35,.43);for(let i=0;i<8;i++)box(.18,.2,.05,grey,-.91+i*.26,-.85,.39);A=[[-.5,.78,.45],[1.25,.9,.2],[-.6,-.35,.45],[.9,-.85,.42],[-1.25,-.2,.2],[.5,.2,.45]]}
+ else if(t=="z"){box(1.9,3,.9,black,0,0,0);for(let i=0;i<9;i++){const y=1.25-i*.31;box(1.65,.22,.04,i%3?dark:grey,0,y,.47);for(let j=0;j<4;j++)add(new T.SphereGeometry(.028,8,8),blue,-.65+j*.14,y,.51)}for(const x of[-.9,.9])box(.07,3.02,.05,grey,x,0,.47);A=[[0,1.25,.55],[-.95,.7,.3],[.95,.5,.3],[-.65,-.3,.55],[.6,-.6,.55],[0,-1.45,.5]]}
  else if(t=="q"){box(2.6,1.8,1.1,white,0,0,0);box(2.62,.42,1.12,blue,0,.45,0);box(1.1,.7,.04,dark,-.45,-.3,.56);box(.6,.1,.03,grey,.75,-.2,.56);box(.6,.1,.03,grey,.75,-.45,.56);A=[[0,.45,.6],[-1.3,.8,.4],[.75,-.2,.6],[-.45,-.3,.6],[1.3,-.8,.4],[0,.92,0]]}
  else{box(1.8,1.8,.6,white,0,0,0);cyl(.65,.65,.14,grey,0,0,.34).rotation.x=Math.PI/2;cyl(.4,.4,.16,white,0,0,.38).rotation.x=Math.PI/2;for(const x of[-.7,.7])for(const y of[-.7,.7])add(new T.SphereGeometry(.08,12,10),grey,x,y,.31);A=[[0,0,.5],[-.9,.5,.3],[.9,.5,.3],[-.9,-.5,.3],[.9,-.5,.3],[0,-.9,.2]]}
  anchors=A.map(a=>new T.Vector3(...a));return g}
@@ -102,16 +129,18 @@ function lines(){if(!model)return;const w=cv.clientWidth,h=cv.clientHeight,list=
  if(!pair){let best=1e9;for(const m of perms([0,1,2,3,4,5])){let d=0;list.forEach((c,i)=>d+=Math.hypot(pts[m[i]][0]-c.offsetLeft-c.offsetWidth/2,pts[m[i]][1]-c.offsetTop-c.offsetHeight/2));if(d<best){best=d;pair=m}}}
  list.forEach((c,i)=>{const [ax,ay]=pts[pair[i]],
   cx=c.offsetLeft+c.offsetWidth/2,cy=c.offsetTop+c.offsetHeight/2,a=c.offsetWidth/2,b=c.offsetHeight/2,dx=ax-cx,dy=ay-cy,k=1/Math.hypot(dx/a,dy/b);
-  o+=`<line x1="${cx+dx*k}" y1="${cy+dy*k}" x2="${ax}" y2="${ay}"/><circle cx="${ax}" cy="${ay}" r="4.5"/>`});
+  o+=`<line class="${i==hi?"hl":""}" x1="${cx+dx*k}" y1="${cy+dy*k}" x2="${ax}" y2="${ay}"/><circle cx="${ax}" cy="${ay}" r="4.5"/>`});
  svg.innerHTML=o}
 function frame(t){if(!prod)return;raf=requestAnimationFrame(frame);if(!model)return;
- model.rotation.set(rx,ry+(drag||calm?0:Math.sin(t/1400)*.22),0);model.updateMatrixWorld();R.render(scene,cam);lines()}
+ /* the product turns to face the mouse; without a mouse it sways slowly */
+ if(!drag){mx+=(tx-mx)*.09;my+=(ty-my)*.09}
+ const follow=used&&!calm;model.rotation.set(rx+(follow?my*.5:0),ry+(follow?mx*1.3:drag||calm?0:Math.sin(t/1400)*.22),0);model.scale.setScalar(zs);model.updateMatrixWorld();R.render(scene,cam);lines()}
 cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-.7,Math.min(.8,rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};
 cv.onpointerup=cv.onpointercancel=()=>drag=null;
-function open(p,dot){prod=p;last=dot;ry=-.5;rx=.12;const from=dot.getBoundingClientRect();
+function open(p,dot){prod=p;last=dot;ry=-.5;rx=.12;zs=1;hi=-1;tip.classList.remove("on");const from=dot.getBoundingClientRect();
  pv.classList.add("on","cc-fade");ui();
- q(".cc-head h3").textContent=p.brand+" · "+p.title;q(".cc-head p").textContent=p.model+" · sample price and specs · drag to rotate";
+ q(".cc-head h3").textContent=p.brand+" · "+p.title;q(".cc-head p").textContent=p.model+" · sample price and specs · move or drag to turn, scroll to zoom";
  const card=(l,v,c="")=>`<div class="cc-card cc-glass ${c}"><small>${l}</small><b>${v}</b></div>`;
  cards.innerHTML=card("Demo price","AED "+p.price.toLocaleString("en-US"),"pr")+p.spec.map((v,i)=>card(LAB[p.t][i],v)).join("");
  const r=cv.getBoundingClientRect();
@@ -169,6 +198,29 @@ i:["Video door station","VD",760,["2 MP wide angle","Two-way audio","IP65 outdoo
 q:["Access control accessory","KT",190,["Boxed kit","Power, bracket or cards","New in box","1 year warranty","Universal fit"]],
 m:["Management display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
 lab:{f:["Verification","Capacity","Speed","Protection","Network"],g:["Verification","Users","Log memory","Screen","Network"],k:["Card type","Frequency","Read range","Protection","Output"],o:["Doors","Users","Event memory","Network","Power"],n:["Type","Throughput","Lane width","Safety","Body"],l:["Holding force","Voltage","Mode","Sensor","Finish"],e:["Type","Material","Mode","Life","Doors"],x:["Action","Contacts","Rating","Mounting","Use"],i:["Camera","Audio","Protection","Power","Access"],q:["Item","Includes","Condition","Warranty","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
+const TEL={title:"Telecom & PABX Systems",img:"/img/telecom-room.jpg",alt:"Telecom and PABX systems showroom",
+sec:[
+["Panasonic",[18,145,230,660],"u41,357 u108,366 d158,378 d184,380 d41,434 d159,435 d184,434 d44,505 d95,498 d152,490 d190,486 m106,429 o48,583 o94,564 o140,548 o184,535"],
+["Yealink",[246,260,406,590],"d268,390 d267,434 d360,435 d366,399 d262,479 d262,522 v317,394 v301,519 v344,512 m318,432 w302,475 w346,472 y375,468 y376,501"],
+["Grandstream",[420,308,574,545],"o444,402 o494,404 d432,435 d454,435 m493,433 w525,409 w538,408 w552,408 w524,437 w538,437 w552,436 s440,474 s483,472 s506,471 s548,469 o437,503 o468,501 o499,498 o527,496 o550,494"],
+["PABX Rack Wall",[586,328,760,532],"z611,440 m673,423 z733,440"],
+["Avaya",[772,322,932,545],"u809,404 d857,401 v895,403 v919,402 d796,435 d817,435 d896,435 d918,435 d799,465 m856,433 o854,470 o910,471 o804,493 o856,494 o908,501"],
+["Cisco",[944,258,1100,590],"d978,397 w998,397 d1032,393 d1080,388 d978,434 w998,436 d1081,434 d976,471 d999,474 d1039,475 m1079,476 m1033,431 s980,510 s1030,516 s1077,526"],
+["Headsets & Accessories",[1112,145,1328,690],"y1151,371 y1186,366 y1214,359 y1263,355 c1288,353 c1270,408 c1292,408 c1313,405 q1148,414 q1175,413 q1223,411 q1147,451 q1180,451 q1247,455 q1292,456 s1160,491 s1220,500 s1287,511 q1138,531 q1162,538 q1206,553 c1292,576 c1310,591"]],
+zm:[[18,335,222,600],[246,360,404,540],[420,385,574,520],[586,370,760,490],[772,380,932,515],[944,370,1100,540],[1112,335,1328,600]],
+type:{d:["IP desk phone","PH",340,["6 SIP accounts","3.5 inch colour","HD voice","2 × Gigabit, PoE","Headset port + EHS"]],
+u:["PABX central unit","PX",1850,["8 lines, 32 extensions","Analog, digital, SIP","Built-in voicemail","Auto attendant","Wall mount"]],
+v:["Conference phone","CF",1420,["360° pickup, 6 m","3 microphones","Full duplex HD","PoE / USB","Bluetooth"]],
+w:["Cordless DECT phone","DC",290,["DECT 6.0","Up to 50 m indoors","18 hours talk","1.8 inch colour","Charging base"]],
+y:["Headset","HS",260,["Stereo, noise cancelling","USB / RJ9 / Bluetooth","Boom microphone","Up to 20 hours","UC platforms"]],
+z:["PABX server rack","RK",6800,["Up to 500 extensions","IP PBX with gateways","UPS backed","42U cabinet","Remote management"]],
+o:["Voice gateway","GW",980,["8 FXO / FXS ports","SIP 2.0","T.38 fax","Gigabit LAN","Desktop or rack"]],
+s:["PoE voice switch","SW",760,["24 ports + 2 SFP","Voice VLAN","370 W PoE budget","1U rack mount","Managed (L2)"]],
+c:["Telephony cable","CB",45,["Cat6 / RJ11","Copper conductor","Up to 250 MHz","3 to 30 m","PoE ready"]],
+q:["Telecom accessory","KT",120,["Boxed accessory","Adapter or module","New in box","1 year warranty","Universal fit"]],
+m:["Management display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
+lab:{d:["Lines","Screen","Audio","Network","Headset"],u:["Capacity","Line types","Voicemail","Call routing","Mounting"],v:["Coverage","Microphones","Audio","Power","Wireless"],w:["Standard","Range","Battery","Screen","Includes"],y:["Sound","Connection","Microphone","Battery","Works with"],z:["Capacity","System","Backup","Size","Management"],o:["Ports","Protocol","Fax","Network","Mounting"],s:["Ports","Voice","PoE","Mounting","Type"],c:["Category","Conductor","Bandwidth","Length","Use"],q:["Item","Includes","Condition","Warranty","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
+window.telRoom=(...a)=>show(TEL,...a);
 window.cctvRoom=(...a)=>show(CCTV,...a);
 window.doorRoom=(...a)=>show(DOOR,...a);
 })();
