@@ -1,27 +1,9 @@
-/* CCTV showroom: section zoom + 3D product view. Prices and specs below are DEMO DATA. */
-window.cctvRoom=(room,back,calm)=>{
+/* Showrooms: section zoom + 3D product view. Prices and specs below are DEMO DATA. */
+(()=>{
+let lib;
+const show=({title,img,alt,sec:SEC,zm:ZM,type:TYPE,lab:LAB},room,back,calm)=>{
 const W=1344,H=756;
 /* type: p PTZ dome, t turret, b bullet, r recorder, s switch, h hard drive, c cable, a accessory, m monitor */
-const SEC=[
-["Hikvision",[18,145,230,660],"p44,371 p86,369 p125,375 t158,381 p181,378 p207,382 t55,405 t163,412 t180,412 t198,413 t55,445 t163,441 b195,442 t45,481 t163,472 t180,470 m106,428 r52,520 r98,513 r152,507 r186,502 r45,580 r92,560 r133,545 r178,534"],
-["Dahua",[246,260,406,585],"p267,389 p304,390 p333,388 p362,392 p382,394 b261,419 b286,417 b355,421 b380,422 b259,446 b285,442 t355,441 b381,440 b265,465 b283,465 b355,461 b381,460 m318,431 a262,521 a305,517 a333,513 a353,502 a374,501"],
-["Axis",[420,308,574,545],"p434,398 p443,404 p459,402 t479,398 t494,397 t508,398 p525,400 t540,403 t553,402 t428,424 t443,424 t458,425 t524,425 t538,425 b551,425 t428,443 t443,443 t458,443 t523,442 b552,441 m495,433 a432,500 a470,500 a502,498 a530,495 a551,494"],
-["Monitoring Wall",[586,328,760,532],"m673,418"],
-["Hanwha Vision",[772,322,932,545],"p794,403 p808,403 p823,403 p844,400 p867,401 p892,399 p919,399 t794,424 t809,424 t824,424 t888,423 t906,423 t921,423 b793,441 b809,441 b823,441 b902,442 b793,456 b808,457 b826,457 t900,458 t919,459 m864,427 a790,494 a825,493 a848,494 a905,495 a920,496"],
-["Avigilon",[944,258,1100,590],"b967,395 p989,392 p1017,391 p1045,388 p1069,384 p1091,383 t975,420 t988,420 t1001,419 b1068,417 b1087,417 t974,441 t988,441 t1000,440 b1069,441 t1087,441 t975,459 t988,460 t1001,460 t1073,465 t1090,465 m1033,431 r977,477 r1027,481 s985,509 r1040,512 r1074,522"],
-["Switching & Storage",[1112,145,1328,690],"a1155,372 a1185,370 h1270,355 h1296,352 a1147,412 a1172,412 a1210,412 h1253,408 h1276,408 c1301,409 c1321,409 a1150,450 a1200,452 h1222,450 h1280,456 s1150,491 s1215,499 s1293,510 a1148,529 a1175,533 h1212,549 a1245,558 s1297,567"]];
-/* zoom area per section: the product shelves */
-const ZM=[[20,325,222,595],[248,345,404,535],[420,370,574,520],[586,328,760,532],[772,372,932,510],[944,360,1100,535],[1112,335,1328,590]];
-const TYPE={p:["PTZ dome camera","DS",1450,["4 MP (2560×1440)","25× optical, 4.8–120 mm","IR up to 100 m","IP66 · IK10","PoE+ / 24 V"]],
-t:["Turret dome camera","TD",345,["4 MP (2560×1440)","2.8 mm fixed, 103°","IR up to 30 m","IP67","PoE / 12 V"]],
-b:["Bullet camera","BL",420,["5 MP (2880×1620)","2.7–13.5 mm varifocal","IR up to 60 m","IP67 · IK10","PoE / 12 V"]],
-r:["Network video recorder","NVR",980,["16 channels","Up to 8 MP per channel","2 × SATA, 20 TB","HDMI 4K output","16 PoE ports"]],
-s:["PoE network switch","SW",760,["24 ports + 2 SFP","Gigabit uplink","370 W PoE budget","1U rack mount","Managed (L2)"]],
-h:["Surveillance hard drive","HD",390,["6 TB capacity","SATA 6 Gb/s","256 MB cache","24/7 rated","3 year warranty"]],
-c:["Network cable","CB",95,["Cat6 UTP","23 AWG copper","Up to 250 MHz","30 m roll","PoE ready"]],
-a:["Camera accessory","AC",120,["Junction box / mount","Die-cast aluminium","Indoor / outdoor","Cable concealment","Universal fit"]],
-m:["Monitoring display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]};
-const LAB={p:["Resolution","Zoom lens","Night vision","Protection","Power"],t:["Resolution","Lens","Night vision","Protection","Power"],b:["Resolution","Lens","Night vision","Protection","Power"],r:["Channels","Recording","Storage","Output","Ports"],s:["Ports","Uplink","PoE","Mounting","Type"],h:["Capacity","Interface","Cache","Duty","Warranty"],c:["Category","Conductor","Bandwidth","Length","Use"],a:["Item","Material","Use","Feature","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]};
 const items=SEC.map(([name,box,list])=>{const n={};return list.split(" ").map(s=>{const t=s[0],[x,y]=s.slice(1).split(",").map(Number);n[t]=(n[t]||0)+1;const d=TYPE[t],k=n[t];
  return{t,x,y,brand:name,title:d[0],model:`Demo model ${d[1]}-${String(k).padStart(2,"0")}`,price:d[2]+(k-1)*35,spec:d[3]}})});
 const css=`.atc #ttl,.atc #exp{display:none}
@@ -53,10 +35,10 @@ const css=`.atc #ttl,.atc #exp{display:none}
 .cc-head h3{margin:0;font-size:clamp(19px,2.4vw,30px);font-weight:600}.cc-head p{margin:2px 0 0;font-size:12.5px}
 .cc-fade .cc-card,.cc-fade svg{opacity:0}.cc-card,.cc-pv svg{transition:opacity .4s}
 @media(max-width:700px){.cc-bar{bottom:84px}.cc-card{width:31vw;padding:8px 6px;min-height:70px;border-radius:26px}.cc-card b{font-size:11px}.cc-card.pr b{font-size:14px}.cc-card small{font-size:8.5px;letter-spacing:.08em}.cc-head{top:76px}}`;
-document.head.insertAdjacentHTML("beforeend","<style>"+css+"</style>");
+if(!document.getElementById("cc-css"))document.head.insertAdjacentHTML("beforeend",'<style id="cc-css">'+css+"</style>");
 const pc=(v,t)=>(v/t*100).toFixed(2)+"%";
 room.className="rs cc-rs";room.removeAttribute("style");
-room.innerHTML=`<div class="cc-room"><div class="cc-sv"><div class="cc-stg"><img src="/img/cctv-room.jpg" alt="CCTV and security systems showroom">
+room.innerHTML=`<div class="cc-room"><div class="cc-sv"><div class="cc-stg"><img src="${img}" alt="${alt}">
 ${SEC.map(([n,[x1,y1,x2,y2]],i)=>`<button class="cc-sec" data-s="${i}" aria-label="${n}" style="left:${pc(x1,W)};top:${pc(y1,H)};width:${pc(x2-x1,W)};height:${pc(y2-y1,H)}"></button>`).join("")}
 ${items.map((l,i)=>l.map((p,j)=>`<button class="cc-dot" data-s="${i}" data-j="${j}" aria-label="${p.brand} ${p.title}, ${p.model}" title="${p.title}" style="left:${pc(p.x,W)};top:${pc(p.y,H)}"></button>`).join("")).join("")}</div></div>
 <div class="cc-pv" role="dialog" aria-label="Product details"><canvas></canvas><svg></svg><div class="cc-head"><h3></h3><p></p></div><div class="cc-cards"></div></div>
@@ -74,7 +56,7 @@ function ui(){const lock=sec>=0;document.body.classList.toggle("lock",lock);cons
  room.querySelectorAll(".cc-sec").forEach(b=>b.style.display=lock?"none":"");
  room.querySelectorAll(".cc-dot").forEach(b=>b.classList.toggle("on",+b.dataset.s===sec));
  btn.textContent=lock?"← Go back":"← Back to eShop";hint.style.display=prod?"none":"";
- hint.textContent=lock?SEC[sec][0]+" · choose a product":"CCTV & Security Systems · choose a section"}
+ hint.textContent=lock?SEC[sec][0]+" · choose a product":title+" · choose a section"}
 function goBack(){if(prod){close()}else if(sec>=0){sec=-1;zoom();ui()}else back()}
 btn.onclick=goBack;
 addEventListener("keydown",e=>{if(e.key=="Escape"&&sec>=0)goBack()});
@@ -82,7 +64,7 @@ addEventListener("resize",()=>{zoom();if(prod)layout()});
 room.querySelectorAll(".cc-sec").forEach(b=>b.onclick=()=>{sec=+b.dataset.s;zoom();ui()});
 room.querySelectorAll(".cc-dot").forEach(b=>b.onclick=()=>open(items[sec][+b.dataset.j],b));
 /* ---------- 3D ---------- */
-let R,scene,cam,model,anchors,raf,ry=-.5,rx=.12,drag=null,lib;
+let R,scene,cam,model,anchors,raf,ry=-.5,rx=.12,drag=null;
 const load=()=>lib||(lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/three.min.js";s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)}));
 function build(t){const T=THREE,g=new T.Group(),M=(c,r=.45,m=.1,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
  const white=M(0xf1f2f4,.35),black=M(0x14161a,.25,.4),grey=M(0x8c929b,.4,.6),glass=M(0x0a1830,.05,.9),blue=M(0x17ade8,.3,.2,{emissive:0x0a6c96}),dark=M(0x262a31,.5,.3);
@@ -93,10 +75,18 @@ function build(t){const T=THREE,g=new T.Group(),M=(c,r=.45,m=.1,o={})=>new T.Mes
  if(t=="p"){cyl(.55,.75,.35,white,0,1.15,0);cyl(.95,.95,.55,white,0,.72,0);add(new T.SphereGeometry(.95,48,24,0,Math.PI*2,Math.PI/2,Math.PI/2),black,0,.45,0);cyl(.98,.98,.09,grey,0,.45,0);lens(0,.02,.82,.34);box(.3,.16,1.3,white,0,1.3,-.6);box(.2,.9,.5,white,0,1.05,-1.25);A=[[0,.02,.95],[-.8,-.05,.3],[.75,.0,.45],[-.95,.72,0],[.7,1.15,0],[0,-.48,.2]]}
  else if(t=="t"){cyl(1.15,1.2,.4,white,0,-.75,0);cyl(.95,1.1,.2,grey,0,-.47,0);add(new T.SphereGeometry(.9,48,32),white,0,.1,0);const h=new T.Group();h.position.set(0,.1,0);h.rotation.x=-.12;g.add(h);cyl(.55,.62,.4,black,0,0,.7,h).rotation.x=Math.PI/2;lens(0,0,.92,.36,h);for(const s of[-1,1])add(new T.SphereGeometry(.06,16,12),blue,s*.42,.22,.9,h);A=[[0,.1,1.05],[-.8,.35,.3],[.42,.34,.9],[-1.15,-.7,.2],[1.1,-.75,.3],[0,-.95,.9]]}
  else if(t=="b"){const h=new T.Group();g.add(h);cyl(.58,.58,2,white,0,.3,0,h).rotation.x=Math.PI/2;box(1.3,.12,2.3,white,0,.94,.12,h);cyl(.6,.6,.18,black,0,.3,1.06,h).rotation.x=Math.PI/2;lens(0,.3,1.16,.34,h);for(let i=0;i<8;i++){const a=i*Math.PI/4;add(new T.SphereGeometry(.05,12,10),blue,Math.cos(a)*.46,.3+Math.sin(a)*.46,1.16,h)}box(.22,.8,.22,grey,0,-.45,-.45);cyl(.45,.5,.16,white,0,-.9,-.45);A=[[0,.3,1.3],[-.58,.3,.6],[.45,.55,1.15],[-.6,.95,-.3],[.6,.3,-.6],[0,-.9,-.1]]}
- else if(t=="r"||t=="s"){const d=t=="r"?1.7:1.3,f=d/2+.02;box(3,.55,d,dark,0,0,0);box(3.02,.5,.04,black,0,0,d/2);const n=t=="s"?12:5;for(let i=0;i<n;i++){const x=-1.2+i*(t=="s"?.19:.2);box(t=="s"?.13:.11,t=="s"?.11:.05,.04,grey,x,-.06,f);add(new T.SphereGeometry(.025,8,8),blue,x,.14,f+.01)}box(.75,.14,.04,grey,.9,0,f);A=[[-1.2,-.06,f],[1.5,.28,0],[.9,0,f],[-1.5,.2,-.3],[1.5,-.25,d/2],[0,.28,0]]}
+ else if(t=="r"||t=="s"||t=="o"){const d=t=="s"?1.3:1.7,f=d/2+.02;box(3,.55,d,dark,0,0,0);box(3.02,.5,.04,black,0,0,d/2);const n=t=="s"?12:5;for(let i=0;i<n;i++){const x=-1.2+i*(t=="s"?.19:.2);box(t=="s"?.13:.11,t=="s"?.11:.05,.04,grey,x,-.06,f);add(new T.SphereGeometry(.025,8,8),blue,x,.14,f+.01)}box(.75,.14,.04,grey,.9,0,f);A=[[-1.2,-.06,f],[1.5,.28,0],[.9,0,f],[-1.5,.2,-.3],[1.5,-.25,d/2],[0,.28,0]]}
  else if(t=="h"){box(1.6,2.2,.42,grey,0,0,0);box(1.4,1.35,.02,M(0x5b3fa0,.5),0,.2,.22);box(.9,.14,.02,white,0,.45,.235);box(1.1,.2,.3,black,0,-1.18,0);A=[[0,.45,.25],[-.8,.7,.2],[.8,.3,.2],[-.8,-.8,.2],[.55,-1.2,.15],[0,1.1,.2]]}
  else if(t=="c"){const c=M(0x1f66c9,.45);for(let i=0;i<5;i++)add(new T.TorusGeometry(1-i*.03,.085,16,80),c,0,0,(i-2)*.14);for(const s of[-1,1])box(.22,.42,.18,M(0xdfe8ee,.15,.2),s*.45,-1.15,.3);box(.25,.35,.95,black,0,1,0);A=[[0,1.18,.4],[-1,0,.3],[1,0,.3],[-.45,-1.2,.4],[.45,-1.2,.4],[.7,.7,.3]]}
  else if(t=="m"){box(3,1.75,.14,black,0,.2,0);for(const[x,y,c]of[[-.71,.62,0x2b6c9b],[.71,.62,0x39566e],[-.71,-.22,0x52748c],[.71,-.22,0x1d4f7a]])box(1.36,.8,.02,M(c,.2,.1,{emissive:c,emissiveIntensity:.35}),x,y,.08);box(.25,.5,.18,grey,0,-.9,-.05);box(1.1,.08,.6,grey,0,-1.15,0);A=[[-.7,.6,.1],[-1.5,.2,.1],[1.5,.6,.1],[-1.5,-.6,.1],[1.5,-.55,.1],[0,-1.15,.3]]}
+ else if(t=="f"||t=="g"){const w=t=="f"?1.35:2.3,h=t=="f"?2.5:1.7,sy=t=="f"?.3:.12;box(w,h,.35,dark,0,0,0);box(w+.08,h+.08,.2,grey,0,0,-.12);box(w*.82,h*(t=="f"?.6:.5),.04,M(0x1d6fb0,.15,.1,{emissive:0x1d6fb0,emissiveIntensity:.45}),0,sy,.19);if(t=="f"){for(const x of[-.22,.22])lens(x,h*.41,.14,.11);box(.55,.4,.05,black,0,-.78,.19);add(new T.TorusGeometry(.12,.025,10,32),blue,0,-.78,.23)}else{for(let i=0;i<8;i++)box(.2,.13,.05,grey,-.83+i*.237,-.38,.19);box(.45,.28,.06,black,0,-.66,.19)}A=[[0,sy,.25],[-w/2,h*.42,.2],[w*.3,h*.41,.25],[-w/2,-h*.25,.2],[w/2,-h*.2,.2],[0,-h*.42,.25]]}
+ else if(t=="k"){box(1,2.3,.3,dark,0,0,0);box(.86,2.14,.05,black,0,0,.17);box(.5,.08,.03,blue,0,.85,.21);for(const r of[.14,.26,.38])add(new T.TorusGeometry(r,.022,8,40,Math.PI),grey,0,-.05,.21);A=[[0,.85,.22],[-.45,.4,.18],[.4,.15,.2],[-.45,-.6,.18],[.45,-.7,.18],[0,-1.1,.2]]}
+ else if(t=="n"){for(const s of[-1,1]){box(.55,1.9,1.5,grey,s*1.35,-.2,0);box(.62,.12,1.6,dark,s*1.35,.8,0);add(new T.BoxGeometry(.95,1.2,.06),M(0x9fd6ee,.05,.3,{transparent:true,opacity:.45}),s*.6,-.15,0);box(.16,.16,.05,blue,s*1.35,.45,.77)}box(.4,.6,.08,black,1.35,1.2,.3);box(.3,.4,.02,blue,1.35,1.22,.35);A=[[1.35,1.25,.4],[-1.5,.8,.3],[.6,.3,.1],[-.6,-.6,.1],[1.45,-.7,.75],[-1.35,-1.15,.5]]}
+ else if(t=="l"){box(3,.6,.55,grey,0,.35,0);box(2.3,.14,.05,black,0,.45,.29);box(2.3,.14,.05,black,0,.22,.29);box(.4,.62,.57,dark,1.55,.35,0);box(2.4,.4,.22,white,-.1,-.55,0);for(const x of[-.9,.7])cyl(.1,.1,.1,dark,x,-.55,.14).rotation.x=Math.PI/2;A=[[0,.45,.32],[-1.5,.55,.2],[1.55,.6,.3],[-1.2,-.55,.15],[1,-.65,.15],[0,.05,.3]]}
+ else if(t=="e"){box(.9,2.6,.18,grey,0,0,0);cyl(.3,.3,.2,white,0,.35,.18).rotation.x=Math.PI/2;box(1.5,.2,.2,white,.55,.35,.42);cyl(.2,.2,.16,dark,0,-.55,.16).rotation.x=Math.PI/2;for(const y of[-1.08,1.08])cyl(.08,.08,.08,dark,0,y,.12).rotation.x=Math.PI/2;A=[[1.2,.35,.55],[-.45,.9,.1],[0,.35,.55],[-.45,-.2,.1],[0,-.55,.28],[.45,-1.2,.1]]}
+ else if(t=="x"){box(1.9,1.9,.45,M(0x1f8f55,.4),0,0,0);box(1.25,1.25,.06,white,0,0,.25);cyl(.38,.38,.22,M(0xd23b3b,.35),0,0,.36).rotation.x=Math.PI/2;add(new T.TorusGeometry(.48,.05,10,40),grey,0,0,.3);A=[[0,0,.5],[-.95,.8,.2],[.95,.8,.2],[-.95,-.8,.2],[.95,-.8,.2],[0,-.62,.3]]}
+ else if(t=="i"){box(1.3,2.7,.3,grey,0,0,0);lens(0,.95,.12,.2);for(let i=0;i<5;i++)box(.8,.06,.03,black,0,.4-i*.13,.17);box(.7,.35,.04,blue,0,-.42,.17);cyl(.22,.22,.1,white,0,-.98,.18).rotation.x=Math.PI/2;A=[[0,.95,.3],[-.65,.4,.15],[.4,.15,.2],[-.65,-.5,.15],[.35,-.42,.2],[0,-.98,.25]]}
+ else if(t=="q"){box(2.6,1.8,1.1,white,0,0,0);box(2.62,.42,1.12,blue,0,.45,0);box(1.1,.7,.04,dark,-.45,-.3,.56);box(.6,.1,.03,grey,.75,-.2,.56);box(.6,.1,.03,grey,.75,-.45,.56);A=[[0,.45,.6],[-1.3,.8,.4],[.75,-.2,.6],[-.45,-.3,.6],[1.3,-.8,.4],[0,.92,0]]}
  else{box(1.8,1.8,.6,white,0,0,0);cyl(.65,.65,.14,grey,0,0,.34).rotation.x=Math.PI/2;cyl(.4,.4,.16,white,0,0,.38).rotation.x=Math.PI/2;for(const x of[-.7,.7])for(const y of[-.7,.7])add(new T.SphereGeometry(.08,12,10),grey,x,y,.31);A=[[0,0,.5],[-.9,.5,.3],[.9,.5,.3],[-.9,-.5,.3],[.9,-.5,.3],[0,-.9,.2]]}
  anchors=A.map(a=>new T.Vector3(...a));return g}
 function layout(){pair=null;const w=cv.clientWidth,h=cv.clientHeight,ph=w<=700;
@@ -136,3 +126,49 @@ function open(p,dot){prod=p;last=dot;ry=-.5;rx=.12;const from=dot.getBoundingCli
 function close(){prod=null;cancelAnimationFrame(raf);pv.classList.remove("on");ui();last&&last.focus({preventScroll:true})}
 ui();
 };
+const CCTV={title:"CCTV & Security Systems",img:"/img/cctv-room.jpg",alt:"CCTV and security systems showroom",
+sec:[
+["Hikvision",[18,145,230,660],"p44,371 p86,369 p125,375 t158,381 p181,378 p207,382 t55,405 t163,412 t180,412 t198,413 t55,445 t163,441 b195,442 t45,481 t163,472 t180,470 m106,428 r52,520 r98,513 r152,507 r186,502 r45,580 r92,560 r133,545 r178,534"],
+["Dahua",[246,260,406,585],"p267,389 p304,390 p333,388 p362,392 p382,394 b261,419 b286,417 b355,421 b380,422 b259,446 b285,442 t355,441 b381,440 b265,465 b283,465 b355,461 b381,460 m318,431 a262,521 a305,517 a333,513 a353,502 a374,501"],
+["Axis",[420,308,574,545],"p434,398 p443,404 p459,402 t479,398 t494,397 t508,398 p525,400 t540,403 t553,402 t428,424 t443,424 t458,425 t524,425 t538,425 b551,425 t428,443 t443,443 t458,443 t523,442 b552,441 m495,433 a432,500 a470,500 a502,498 a530,495 a551,494"],
+["Monitoring Wall",[586,328,760,532],"m673,418"],
+["Hanwha Vision",[772,322,932,545],"p794,403 p808,403 p823,403 p844,400 p867,401 p892,399 p919,399 t794,424 t809,424 t824,424 t888,423 t906,423 t921,423 b793,441 b809,441 b823,441 b902,442 b793,456 b808,457 b826,457 t900,458 t919,459 m864,427 a790,494 a825,493 a848,494 a905,495 a920,496"],
+["Avigilon",[944,258,1100,590],"b967,395 p989,392 p1017,391 p1045,388 p1069,384 p1091,383 t975,420 t988,420 t1001,419 b1068,417 b1087,417 t974,441 t988,441 t1000,440 b1069,441 t1087,441 t975,459 t988,460 t1001,460 t1073,465 t1090,465 m1033,431 r977,477 r1027,481 s985,509 r1040,512 r1074,522"],
+["Switching & Storage",[1112,145,1328,690],"a1155,372 a1185,370 h1270,355 h1296,352 a1147,412 a1172,412 a1210,412 h1253,408 h1276,408 c1301,409 c1321,409 a1150,450 a1200,452 h1222,450 h1280,456 s1150,491 s1215,499 s1293,510 a1148,529 a1175,533 h1212,549 a1245,558 s1297,567"]],
+/* zoom area per section: the product shelves */
+zm:[[20,325,222,595],[248,345,404,535],[420,370,574,520],[586,328,760,532],[772,372,932,510],[944,360,1100,535],[1112,335,1328,590]],
+type:{p:["PTZ dome camera","DS",1450,["4 MP (2560×1440)","25× optical, 4.8–120 mm","IR up to 100 m","IP66 · IK10","PoE+ / 24 V"]],
+t:["Turret dome camera","TD",345,["4 MP (2560×1440)","2.8 mm fixed, 103°","IR up to 30 m","IP67","PoE / 12 V"]],
+b:["Bullet camera","BL",420,["5 MP (2880×1620)","2.7–13.5 mm varifocal","IR up to 60 m","IP67 · IK10","PoE / 12 V"]],
+r:["Network video recorder","NVR",980,["16 channels","Up to 8 MP per channel","2 × SATA, 20 TB","HDMI 4K output","16 PoE ports"]],
+s:["PoE network switch","SW",760,["24 ports + 2 SFP","Gigabit uplink","370 W PoE budget","1U rack mount","Managed (L2)"]],
+h:["Surveillance hard drive","HD",390,["6 TB capacity","SATA 6 Gb/s","256 MB cache","24/7 rated","3 year warranty"]],
+c:["Network cable","CB",95,["Cat6 UTP","23 AWG copper","Up to 250 MHz","30 m roll","PoE ready"]],
+a:["Camera accessory","AC",120,["Junction box / mount","Die-cast aluminium","Indoor / outdoor","Cable concealment","Universal fit"]],
+m:["Monitoring display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
+lab:{p:["Resolution","Zoom lens","Night vision","Protection","Power"],t:["Resolution","Lens","Night vision","Protection","Power"],b:["Resolution","Lens","Night vision","Protection","Power"],r:["Channels","Recording","Storage","Output","Ports"],s:["Ports","Uplink","PoE","Mounting","Type"],h:["Capacity","Interface","Cache","Duty","Warranty"],c:["Category","Conductor","Bandwidth","Length","Use"],a:["Item","Material","Use","Feature","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
+const DOOR={title:"Door Access & Time Attendance",img:"/img/door-room.jpg",alt:"Door access and time attendance showroom",
+sec:[
+["Suprema",[18,145,230,660],"f25,409 f48,411 f21,462 f45,461 m106,429 k150,415 k168,416 k183,417 k150,456 k166,456 k182,454 g46,506 g90,498 g151,490 g173,487 g195,484 o48,583 o94,565 o140,550 o185,535"],
+["ZKTeco",[246,260,406,590],"g254,419 g275,420 g254,451 g276,450 g355,423 g355,448 k374,425 k374,448 f335,472 f386,469 n264,526 n326,522 n376,516 m318,432"],
+["HID",[420,308,574,545],"k431,425 k444,426 k457,425 k431,448 k444,448 k457,447 k523,426 k533,426 k544,426 k553,427 k523,447 k533,446 k554,446 m493,433 g445,470 g483,471 g552,464 q433,499 q468,497 q534,494 q556,492"],
+["Entrance Control",[586,328,760,532],"m636,430 k685,423 x685,444 k685,465 x752,444 l706,407 l732,408"],
+["Hikvision",[772,322,932,545],"f793,423 f808,424 f823,423 f793,446 k808,447 f823,447 m856,433 i896,426 i902,449 k910,425 i923,429 i923,448 g893,469 g915,471 q787,492 q815,493 q833,491 q860,494 q880,497 q916,497"],
+["Matrix COSEC",[944,258,1100,590],"g976,422 g988,422 k1000,422 k976,448 k988,448 k1000,448 m1033,431 f1072,421 f1091,420 f1073,452 f1091,453 g973,472 g993,474 g1013,476 g1052,479 g1079,482 q969,505 q996,506 q1036,514 q1060,519 q1083,522"],
+["Accessories & Locks",[1112,145,1328,690],"l1173,361 l1225,351 l1176,391 l1225,385 e1163,430 e1187,430 e1222,418 e1218,458 e1236,460 e1280,405 e1303,401 e1288,429 e1287,479 x1160,459 x1185,460 x1200,461 o1180,493 o1217,498 q1142,531 q1177,541 q1213,550 q1253,563 q1300,571"]],
+zm:[[18,370,222,600],[248,385,404,560],[420,400,574,520],[586,370,760,490],[772,395,932,515],[944,395,1100,535],[1112,335,1328,590]],
+type:{f:["Face recognition terminal","FR",1650,["Face, card, PIN","10,000 faces","0.2 second match","IP65","TCP/IP · Wiegand"]],
+g:["Time attendance terminal","TA",890,["Fingerprint, card, PIN","5,000 fingerprints","200,000 records","4.3 inch colour","TCP/IP · USB"]],
+k:["Card reader","RD",320,["RFID / smart card","125 kHz + 13.56 MHz","Up to 8 cm","IP65","Wiegand / OSDP"]],
+o:["Access controller","AC",1180,["4 doors","50,000 users","100,000 events","TCP/IP","12 V with backup"]],
+n:["Speed gate turnstile","SG",8900,["Swing barrier","35 persons per minute","600 mm lane","Infrared anti-tailgate","Stainless steel 304"]],
+l:["Electromagnetic lock","ML",260,["600 lbs (280 kg)","12 / 24 V DC","Fail safe","Door status sensor","Anodised aluminium"]],
+e:["Door lock hardware","LH",410,["Electric strike / handle","Stainless steel","Fail safe or secure","500,000 cycles","Wood, metal, glass"]],
+x:["Exit and emergency button","EB",85,["Push to release","NO / NC contacts","3 A at 30 V DC","Flush or surface","Indoor"]],
+i:["Video door station","VD",760,["2 MP wide angle","Two-way audio","IP65 outdoor","PoE","Card unlock"]],
+q:["Access control accessory","KT",190,["Boxed kit","Power, bracket or cards","New in box","1 year warranty","Universal fit"]],
+m:["Management display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]},
+lab:{f:["Verification","Capacity","Speed","Protection","Network"],g:["Verification","Users","Log memory","Screen","Network"],k:["Card type","Frequency","Read range","Protection","Output"],o:["Doors","Users","Event memory","Network","Power"],n:["Type","Throughput","Lane width","Safety","Body"],l:["Holding force","Voltage","Mode","Sensor","Finish"],e:["Type","Material","Mode","Life","Doors"],x:["Action","Contacts","Rating","Mounting","Use"],i:["Camera","Audio","Protection","Power","Access"],q:["Item","Includes","Condition","Warranty","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]}};
+window.cctvRoom=(...a)=>show(CCTV,...a);
+window.doorRoom=(...a)=>show(DOOR,...a);
+})();
