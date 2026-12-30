@@ -257,7 +257,7 @@ em{font-style:normal}h1,h2,h3,.stm,.no,.big{letter-spacing:-.02em}.rv{opacity:0;
 .warp{position:fixed;inset:0;z-index:90;pointer-events:none;background:#000;opacity:0;transition:opacity .5s}
 .warp.dark{opacity:1;pointer-events:auto}.warp.flash{background:#fff;animation:flash .62s ease-out forwards;transition:none}
 @keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-</style><script src="/eshop.js"></script>
+</style><script src="/eshop.js"></script><script src="/cctv.js"></script>
 </head><body>
 <div id="ld"><div class="in"><img id="ldl" alt="Topform Technologies"><div class="ln"><i></i></div><small>Dubai · Since 2010</small></div></div>
 
@@ -383,6 +383,7 @@ clock();setInterval(clock,1000);
 const hero=$("#hero"),dl=$(".dial");if(!calm)hero.addEventListener("mousemove",e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;dl.style.transform=`translate(${x*-24}px,${y*-24}px)`});
 
 // ===== 3D oval rooms: scroll-driven =====
+cctvRoom($$("#hero .rm")[0],()=>goScene(0),calm);
 const heroEl=$("#hero"),scn=$$("#hero .rs"),SN=scn.length,ttl=$("#ttl"),exp=$("#exp"),pdb=$$(".pd button");
 scn.forEach(e=>{e._v=0;if(e.classList.contains("rm")){e._rg=e.firstElementChild;e._pc=e.querySelector(".pc")}});
 let pos=0,mx=0,my=0,tmx=0,tmy=0,lastK=-1;
@@ -403,7 +404,7 @@ function heroLoop(){
    if(e._rg){const rot=-d*50+mx*10;e._rg.style.transform=`translateZ(380px) rotateX(${(-my*5).toFixed(2)}deg) rotateY(${rot.toFixed(2)}deg)`;
     e._pc.style.transform=`translate3d(${(mx*-26).toFixed(1)}px,${(-40-my*16).toFixed(1)}px,-330px) rotateY(${(-rot).toFixed(2)}deg)`}});
   const k=Math.round(pos),near=Math.abs(pos-k);
-  if(k!==lastK){lastK=k;pdb.forEach((b,i)=>b.classList.toggle("on",i==k));if(k>0){ttl.firstElementChild.textContent=X("svc_tag")+" · "+pad(k)+" / "+pad(N);ttl.lastElementChild.textContent=S[k-1].title;exp.href="#svc-"+(k-1)}}
+  if(k!==lastK){lastK=k;heroEl.classList.toggle("atc",k==1);pdb.forEach((b,i)=>b.classList.toggle("on",i==k));if(k>0){ttl.firstElementChild.textContent=X("svc_tag")+" · "+pad(k)+" / "+pad(N);ttl.lastElementChild.textContent=S[k-1].title;exp.href="#svc-"+(k-1)}}
   const o=k>0?Math.max(0,1-near*2.6):0;ttl.style.opacity=o.toFixed(3);ttl.style.transform=`translateY(${((1-o)*14).toFixed(1)}px)`;exp.style.opacity=o.toFixed(3);exp.classList.toggle("on",o>.5)
  }
  requestAnimationFrame(heroLoop)}

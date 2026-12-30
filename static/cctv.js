@@ -1,0 +1,138 @@
+/* CCTV showroom: section zoom + 3D product view. Prices and specs below are DEMO DATA. */
+window.cctvRoom=(room,back,calm)=>{
+const W=1344,H=756;
+/* type: p PTZ dome, t turret, b bullet, r recorder, s switch, h hard drive, c cable, a accessory, m monitor */
+const SEC=[
+["Hikvision",[18,145,230,660],"p44,371 p86,369 p125,375 t158,381 p181,378 p207,382 t55,405 t163,412 t180,412 t198,413 t55,445 t163,441 b195,442 t45,481 t163,472 t180,470 m106,428 r52,520 r98,513 r152,507 r186,502 r45,580 r92,560 r133,545 r178,534"],
+["Dahua",[246,260,406,585],"p267,389 p304,390 p333,388 p362,392 p382,394 b261,419 b286,417 b355,421 b380,422 b259,446 b285,442 t355,441 b381,440 b265,465 b283,465 b355,461 b381,460 m318,431 a262,521 a305,517 a333,513 a353,502 a374,501"],
+["Axis",[420,308,574,545],"p434,398 p443,404 p459,402 t479,398 t494,397 t508,398 p525,400 t540,403 t553,402 t428,424 t443,424 t458,425 t524,425 t538,425 b551,425 t428,443 t443,443 t458,443 t523,442 b552,441 m495,433 a432,500 a470,500 a502,498 a530,495 a551,494"],
+["Monitoring Wall",[586,328,760,532],"m673,418"],
+["Hanwha Vision",[772,322,932,545],"p794,403 p808,403 p823,403 p844,400 p867,401 p892,399 p919,399 t794,424 t809,424 t824,424 t888,423 t906,423 t921,423 b793,441 b809,441 b823,441 b902,442 b793,456 b808,457 b826,457 t900,458 t919,459 m864,427 a790,494 a825,493 a848,494 a905,495 a920,496"],
+["Avigilon",[944,258,1100,590],"b967,395 p989,392 p1017,391 p1045,388 p1069,384 p1091,383 t975,420 t988,420 t1001,419 b1068,417 b1087,417 t974,441 t988,441 t1000,440 b1069,441 t1087,441 t975,459 t988,460 t1001,460 t1073,465 t1090,465 m1033,431 r977,477 r1027,481 s985,509 r1040,512 r1074,522"],
+["Switching & Storage",[1112,145,1328,690],"a1155,372 a1185,370 h1270,355 h1296,352 a1147,412 a1172,412 a1210,412 h1253,408 h1276,408 c1301,409 c1321,409 a1150,450 a1200,452 h1222,450 h1280,456 s1150,491 s1215,499 s1293,510 a1148,529 a1175,533 h1212,549 a1245,558 s1297,567"]];
+/* zoom area per section: the product shelves */
+const ZM=[[20,325,222,595],[248,345,404,535],[420,370,574,520],[586,328,760,532],[772,372,932,510],[944,360,1100,535],[1112,335,1328,590]];
+const TYPE={p:["PTZ dome camera","DS",1450,["4 MP (2560×1440)","25× optical, 4.8–120 mm","IR up to 100 m","IP66 · IK10","PoE+ / 24 V"]],
+t:["Turret dome camera","TD",345,["4 MP (2560×1440)","2.8 mm fixed, 103°","IR up to 30 m","IP67","PoE / 12 V"]],
+b:["Bullet camera","BL",420,["5 MP (2880×1620)","2.7–13.5 mm varifocal","IR up to 60 m","IP67 · IK10","PoE / 12 V"]],
+r:["Network video recorder","NVR",980,["16 channels","Up to 8 MP per channel","2 × SATA, 20 TB","HDMI 4K output","16 PoE ports"]],
+s:["PoE network switch","SW",760,["24 ports + 2 SFP","Gigabit uplink","370 W PoE budget","1U rack mount","Managed (L2)"]],
+h:["Surveillance hard drive","HD",390,["6 TB capacity","SATA 6 Gb/s","256 MB cache","24/7 rated","3 year warranty"]],
+c:["Network cable","CB",95,["Cat6 UTP","23 AWG copper","Up to 250 MHz","30 m roll","PoE ready"]],
+a:["Camera accessory","AC",120,["Junction box / mount","Die-cast aluminium","Indoor / outdoor","Cable concealment","Universal fit"]],
+m:["Monitoring display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]]};
+const LAB={p:["Resolution","Zoom lens","Night vision","Protection","Power"],t:["Resolution","Lens","Night vision","Protection","Power"],b:["Resolution","Lens","Night vision","Protection","Power"],r:["Channels","Recording","Storage","Output","Ports"],s:["Ports","Uplink","PoE","Mounting","Type"],h:["Capacity","Interface","Cache","Duty","Warranty"],c:["Category","Conductor","Bandwidth","Length","Use"],a:["Item","Material","Use","Feature","Fit"],m:["Size","Resolution","Inputs","Duty","Mounting"]};
+const items=SEC.map(([name,box,list])=>{const n={};return list.split(" ").map(s=>{const t=s[0],[x,y]=s.slice(1).split(",").map(Number);n[t]=(n[t]||0)+1;const d=TYPE[t],k=n[t];
+ return{t,x,y,brand:name,title:d[0],model:`Demo model ${d[1]}-${String(k).padStart(2,"0")}`,price:d[2]+(k-1)*35,spec:d[3]}})});
+const css=`.atc #ttl,.atc #exp{display:none}
+.cc-room{position:absolute;inset:0;overflow:hidden;background:#d9d4cc;font-family:inherit;color:#0b1a33}
+.cc-sv{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.cc-stg{position:relative;flex:none;margin:auto;width:max(100vw,177.78svh);aspect-ratio:16/9;transform-origin:0 0;transition:transform .9s cubic-bezier(.22,.7,.2,1)}
+.cc-stg>img{position:absolute;inset:0;width:100%;height:100%}
+.cc-room:before{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(#030a1fc0,transparent);z-index:2;pointer-events:none}
+.cc-stg button{position:absolute;border:0;padding:0;cursor:pointer;background:transparent}
+.cc-sec{border-radius:8px;transition:box-shadow .3s,background .3s}.cc-sec:hover,.cc-sec:focus-visible{box-shadow:0 0 0 2px #17ade8,0 0 30px #17ade8bb;background:#17ade812}
+.cc-dot{display:none;translate:-50% -50%;width:1.35%;aspect-ratio:1;border-radius:50%}
+.cc-dot:after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid #17ade8;box-shadow:0 0 6px #17ade8;transition:.2s}
+.cc-dot:hover:after,.cc-dot:focus-visible:after{inset:-22%;background:#17ade833;border-width:2px}
+.cc-dot.on{display:block}
+.cc-glass{background:#ffffff70;border:1px solid #ffffffd0;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 0 24px #17ade866,inset 0 0 16px #ffffff80;color:#08183a}
+.cc-bar{position:absolute;z-index:8;left:50%;bottom:22px;translate:-50%;display:grid;justify-items:center;gap:8px;width:max-content;max-width:94vw}
+.cc-bar button{font:600 14px inherit;font-family:inherit;padding:11px 28px;border-radius:99px;cursor:pointer}.cc-bar button:hover{background:#ffffffb0}
+.cc-bar span{font-size:12.5px;font-weight:600;padding:6px 16px;border-radius:99px;text-align:center}
+.cc-pv{position:absolute;inset:0;z-index:6;background:#08132c66;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);display:none}
+.cc-pv.on{display:block}
+.cc-pv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:transform .8s cubic-bezier(.22,.8,.2,1)}
+.cc-pv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cc-pv line{stroke:#fff;stroke-width:1.4;filter:drop-shadow(0 0 4px #17ade8)}.cc-pv circle{fill:#17ade8;stroke:#fff;stroke-width:2}
+.cc-card{position:absolute;width:clamp(150px,19vw,250px);padding:14px 18px;border-radius:50%/50%;min-height:86px;display:grid;place-content:center;text-align:center;box-sizing:border-box;background:#ffffffc4}
+.cc-card small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#0772a3;font-weight:700}
+.cc-card b{font-size:clamp(12px,1.15vw,15px);line-height:1.25}
+.cc-card.pr b{font-size:clamp(17px,1.8vw,24px)}
+.cc-head{position:absolute;top:96px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 16px #000b;pointer-events:none}
+.cc-head h3{margin:0;font-size:clamp(19px,2.4vw,30px);font-weight:600}.cc-head p{margin:2px 0 0;font-size:12.5px}
+.cc-fade .cc-card,.cc-fade svg{opacity:0}.cc-card,.cc-pv svg{transition:opacity .4s}
+@media(max-width:700px){.cc-bar{bottom:84px}.cc-card{width:31vw;padding:8px 6px;min-height:70px;border-radius:26px}.cc-card b{font-size:11px}.cc-card.pr b{font-size:14px}.cc-card small{font-size:8.5px;letter-spacing:.08em}.cc-head{top:76px}}`;
+document.head.insertAdjacentHTML("beforeend","<style>"+css+"</style>");
+const pc=(v,t)=>(v/t*100).toFixed(2)+"%";
+room.className="rs cc-rs";room.removeAttribute("style");
+room.innerHTML=`<div class="cc-room"><div class="cc-sv"><div class="cc-stg"><img src="/img/cctv-room.jpg" alt="CCTV and security systems showroom">
+${SEC.map(([n,[x1,y1,x2,y2]],i)=>`<button class="cc-sec" data-s="${i}" aria-label="${n}" style="left:${pc(x1,W)};top:${pc(y1,H)};width:${pc(x2-x1,W)};height:${pc(y2-y1,H)}"></button>`).join("")}
+${items.map((l,i)=>l.map((p,j)=>`<button class="cc-dot" data-s="${i}" data-j="${j}" aria-label="${p.brand} ${p.title}, ${p.model}" title="${p.title}" style="left:${pc(p.x,W)};top:${pc(p.y,H)}"></button>`).join("")).join("")}</div></div>
+<div class="cc-pv" role="dialog" aria-label="Product details"><canvas></canvas><svg></svg><div class="cc-head"><h3></h3><p></p></div><div class="cc-cards"></div></div>
+<div class="cc-bar"><span class="cc-glass"></span><button class="cc-glass"></button></div></div>`;
+const q=s=>room.querySelector(s),root=q(".cc-room"),sv=q(".cc-sv"),stg=q(".cc-stg"),pv=q(".cc-pv"),cv=q(".cc-pv canvas"),svg=q(".cc-pv svg"),cards=q(".cc-cards"),hint=q(".cc-bar span"),btn=q(".cc-bar button");
+let sec=-1,prod=null,last=null;
+function zoom(){if(sec<0){stg.style.transform="";sv.style.overflowX="";return}
+ const [x1,y1,x2,y2]=ZM[sec],u=stg.offsetWidth/W,vw=root.clientWidth,vh=root.clientHeight,top=84,bot=vw<=700?170:120;
+ const k=Math.min(vw*.96/((x2-x1)*u),(vh-top-bot)/((y2-y1)*u));sv.style.overflowX="hidden";
+ /* centre the section, but never pull the picture's edge into view */
+ const clamp=(v,min,max)=>min>max?(min+max)/2:Math.max(min,Math.min(max,v));
+ const tx=clamp(vw/2-(x1+x2)/2*u*k,vw-stg.offsetWidth*k,0)-(stg.offsetLeft-sv.scrollLeft),ty=clamp(top+(vh-top-bot)/2-(y1+y2)/2*u*k,vh-stg.offsetHeight*k,0)-stg.offsetTop;
+ stg.style.transform=`translate(${tx}px,${ty}px) scale(${k})`}
+function ui(){const lock=sec>=0;document.body.classList.toggle("lock",lock);const pd=document.querySelector(".pd");if(pd)pd.style.display=lock?"none":"";
+ room.querySelectorAll(".cc-sec").forEach(b=>b.style.display=lock?"none":"");
+ room.querySelectorAll(".cc-dot").forEach(b=>b.classList.toggle("on",+b.dataset.s===sec));
+ btn.textContent=lock?"← Go back":"← Back to eShop";hint.style.display=prod?"none":"";
+ hint.textContent=lock?SEC[sec][0]+" · choose a product":"CCTV & Security Systems · choose a section"}
+function goBack(){if(prod){close()}else if(sec>=0){sec=-1;zoom();ui()}else back()}
+btn.onclick=goBack;
+addEventListener("keydown",e=>{if(e.key=="Escape"&&sec>=0)goBack()});
+addEventListener("resize",()=>{zoom();if(prod)layout()});
+room.querySelectorAll(".cc-sec").forEach(b=>b.onclick=()=>{sec=+b.dataset.s;zoom();ui()});
+room.querySelectorAll(".cc-dot").forEach(b=>b.onclick=()=>open(items[sec][+b.dataset.j],b));
+/* ---------- 3D ---------- */
+let R,scene,cam,model,anchors,raf,ry=-.5,rx=.12,drag=null,lib;
+const load=()=>lib||(lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/three.min.js";s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)}));
+function build(t){const T=THREE,g=new T.Group(),M=(c,r=.45,m=.1,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
+ const white=M(0xf1f2f4,.35),black=M(0x14161a,.25,.4),grey=M(0x8c929b,.4,.6),glass=M(0x0a1830,.05,.9),blue=M(0x17ade8,.3,.2,{emissive:0x0a6c96}),dark=M(0x262a31,.5,.3);
+ const add=(geo,mat,x=0,y=0,z=0,p=g)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
+ const cyl=(a,b,h,mat,x,y,z,p)=>add(new T.CylinderGeometry(a,b,h,48),mat,x,y,z,p),box=(w,h,d,mat,x,y,z,p)=>add(new T.BoxGeometry(w,h,d),mat,x,y,z,p);
+ const lens=(x,y,z,r,p=g)=>{cyl(r,r,.16,black,x,y,z,p).rotation.x=Math.PI/2;add(new T.TorusGeometry(r*.72,r*.07,12,48),grey,x,y,z+.09,p);add(new T.SphereGeometry(r*.55,32,24),glass,x,y,z+.04,p)};
+ let A;
+ if(t=="p"){cyl(.55,.75,.35,white,0,1.15,0);cyl(.95,.95,.55,white,0,.72,0);add(new T.SphereGeometry(.95,48,24,0,Math.PI*2,Math.PI/2,Math.PI/2),black,0,.45,0);cyl(.98,.98,.09,grey,0,.45,0);lens(0,.02,.82,.34);box(.3,.16,1.3,white,0,1.3,-.6);box(.2,.9,.5,white,0,1.05,-1.25);A=[[0,.02,.95],[-.8,-.05,.3],[.75,.0,.45],[-.95,.72,0],[.7,1.15,0],[0,-.48,.2]]}
+ else if(t=="t"){cyl(1.15,1.2,.4,white,0,-.75,0);cyl(.95,1.1,.2,grey,0,-.47,0);add(new T.SphereGeometry(.9,48,32),white,0,.1,0);const h=new T.Group();h.position.set(0,.1,0);h.rotation.x=-.12;g.add(h);cyl(.55,.62,.4,black,0,0,.7,h).rotation.x=Math.PI/2;lens(0,0,.92,.36,h);for(const s of[-1,1])add(new T.SphereGeometry(.06,16,12),blue,s*.42,.22,.9,h);A=[[0,.1,1.05],[-.8,.35,.3],[.42,.34,.9],[-1.15,-.7,.2],[1.1,-.75,.3],[0,-.95,.9]]}
+ else if(t=="b"){const h=new T.Group();g.add(h);cyl(.58,.58,2,white,0,.3,0,h).rotation.x=Math.PI/2;box(1.3,.12,2.3,white,0,.94,.12,h);cyl(.6,.6,.18,black,0,.3,1.06,h).rotation.x=Math.PI/2;lens(0,.3,1.16,.34,h);for(let i=0;i<8;i++){const a=i*Math.PI/4;add(new T.SphereGeometry(.05,12,10),blue,Math.cos(a)*.46,.3+Math.sin(a)*.46,1.16,h)}box(.22,.8,.22,grey,0,-.45,-.45);cyl(.45,.5,.16,white,0,-.9,-.45);A=[[0,.3,1.3],[-.58,.3,.6],[.45,.55,1.15],[-.6,.95,-.3],[.6,.3,-.6],[0,-.9,-.1]]}
+ else if(t=="r"||t=="s"){const d=t=="r"?1.7:1.3,f=d/2+.02;box(3,.55,d,dark,0,0,0);box(3.02,.5,.04,black,0,0,d/2);const n=t=="s"?12:5;for(let i=0;i<n;i++){const x=-1.2+i*(t=="s"?.19:.2);box(t=="s"?.13:.11,t=="s"?.11:.05,.04,grey,x,-.06,f);add(new T.SphereGeometry(.025,8,8),blue,x,.14,f+.01)}box(.75,.14,.04,grey,.9,0,f);A=[[-1.2,-.06,f],[1.5,.28,0],[.9,0,f],[-1.5,.2,-.3],[1.5,-.25,d/2],[0,.28,0]]}
+ else if(t=="h"){box(1.6,2.2,.42,grey,0,0,0);box(1.4,1.35,.02,M(0x5b3fa0,.5),0,.2,.22);box(.9,.14,.02,white,0,.45,.235);box(1.1,.2,.3,black,0,-1.18,0);A=[[0,.45,.25],[-.8,.7,.2],[.8,.3,.2],[-.8,-.8,.2],[.55,-1.2,.15],[0,1.1,.2]]}
+ else if(t=="c"){const c=M(0x1f66c9,.45);for(let i=0;i<5;i++)add(new T.TorusGeometry(1-i*.03,.085,16,80),c,0,0,(i-2)*.14);for(const s of[-1,1])box(.22,.42,.18,M(0xdfe8ee,.15,.2),s*.45,-1.15,.3);box(.25,.35,.95,black,0,1,0);A=[[0,1.18,.4],[-1,0,.3],[1,0,.3],[-.45,-1.2,.4],[.45,-1.2,.4],[.7,.7,.3]]}
+ else if(t=="m"){box(3,1.75,.14,black,0,.2,0);for(const[x,y,c]of[[-.71,.62,0x2b6c9b],[.71,.62,0x39566e],[-.71,-.22,0x52748c],[.71,-.22,0x1d4f7a]])box(1.36,.8,.02,M(c,.2,.1,{emissive:c,emissiveIntensity:.35}),x,y,.08);box(.25,.5,.18,grey,0,-.9,-.05);box(1.1,.08,.6,grey,0,-1.15,0);A=[[-.7,.6,.1],[-1.5,.2,.1],[1.5,.6,.1],[-1.5,-.6,.1],[1.5,-.55,.1],[0,-1.15,.3]]}
+ else{box(1.8,1.8,.6,white,0,0,0);cyl(.65,.65,.14,grey,0,0,.34).rotation.x=Math.PI/2;cyl(.4,.4,.16,white,0,0,.38).rotation.x=Math.PI/2;for(const x of[-.7,.7])for(const y of[-.7,.7])add(new T.SphereGeometry(.08,12,10),grey,x,y,.31);A=[[0,0,.5],[-.9,.5,.3],[.9,.5,.3],[-.9,-.5,.3],[.9,-.5,.3],[0,-.9,.2]]}
+ anchors=A.map(a=>new T.Vector3(...a));return g}
+function layout(){pair=null;const w=cv.clientWidth,h=cv.clientHeight,ph=w<=700;
+ if(R){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=ph?Math.max(11,6.2/cam.aspect):10.5;cam.updateProjectionMatrix()}
+ [...cards.children].forEach((c,i)=>{const cw=c.offsetWidth,ch=c.offsetHeight;let x,y;
+  if(ph){x=w*(i%3+.5)/3-cw/2;y=i<3?142+(i==1?0:18):h-245-(i==4?0:18)-ch/2}
+  else{const left=i%2==0,row=i>>1;x=left?w*(row==1?.06:.11):w*(row==1?.94:.89)-cw;y=h*[.28,.49,.70][row]-ch/2}
+  c.style.left=x+"px";c.style.top=y+"px"})}
+let pair=null;
+const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
+function lines(){if(!model)return;const w=cv.clientWidth,h=cv.clientHeight,list=[...cards.children];let o="";
+ const pts=anchors.map(a=>{const v=a.clone().applyMatrix4(model.matrixWorld).project(cam);return[(v.x+1)/2*w,(1-v.y)/2*h]});
+ if(!pair){let best=1e9;for(const m of perms([0,1,2,3,4,5])){let d=0;list.forEach((c,i)=>d+=Math.hypot(pts[m[i]][0]-c.offsetLeft-c.offsetWidth/2,pts[m[i]][1]-c.offsetTop-c.offsetHeight/2));if(d<best){best=d;pair=m}}}
+ list.forEach((c,i)=>{const [ax,ay]=pts[pair[i]],
+  cx=c.offsetLeft+c.offsetWidth/2,cy=c.offsetTop+c.offsetHeight/2,a=c.offsetWidth/2,b=c.offsetHeight/2,dx=ax-cx,dy=ay-cy,k=1/Math.hypot(dx/a,dy/b);
+  o+=`<line x1="${cx+dx*k}" y1="${cy+dy*k}" x2="${ax}" y2="${ay}"/><circle cx="${ax}" cy="${ay}" r="4.5"/>`});
+ svg.innerHTML=o}
+function frame(t){if(!prod)return;raf=requestAnimationFrame(frame);if(!model)return;
+ model.rotation.set(rx,ry+(drag||calm?0:Math.sin(t/1400)*.22),0);model.updateMatrixWorld();R.render(scene,cam);lines()}
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-.7,Math.min(.8,rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+function open(p,dot){prod=p;last=dot;ry=-.5;rx=.12;const from=dot.getBoundingClientRect();
+ pv.classList.add("on","cc-fade");ui();
+ q(".cc-head h3").textContent=p.brand+" · "+p.title;q(".cc-head p").textContent=p.model+" · sample price and specs · drag to rotate";
+ const card=(l,v,c="")=>`<div class="cc-card cc-glass ${c}"><small>${l}</small><b>${v}</b></div>`;
+ cards.innerHTML=card("Demo price","AED "+p.price.toLocaleString("en-US"),"pr")+p.spec.map((v,i)=>card(LAB[p.t][i],v)).join("");
+ const r=cv.getBoundingClientRect();
+ cv.style.transition="none";cv.style.transform=calm?"":`translate(${from.x+from.width/2-r.x-r.width/2}px,${from.y+from.height/2-r.y-r.height/2}px) scale(.08)`;
+ layout();btn.focus({preventScroll:true});
+ load().then(()=>{if(prod!==p)return;const T=THREE;
+  if(!R){R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});scene=new T.Scene();cam=new T.PerspectiveCamera(30,1,.1,100);
+   scene.add(new T.HemisphereLight(0xffffff,0x334466,1.9));const d=new T.DirectionalLight(0xffffff,2.2);d.position.set(3,4,5);scene.add(d);const b=new T.DirectionalLight(0x4cc3f2,1.6);b.position.set(-5,1,-3);scene.add(b)}
+  pair=null;if(model)scene.remove(model);model=build(p.t);scene.add(model);layout();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition="";cv.style.transform="";setTimeout(()=>pv.classList.remove("cc-fade"),calm?0:750)}))
+ }).catch(()=>{cv.style.transform="";pv.classList.remove("cc-fade")})}
+function close(){prod=null;cancelAnimationFrame(raf);pv.classList.remove("on");ui();last&&last.focus({preventScroll:true})}
+ui();
+};
