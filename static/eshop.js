@@ -6,7 +6,7 @@ const SH=[["CCTV & Surveillance",0,0,195,162,600,76,268],["Door Access & Time At
 const pc=(v,t)=>(v/t*100).toFixed(2)+"%",box=(x,y,w,h)=>`left:${pc(x,W)};top:${pc(y,H)};width:${pc(w,W)};height:${pc(h,H)}`;
 const el=document.createElement("div");el.className="shop";
 el.innerHTML=`<div class="sv"><div class="stg"><img src="/img/eshop.jpg" alt="Topform eShop showroom"><canvas></canvas>${SH.map(([n,i,x1,y1,x2,y2,sx,sy])=>`<button class="hot" data-i="${i}" style="${box(x1,y1,x2-x1,y2-y1)}" aria-label="${n}"></button><button class="sign" data-i="${i}" data-o="${pc(sx,W)} ${pc(sy,H)}" style="${box(x1+4,sy-30,x2-x1-8,62)}" aria-label="${n}"></button>`).join("")}</div></div>
-<div class="sbar"><h1>Topform <em>eShop</em></h1><p>Point at a shop name to walk closer. Click to enter.</p><div>${S.map((s,i)=>`<button data-i="${i}">${s.title.replace(/</g,"&lt;")}</button>`).join("")}</div></div>`;
+<div class="sbar"><h1>Topform <em>eShop</em></h1><p>Point at a shop name to walk closer. Click to enter.</p></div>`;
 document.querySelector(".rs0").append(el);
 const fx=document.createElement("div");fx.className="warp";document.body.append(fx);
 const sv=el.querySelector(".sv"),stg=el.querySelector(".stg");
