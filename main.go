@@ -1026,7 +1026,7 @@ func main() {
 		}
 	}
 	mux.HandleFunc("/home-1", homePage("home-1.html"))
-	mux.HandleFunc("/home-2", homePage("index.html"))
+	mux.HandleFunc("/home-2", homePage("home-2.html"))
 	mux.HandleFunc("/home-9", homePage("home-9.html"))
 	mux.HandleFunc("/home-11", homePage("home-11.html"))
 	mux.HandleFunc("/home-12", homePage("home-12.html"))
