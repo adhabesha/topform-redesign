@@ -244,7 +244,8 @@ em{font-style:normal}h1,h2,h3,.stm,.no,.big{letter-spacing:-.02em}.rv{opacity:0;
 .rs0>*:not(.shop){display:none!important}
 .shop{position:absolute;inset:0;overflow:hidden;background:#cfd6e2;text-align:center}
 .sv{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.stg{position:relative;flex:none;margin:auto;width:max(100vw,177.78svh);aspect-ratio:16/9;transition:transform 1s cubic-bezier(.22,.7,.2,1)}
+.stg{position:relative;flex:none;align-self:center;margin:0 auto;width:max(100vw,160svh);aspect-ratio:1704/1064;transition:transform 1s cubic-bezier(.22,.7,.2,1)}
+@media(orientation:landscape){.stg{width:100vw}}
 .stg.near{transform:scale(1.55)}
 .stg img,.stg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.stg canvas{opacity:0}
 .hot,.sign{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:8px;transition:box-shadow .3s}
@@ -385,7 +386,10 @@ clock();setInterval(clock,1000);
 const hero=$("#hero"),dl=$(".dial");if(!calm)hero.addEventListener("mousemove",e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;dl.style.transform=`translate(${x*-24}px,${y*-24}px)`});
 
 // ===== 3D oval rooms: scroll-driven =====
-{const rm=$$("#hero .rm");cctvRoom(rm[0],()=>goScene(0),calm);doorRoom(rm[1],()=>goScene(0),calm);telRoom(rm[2],()=>goScene(0),calm);netRoom(rm[3],()=>goScene(0),calm);[smartRoom,hwRoom,webRoom,repairRoom].forEach((f,i)=>rm[4+i]&&f(rm[4+i],()=>goScene(0),calm))}
+{const rm=$$("#hero .rm");
+ /* each room's way out leads back to its own shop front */
+ const out=(shop,k)=>()=>eShopExit(shop,rm[k],()=>{scrollTo({top:heroEl.offsetTop,behavior:"instant"});pos=0});
+ [[cctvRoom,0],[doorRoom,1],[telRoom,2],[netRoom,6],[smartRoom,8],[hwRoom,7],[webRoom,3],[repairRoom,5]].forEach(([make,shop],k)=>rm[k]&&make(rm[k],out(shop,k),calm))}
 const heroEl=$("#hero"),scn=$$("#hero .rs"),SN=scn.length,ttl=$("#ttl"),exp=$("#exp"),pdb=$$(".pd button");
 scn.forEach(e=>{e._v=0;if(e.classList.contains("rm")){e._rg=e.firstElementChild;e._pc=e.querySelector(".pc")}});
 let pos=0,mx=0,my=0,tmx=0,tmy=0,lastK=-1;

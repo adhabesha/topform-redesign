@@ -1,8 +1,8 @@
 /* Topform eShop: depth-parallax shop on the first scene of home-2 */
 window.eShop=(S,go,calm)=>{
-const W=1344,H=756;
+const W=1704,H=1064;
 /* label, service index, shop box x1 y1 x2 y2, name-sign centre (image pixels) */
-const SH=[["CCTV & Surveillance",0,0,195,162,600,76,268],["Door Access & Time Attendance",1,178,258,322,540,251,305],["Telecom & PABX Systems",2,336,280,463,502,401,327],["IT Networking & AMC",6,478,300,596,492,536,336],["Topform",-1,610,312,735,488,672,335],["Web & Mobile App Development",3,750,300,868,492,809,335],["Computer & Server Hardware",7,884,285,1010,500,944,326],["Mobile & Device Repair",5,1030,265,1170,530,1095,303],["Smart Office & AV Solutions",8,1195,215,1344,590,1266,264]];
+const SH=[["CCTV & Surveillance",0,85,349,342,754,256,422],["Door Access & Time Attendance",1,358,412,502,694,431,459],["Telecom & PABX Systems",2,516,434,643,656,581,481],["IT Networking & AMC",6,658,454,776,646,716,490],["Topform",-1,790,466,915,642,852,489],["Web & Mobile App Development",3,930,454,1048,646,989,489],["Computer & Server Hardware",7,1064,439,1190,654,1124,480],["Mobile & Device Repair",5,1210,419,1350,684,1275,457],["Smart Office & AV Solutions",8,1375,369,1619,744,1446,418]];
 const pc=(v,t)=>(v/t*100).toFixed(2)+"%",box=(x,y,w,h)=>`left:${pc(x,W)};top:${pc(y,H)};width:${pc(w,W)};height:${pc(h,H)}`;
 const el=document.createElement("div");el.className="shop";
 el.innerHTML=`<div class="sv"><div class="stg"><img src="/img/eshop.jpg" alt="Topform eShop showroom"><canvas></canvas>${SH.map(([n,i,x1,y1,x2,y2,sx,sy])=>`<button class="hot" data-i="${i}" style="${box(x1,y1,x2-x1,y2-y1)}" aria-label="${n}"></button><button class="sign" data-i="${i}" data-o="${pc(sx,W)} ${pc(sy,H)}" style="${box(x1+4,sy-30,x2-x1-8,62)}" aria-label="${n}"></button>`).join("")}</div></div>
@@ -28,6 +28,27 @@ el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(busy)return;busy=tr
  if(big.complete&&big.naturalWidth)paint();else{big.onload=paint;big.src="/img/eshop-2x.jpg"}
  const card=o.firstElementChild;if(!calm){const c=card.getBoundingClientRect();card.style.transition="none";card.style.transform=`translate(${from.x+from.width/2-c.x-c.width/2}px,${from.y+from.height/2-c.y-c.height/2}px) scale(${from.width/c.width},${from.height/c.height})`;card.style.opacity=".3";card.getBoundingClientRect();card.style.transition="";card.style.transform="";card.style.opacity=""}
  let went=false;const walk=()=>{if(went)return;went=true;clearTimeout(t);enter(i,()=>o.remove())};const t=setTimeout(walk,calm?900:1800);o.onclick=walk});
+/* leaving a showroom: step back out through its door and turn up in front of that shop */
+document.head.insertAdjacentHTML("beforeend",`<style>.exit{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:wait}
+.exit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.4,0,.6,1),opacity .6s ease .25s}
+.exit i{position:absolute;top:0;bottom:0;width:30%;box-sizing:border-box;background:linear-gradient(105deg,#cfe6f52e,#ffffff5e 45%,#cfe6f51f 55%,#ffffff33);border:10px solid #3d434d;box-shadow:0 0 40px #0006;transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .45s ease .8s}
+.exit i:after{content:"";position:absolute;top:38%;height:26%;width:8px;border-radius:8px;background:linear-gradient(90deg,#8d939b,#f4f6f8,#8d939b)}
+.exit i.l{left:0;transform:translateX(-105%)}.exit i.r{right:0;transform:translateX(105%)}.exit i.l:after{right:18px}.exit i.r:after{left:18px}
+.exit.go img{transform:scale(.72);opacity:0}.exit.go i{transform:none;opacity:0}
+.hot.from{box-shadow:0 0 0 3px #3fd2ff,0 0 44px #17ade8}</style>`);
+window.eShopExit=(i,room,jump)=>{
+ if(calm){jump();return}if(busy)return;busy=true;
+ const view=room.querySelector(".cc-sv"),at=view&&view.scrollWidth>view.clientWidth?view.scrollLeft/(view.scrollWidth-view.clientWidth)*100:50;
+ const o=document.createElement("div");o.className="exit";o.innerHTML=`<img alt="" style="object-position:${at}% 50%" src="/img/${ROOM[i]}-room.jpg"><i class="l"></i><i class="r"></i>`;document.body.append(o);
+ const [,,x1,,x2,,,sy]=SH.find(h=>h[1]===i),gx=(x1+x2)/2,gy=sy+105,hot=el.querySelector(`.hot[data-i="${i}"]`);
+ const go=()=>{jump();stg.classList.remove("near");stg.style.transition="none";stg.style.transform="";
+  requestAnimationFrame(()=>{sv.scrollLeft=gx/W*stg.offsetWidth-sv.clientWidth/2;
+   const r=stg.getBoundingClientRect(),px=r.left+gx/W*r.width,py=r.top+gy/H*r.height,k=Math.min(7,Math.max(2.6,innerHeight/(190/H*r.height)));
+   stg.style.transformOrigin=`${gx/W*100}% ${gy/H*100}%`;stg.style.transform=`translate(${innerWidth/2-px}px,${innerHeight/2-py}px) scale(${k})`;stg.getBoundingClientRect();
+   requestAnimationFrame(()=>{o.classList.add("go");stg.style.transition="transform 1.8s cubic-bezier(.45,.05,.2,1) .25s";stg.style.transform="translate(0px,0px) scale(1)";hot.classList.add("from")})});
+  setTimeout(()=>{o.remove();busy=false},1500);
+  setTimeout(()=>{stg.style.transition=stg.style.transform=stg.style.transformOrigin="";hot.classList.remove("from")},3200)};
+ const im=o.querySelector("img");im.decode().then(go,go)};
 /* small mouse-driven camera */
 let tx=0,ty=0,x=0,y=0;
 addEventListener("pointermove",e=>{if(e.pointerType=="mouse"){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5}});
@@ -37,8 +58,8 @@ const im=new Image();im.onload=()=>{if(!g||calm)return;cv.width=W;cv.height=H;
  const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},p=g.createProgram();
  g.attachShader(p,sh(g.VERTEX_SHADER,"attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}"));
  g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 m;
-float depth(vec2 p){float floorD=smoothstep(.64,1.,p.y),ceil=smoothstep(.38,0.,p.y),side=smoothstep(.2,.5,abs(p.x-.5));
-float logo=1.-smoothstep(.04,.11,length((p-vec2(.5,.29))*vec2(1.,.6)));return max(max(floorD,ceil*.8),max(side*.6,logo*.7));}
+float depth(vec2 p){float floorD=smoothstep(.6,.95,p.y),ceil=smoothstep(.41,.05,p.y),side=smoothstep(.2,.5,abs(p.x-.5));
+float logo=1.-smoothstep(.04,.11,length((p-vec2(.5,.35))*vec2(1.,.6)));return max(max(floorD,ceil*.8),max(side*.6,logo*.7));}
 void main(){vec2 q=(u-.5)*.965+.5;q+=m*(depth(q)-.3)*.026;gl_FragColor=texture2D(t,q);}`));
  g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))return;g.useProgram(p);
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
