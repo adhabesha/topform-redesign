@@ -401,7 +401,9 @@ function heroLoop(){
   scn.forEach((e,i)=>{const d=i-pos,a=Math.abs(d);
    if(a>1.1){if(e._v){e.style.display="none";e._v=0}return}
    if(!e._v){e.style.display=i?"block":"grid";e._v=1}
-   e.style.opacity=Math.max(0,Math.min(1,1-(a-.1)*2.4)).toFixed(3);
+   const op=Math.max(0,Math.min(1,1-(a-.1)*2.4));e.style.opacity=op.toFixed(3);
+   /* a neighbouring room you cannot see must not catch clicks */
+   e.style.visibility=op>0?"":"hidden";e.style.pointerEvents=a<.5?"":"none";
    e.style.transform=`translate3d(${(d*innerWidth*.85).toFixed(1)}px,0,0)`;
    if(e._rg){const rot=-d*50+mx*10;e._rg.style.transform=`translateZ(380px) rotateX(${(-my*5).toFixed(2)}deg) rotateY(${rot.toFixed(2)}deg)`;
     e._pc.style.transform=`translate3d(${(mx*-26).toFixed(1)}px,${(-40-my*16).toFixed(1)}px,-330px) rotateY(${(-rot).toFixed(2)}deg)`}});

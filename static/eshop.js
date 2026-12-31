@@ -12,10 +12,22 @@ const fx=document.createElement("div");fx.className="warp";document.body.append(
 const sv=el.querySelector(".sv"),stg=el.querySelector(".stg");
 let near=null,busy=false;
 el.querySelectorAll(".sign").forEach(b=>{b.onpointerenter=e=>{if(e.pointerType=="mouse"){near=b;stg.style.transformOrigin=b.dataset.o;stg.classList.add("near")}};b.onpointerleave=()=>{near=null;stg.classList.remove("near")}});
-el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(busy)return;busy=true;const i=+b.dataset.i;
- stg.style.transformOrigin=b.dataset.o||"50% 50%";stg.classList.add("near");fx.className="warp dark";
- setTimeout(()=>{go(i<0?1:i+1);fx.className="warp flash";stg.classList.remove("near")},calm?50:520);
- setTimeout(()=>{fx.className="warp";busy=false},calm?120:1150)});
+/* the chosen shop steps forward, large, next to a look inside; then you walk in */
+const ROOM={0:"cctv",1:"door",2:"telecom",6:"network",3:"web",7:"hardware",5:"repair",8:"smart","-1":"cctv"};
+document.head.insertAdjacentHTML("beforeend",`<style>.lift{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#030a1f99;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);cursor:pointer}
+.lift>div{display:flex;gap:12px;box-sizing:border-box;width:88vw;height:78svh;padding:12px;border-radius:24px;background:#ffffff2b;border:1.5px solid #ffffffc0;box-shadow:0 0 60px #17ade8aa,0 30px 80px #000c;transition:transform .6s cubic-bezier(.22,.8,.2,1),opacity .4s}
+.lift canvas{flex:none;height:100%;border-radius:14px;max-width:48%;object-fit:cover}.lift figure{position:relative;flex:1;min-width:0;margin:0;border-radius:14px;overflow:hidden}.lift figure img{width:100%;height:100%;object-fit:cover}
+.lift figcaption{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 16px;border-radius:14px;color:#fff;text-align:center;font-weight:700;font-size:clamp(16px,2.2vw,28px);background:#061026a8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(max-width:700px){.lift>div{flex-direction:column;width:92vw}.lift canvas{height:62%;max-width:100%;width:100%}}</style>`);
+const big=new Image();
+const enter=(i,done)=>{fx.className="warp dark";setTimeout(()=>{go(i<0?1:i+1);done();fx.className="warp flash";stg.classList.remove("near")},calm?30:380);setTimeout(()=>{fx.className="warp";busy=false},calm?100:1000)};
+el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(busy)return;busy=true;const i=+b.dataset.i,[name,,x1,y1,x2,y2]=SH.find(h=>h[1]===i);
+ const from=el.querySelector(`.hot[data-i="${i}"]`).getBoundingClientRect(),o=document.createElement("div");o.className="lift";
+ o.innerHTML=`<div><canvas width="${(x2-x1)*2}" height="${(y2-y1)*2}" role="img" aria-label="${name} shop"></canvas><figure><img src="/img/${ROOM[i]}-room.jpg" alt="Inside ${name}"><figcaption>${i<0?"Topform":name}</figcaption></figure></div>`;
+ document.body.append(o);const paint=()=>o.querySelector("canvas").getContext("2d").drawImage(big,x1*2,y1*2,(x2-x1)*2,(y2-y1)*2,0,0,(x2-x1)*2,(y2-y1)*2);
+ if(big.complete&&big.naturalWidth)paint();else{big.onload=paint;big.src="/img/eshop-2x.jpg"}
+ const card=o.firstElementChild;if(!calm){const c=card.getBoundingClientRect();card.style.transition="none";card.style.transform=`translate(${from.x+from.width/2-c.x-c.width/2}px,${from.y+from.height/2-c.y-c.height/2}px) scale(${from.width/c.width},${from.height/c.height})`;card.style.opacity=".3";card.getBoundingClientRect();card.style.transition="";card.style.transform="";card.style.opacity=""}
+ let went=false;const walk=()=>{if(went)return;went=true;clearTimeout(t);enter(i,()=>o.remove())};const t=setTimeout(walk,calm?900:1800);o.onclick=walk});
 /* small mouse-driven camera */
 let tx=0,ty=0,x=0,y=0;
 addEventListener("pointermove",e=>{if(e.pointerType=="mouse"){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5}});
