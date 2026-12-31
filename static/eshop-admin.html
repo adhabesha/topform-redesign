@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>eShop admin</title>
+<style>*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#eef3f9;color:#0b1f4b}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid #0b1f4b33;border-radius:9px;width:100%;background:#fff;color:inherit}
+button,.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid #0b1f4b33;background:#fff;color:inherit;cursor:pointer}button.p{background:#0b2a6c;border-color:#0b2a6c;color:#fff}button.d{color:#a11}
+header{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;box-shadow:0 2px 14px #0b1f4b18}header b{font-size:18px;margin-right:auto}
+main{max-width:980px;margin:auto;padding:16px}.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.item{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 6px 20px #0b1f4b12;display:grid;grid-template-columns:120px 1fr;gap:14px}.item.off{opacity:.55}
+.pv{width:120px;height:120px;border-radius:10px;background:#e3eaf3;display:grid;place-items:center;overflow:hidden;font-size:12px;text-align:center;padding:4px;word-break:break-all}.pv img{max-width:100%;max-height:100%}
+.f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.f label{font-size:12px;font-weight:600;display:grid;gap:3px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#login{max-width:340px;margin:14vh auto;background:#fff;padding:26px;border-radius:16px;display:grid;gap:12px;box-shadow:0 16px 40px #0b1f4b22}[hidden]{display:none!important}
+@media(max-width:700px){.item{grid-template-columns:1fr}.f,.pick{grid-template-columns:1fr}}</style></head><body>
+<form id="login"><h2 style="margin:0">eShop admin</h2><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" required><button class="p">Sign in</button><small id="le" style="color:#a11"></small></form>
+<div id="app" hidden><header><b>eShop admin</b><small id="st"></small><a class="btn" href="/home-13" target="_blank">View shop</a><button class="p" id="save">Save changes</button></header>
+<main><div class="pick"><label>Shop<select id="shop"></select></label><label>Section<select id="sec"></select></label></div>
+<p><small>Each item shows a 3D file (.glb) if it has one, otherwise a picture, otherwise the built-in drawing for its type. Pictures with a transparent background look best. Keep 3D files under 5 MB so the shop loads quickly (40 MB maximum).</small></p>
+<div id="list"></div><div class="row"><button id="add">+ Add item</button><button class="d" id="reset">Restore this section's original items</button></div></main></div>
+<script src="/cctv.js"></script>
+<script>
+const $=s=>document.querySelector(s),el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k.startsWith("on")?e[k]=a[k]:k in e&&k!="list"?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c);return e};
+const api=(m,u,b)=>fetch(u,{method:m,headers:{"X-Requested-With":"tf"},body:b===undefined?undefined:JSON.stringify(b)});
+const CAT=eshopCatalog(),copy=o=>JSON.parse(JSON.stringify(o));let data={},dirty=false;
+const shop=()=>CAT[$("#shop").value],si=()=>+$("#sec").value;
+const items=()=>(data[shop().key]||{})[si()]||shop().sections[si()].items;
+/* a section is only stored once you change it */
+const edit=()=>{const k=shop().key,i=si();data[k]=data[k]||{};if(!data[k][i])data[k][i]=copy(shop().sections[i].items);return data[k][i]};
+const touch=()=>{dirty=true;$("#st").textContent="Not saved yet"};
+function upload(file,done){const x=new XMLHttpRequest(),f=new FormData();f.append("file",file);x.open("POST","/api/admin/upload");x.setRequestHeader("X-Requested-With","tf");
+ x.upload.onprogress=e=>$("#st").textContent="Uploading "+Math.round(e.loaded/e.total*100)+"%";x.onload=()=>{if(x.status==200){done(JSON.parse(x.responseText).url);touch();draw();$("#st").textContent="Uploaded. Press Save changes."}else alert(x.responseText)};x.onerror=()=>alert("Upload failed");x.send(f)}
+function draw(){const c=shop();$("#list").replaceChildren(...items().map((p,j)=>{
+ const set=(k,v)=>{edit()[j][k]=v;touch()},field=(label,value,on)=>el("label",{},label,el("input",{value:value??"",oninput:e=>on(e.target.value)}));
+ const type=el("select",{onchange:e=>{set("t",e.target.value);draw()}},...Object.entries(c.types).map(([t,n])=>el("option",{value:t,selected:t==p.t},n)));
+ const file=(label,accept,key,other)=>el("label",{class:"btn"},label,el("input",{type:"file",accept,hidden:true,onchange:e=>e.target.files[0]&&upload(e.target.files[0],u=>{const it=edit()[j];it[key]=u;delete it[other];delete it.anchors;delete it.pins;delete it.ry;delete it.spin;delete it.big})}));
+ const move=d=>{const l=edit(),n=j+d;if(n<0||n>=l.length)return;[l[j],l[n]]=[l[n],l[j]];touch();draw()};
+ return el("div",{class:"item"+(p.hidden?" off":"")},el("div",{class:"pv"},p.glb?"3D file: "+p.glb.split("/").pop():p.image?el("img",{src:p.image,alt:""}):"Built-in drawing"),el("div",{},
+  el("div",{class:"f"},field("Name",p.title,v=>set("title",v)),el("label",{},"Type",type),field("Model",p.model,v=>set("model",v)),field("Price (AED)",p.price,v=>set("price",+v.replace(/[^\d.]/g,"")||0)),field("Brand",p.brand||c.sections[si()].name,v=>set("brand",v)),
+   ...[0,1,2,3,4].map(n=>field((c.labels[p.t]||[])[n]||"Feature",(p.spec||[])[n],v=>{const it=edit()[j];it.spec=[...(it.spec||[])];it.spec[n]=v;touch()}))),
+  el("div",{class:"row"},file("Upload 3D (.glb)",".glb","glb","image"),file("Upload picture","image/png,image/jpeg,image/webp","image","glb"),
+   el("label",{},el("input",{type:"checkbox",checked:!!p.big,style:"width:auto",onchange:e=>set("big",e.target.checked)})," Large floor display"),
+   el("button",{onclick:()=>{const it=edit()[j];delete it.glb;delete it.image;delete it.big;touch();draw()}},"Use drawing"),
+   el("button",{onclick:()=>move(-1)},"↑"),el("button",{onclick:()=>move(1)},"↓"),
+   el("button",{onclick:()=>{set("hidden",!p.hidden);draw()}},p.hidden?"Show":"Hide"),
+   el("button",{class:"d",onclick:()=>{if(confirm("Delete this item?")){edit().splice(j,1);touch();draw()}}},"Delete"))))}))}
+const sections=()=>{$("#sec").replaceChildren(...shop().sections.map((s,i)=>el("option",{value:i},s.name)));draw()};
+$("#shop").append(...CAT.map((c,i)=>el("option",{value:i},c.title)));$("#shop").onchange=sections;$("#sec").onchange=draw;
+$("#add").onclick=()=>{const l=edit(),t=Object.keys(shop().types)[0];l.push({t,title:"New item",model:"",price:0,spec:[]});touch();draw();scrollTo(0,document.body.scrollHeight)};
+$("#reset").onclick=()=>{if(!confirm("Replace this section with the original items?"))return;if(data[shop().key])delete data[shop().key][si()];touch();draw()};
+$("#save").onclick=async()=>{$("#st").textContent="Saving…";const r=await api("PUT","/api/admin/eshop",data);if(!r.ok){$("#st").textContent="Save failed: "+await r.text();return}dirty=false;const s=await(await api("GET","/api/admin/status")).json();
+ $("#st").textContent=s.github?"Saved ✓ (copying to GitHub)":"Saved ✓ but GitHub sync is off: a server restart will erase it"};
+addEventListener("beforeunload",e=>{if(dirty)e.preventDefault()});
+async function start(){data=await(await fetch("/api/eshop",{cache:"no-store"})).json();$("#login").hidden=true;$("#app").hidden=false;sections();
+ const s=await(await api("GET","/api/admin/status")).json();if(!s.github)$("#st").textContent="Warning: GitHub sync is off, so saved changes are lost when the server restarts"}
+$("#login").onsubmit=async e=>{e.preventDefault();const r=await api("POST","/api/admin/login",{password:$("#pw").value});if(r.ok)start();else $("#le").textContent=await r.text()};
+api("GET","/api/admin/me").then(r=>{if(r.ok)start()});
+</script></body></html>

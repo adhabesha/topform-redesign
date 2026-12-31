@@ -258,7 +258,7 @@ em{font-style:normal}h1,h2,h3,.stm,.no,.big{letter-spacing:-.02em}.rv{opacity:0;
 .warp{position:fixed;inset:0;z-index:90;pointer-events:none;background:#000;opacity:0;transition:opacity .5s}
 .warp.dark{opacity:1;pointer-events:auto}.warp.flash{background:#fff;animation:flash .62s ease-out forwards;transition:none}
 @keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-</style><script src="/walk.js"></script><script src="/cctv.js"></script>
+</style><script src="/room3d.js"></script><script src="/walk.js"></script><script src="/cctv.js"></script>
 </head><body>
 <div id="ld"><div class="in"><img id="ldl" alt="Topform Technologies"><div class="ln"><i></i></div><small>Dubai · Since 2010</small></div></div>
 
@@ -386,6 +386,7 @@ clock();setInterval(clock,1000);
 const hero=$("#hero"),dl=$(".dial");if(!calm)hero.addEventListener("mousemove",e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;dl.style.transform=`translate(${x*-24}px,${y*-24}px)`});
 
 // ===== walk-in eShop =====
+try{const r=await fetch("/api/eshop",{cache:"no-store"});if(r.ok)window.ESHOPDATA=await r.json()}catch(e){}
 walkShop(calm);
 document.title="Topform eShop";
 // loader

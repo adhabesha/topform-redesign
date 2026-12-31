@@ -33,23 +33,23 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #shops{position:fixed;inset:0;z-index:44;display:none;background:#030a1f}
 body.inshop{overflow:hidden}body.inshop #shops{display:block}
 .thru{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:wait}
-.thru .in{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thru .win{position:absolute;inset:0;overflow:hidden}.thru .in{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .thru .frm{position:absolute;box-sizing:border-box;border:7px solid #30353d;box-shadow:0 0 0 2px #cfd5dc,0 0 50px #0008;perspective:900px}
 .thru .frm i{position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;border:5px solid #3d434d;background:linear-gradient(105deg,#cfe6f530,#ffffff66 45%,#cfe6f518 55%,#ffffff38)}
 .thru .frm i:first-child{left:0;transform-origin:0 50%}.thru .frm i:last-child{right:0;transform-origin:100% 50%}
 .thru .frm i:after{content:"";position:absolute;top:38%;height:26%;width:6px;border-radius:6px;background:linear-gradient(90deg,#8d939b,#fff,#8d939b)}
 .thru .frm i:first-child:after{right:8px}.thru .frm i:last-child:after{left:8px}</style>`);
 const el=document.createElement("div");el.className="shop";
-el.innerHTML=`<img class="flat" src="/img/eshop.jpg" alt="Topform eShop showroom"><canvas></canvas>
+el.innerHTML=`<img class="flat" src="/img/eshop13.jpg" alt="Topform eShop showroom"><canvas></canvas>
 ${SH.map((s,k)=>`<button class="hot" data-k="${s.key}" aria-label="${s.name}"></button><button class="sign" data-k="${s.key}" aria-label="${s.name}"></button>`).join("")}
 <div class="sbar"><h1>Topform <em>eShop</em></h1><p></p><button type="button">Company info ↓</button></div><button type="button" class="out">⤺ Full view</button>`;
 document.querySelector(".rs0").append(el);
 const fine=matchMedia("(pointer:fine)").matches,q=s=>el.querySelector(s),cv=q("canvas"),outb=q(".out"),hots=[...el.querySelectorAll(".hot")],signs=[...el.querySelectorAll(".sign")];
-q(".sbar p").textContent=fine?"Scroll to walk towards a shop. Click its name to go in.":"Swipe up or pinch to walk closer. Tap a shop to go in.";
+q(".sbar p").textContent=fine?"Move the mouse to look around, scroll to come closer, click a shop to go in.":"Swipe up or pinch to come closer. Tap a shop to go in.";
 q(".sbar button").onclick=()=>document.querySelector("#about").scrollIntoView({behavior:"smooth"});
 const box=document.createElement("div");box.id="shops";document.body.append(box);
 /* ---------- camera ---------- */
-let vw=0,vh=0,S=1,pan=0,tgt=4,t=0,tg=0,busy=false,auto=null,mx=0,my=0,walked=0,last=0,dirty=true;
+let vw=0,vh=0,S=1,pan=0,tgt=4,t=0,tg=0,busy=false,auto=null,mx=0,my=0,lx=0,ly=0,hv=0,hk=null,over=null,last=0,dirty=true;
 const cam={x:0,z:0,yaw:0,sx:0,sy:0,px:0,py:0};
 const size=()=>{vw=el.clientWidth;vh=el.clientHeight;S=Math.max(vw/W,vh/H);const r=Math.min(devicePixelRatio||1,2);cv.width=vw*r;cv.height=vh*r;pan=Math.max(-(S*W-vw)/2,Math.min((S*W-vw)/2,pan));dirty=true};
 const ox=()=>vw/2-S*CX+pan,oy=()=>vh/2-S*H/2;
@@ -86,7 +86,7 @@ precision highp float;in vec2 u;out vec4 o;uniform sampler2D t;void main(){o=tex
   uni={};["view","off","cam","S","py"].forEach(n=>uni[n]=g.getUniformLocation(p,n));g.enable(g.DEPTH_TEST);
   g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
   const load=(src,then)=>{const im=new Image();im.onload=()=>{g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);g.generateMipmap(g.TEXTURE_2D);ready=true;dirty=true;q(".flat").style.visibility="hidden";then&&then()};im.src=src};
-  load("/img/eshop.jpg",()=>g.getParameter(g.MAX_TEXTURE_SIZE)>=4096&&load("/img/eshop-2x.jpg"))}}
+  load("/img/eshop13.jpg",()=>g.getParameter(g.MAX_TEXTURE_SIZE)>=4096&&load("/img/eshop13-2x.jpg"))}}
 function draw(){
  if(ready){g.viewport(0,0,cv.width,cv.height);g.uniform2f(uni.view,vw,vh);g.uniform2f(uni.off,ox()+cam.sx,oy()+cam.sy);g.uniform4f(uni.cam,cam.x,cam.z,Math.cos(cam.yaw),Math.sin(cam.yaw));g.uniform1f(uni.S,S);g.uniform1f(uni.py,cam.py);g.drawElements(g.TRIANGLES,count,g.UNSIGNED_INT,0)}
  const c=ready?cam:{x:0,z:0,yaw:0,sx:0,sy:0,px:0,py:0};
@@ -101,11 +101,12 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  else{const step=(tg-t)*Math.min(1,dt*5);t+=Math.max(-.65*dt,Math.min(.65*dt,step));if(Math.abs(tg-t)<.0008)t=tg}
  const goal=pose(tgt,t),k=calm||auto?1:Math.min(1,dt*7),ox0=cam.x,oz0=cam.z;
  for(const n of ["x","z","yaw","sx","sy"])cam[n]+=(goal[n]-cam[n])*k;
- /* footsteps: the head rises and falls with the distance walked */
- const moved=Math.hypot(cam.x-ox0,cam.z-oz0);walked+=moved;const pace=calm?0:Math.min(1,moved/dt/1.6);
- cam.py=Math.sin(walked*Math.PI*2/.72)*.028*pace+(calm?0:-my*.05);
- const sway=Math.sin(walked*Math.PI/.72)*.02*pace+(calm||busy?0:mx*.16);
- cam.x+=sway;draw();cam.x-=sway;
+ /* glide: the mouse looks around, pointing at a name comes a little closer */
+ lx+=((calm||busy?0:mx)-lx)*Math.min(1,dt*5);ly+=((calm||busy?0:my)-ly)*Math.min(1,dt*5);
+ hv+=((busy||t>.05?0:over!=null?1:0)-hv)*Math.min(1,dt*3.2);
+ const base={...cam};cam.x+=lx*.55;cam.py=-ly*.16;
+ if(hv>.001&&hk!=null){const s=SH[hk],a=s.sign[0],b=s.sign[2],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],g=.3*hv,was=proj(mid,cam);cam.x+=s.D[0]*g;cam.z+=s.D[2]*g;const is=proj(mid,cam);cam.sx+=was[0]-is[0];cam.sy+=was[1]-is[1]}
+ draw();Object.assign(cam,base,{py:cam.py});
  outb.classList.toggle("on",t>.08&&!busy);q(".sbar").classList.toggle("away",t>.08||busy);dirty=false}
 size();addEventListener("resize",size);requestAnimationFrame(frame);
 /* ---------- walking by wheel, swipe and pinch ---------- */
@@ -128,47 +129,51 @@ const walkTo=(to,ms,done)=>{auto={from:t,to,ms:Math.max(1,ms),t0:performance.now
 outb.onclick=()=>{if(!busy)walkTo(0,calm?1:600+t*1200)};
 /* ---------- through the door ---------- */
 const rooms={};
-function open(k){const s=SH[k];if(!rooms[s.key]){const d=document.createElement("div");d.className="rs";box.append(d);rooms[s.key]=d;d.style.display="block";s.make()(d,()=>leave(k),calm)}
- for(const key in rooms)rooms[key].style.display=key==s.key?"block":"none";document.body.classList.add("inshop");return rooms[s.key]}
+function build(k){const s=SH[k];if(!rooms[s.key]){const d=document.createElement("div");d.className="rs";box.append(d);rooms[s.key]=d;s.make()(d,()=>leave(k),calm)}return rooms[s.key]}
+function open(k){const d=build(k);for(const key in rooms)rooms[key].style.display=rooms[key]===d?"block":"none";document.body.classList.add("inshop");d.world&&d.world.enter();return d}
 const shut=()=>{document.body.classList.remove("inshop","lock","cc-secopen","cc-pvopen")};
-function overlay(k){const s=SH[k],P=s.quad.map(p=>proj(p,pose(k,1))),x1=Math.max(8,(P[0][0]+P[3][0])/2),x2=Math.min(vw-8,(P[1][0]+P[2][0])/2),y1=Math.max(8,(P[0][1]+P[1][1])/2),y2=Math.min(vh-8,(P[2][1]+P[3][1])/2),r=el.getBoundingClientRect();
- const o=document.createElement("div");o.className="thru";o.innerHTML=`<img class="in" alt="" src="/img/${s.pic}-room.jpg"><div class="frm"><i></i><i></i></div>`;
- const im=o.firstElementChild,fr=o.lastElementChild,L=x1+r.left,T=y1+r.top,w=x2-x1,h=y2-y1;
- Object.assign(fr.style,{left:L+"px",top:T+"px",width:w+"px",height:h+"px"});im.style.transformOrigin=`${L+w/2}px ${T+h/2}px`;
- const clip=`inset(${T}px ${innerWidth-L-w}px ${innerHeight-T-h}px ${L}px)`,grow=Math.max(innerWidth/w,innerHeight/h)*1.25,
-  far=`translate(${innerWidth/2-L-w/2}px,${innerHeight/2-T-h/2}px) scale(${grow})`;
- document.body.append(o);return {o,im,fr,leaves:[...fr.children],clip,far}}
-const run=(e,frames,ms,delay=0,easing="ease-in-out")=>e.animate(frames,{duration:ms,delay,easing,fill:"both"}).finished;
-async function enter(k){if(busy)return;busy=true;const s=SH[k];
+/* the room as you will see it, for the doorway */
+async function view(k){const d=build(k);try{await Promise.race([d.ready3d,new Promise(ok=>setTimeout(ok,7000))]);return d.world.snapshot(innerWidth,innerHeight)}catch(e){return `/img/${SH[k].pic}-room.jpg`}}
+const clampd=v=>Math.max(0,Math.min(1,v)),ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const tween=(ms,f)=>new Promise(ok=>{const t0=performance.now();(function w(now){const p=clampd((now-t0)/ms);f(p);p<1?requestAnimationFrame(w):ok()})(t0)});
+/* one picture drives the doorway, the frame and the room inside, so they never drift apart */
+function overlay(k,src){const s=SH[k],P=s.quad.map(p=>proj(p,pose(k,1))),r=el.getBoundingClientRect(),x1=(P[0][0]+P[3][0])/2+r.left,x2=(P[1][0]+P[2][0])/2+r.left,y1=(P[0][1]+P[1][1])/2+r.top,y2=(P[2][1]+P[3][1])/2+r.top,W0=innerWidth,H0=innerHeight,w=x2-x1,h=y2-y1,cx=x1+w/2,cy=y1+h/2;
+ const o=document.createElement("div");o.className="thru";o.innerHTML=`<div class="win"><img class="in" alt="" src="${src}"></div><div class="frm"><i></i><i></i></div>`;
+ const win=o.firstElementChild,im=win.firstElementChild,fr=o.lastElementChild,leaves=[...fr.children],s0=Math.max(w/W0,h/H0)*1.04,end=Math.max(W0/w,H0/h)*1.12;
+ const through=p=>{const e=ease(p),g=Math.pow(end,e),mix=clampd((g-1)/(end-1)),nx=cx+(W0/2-cx)*mix,ny=cy+(H0/2-cy)*mix,bw=w*g,bh=h*g,l=nx-bw/2,t=ny-bh/2,k2=Math.pow(s0,1-e);
+  Object.assign(fr.style,{left:l+"px",top:t+"px",width:bw+"px",height:bh+"px"});
+  win.style.clipPath=`inset(${Math.max(0,t)}px ${Math.max(0,W0-l-bw)}px ${Math.max(0,H0-t-bh)}px ${Math.max(0,l)}px)`;
+  im.style.transform=`translate(${(nx-W0/2)*(1-e)}px,${(ny-H0/2)*(1-e)}px) scale(${k2})`};
+ const swing=a=>{leaves[0].style.transform=`rotateY(${104*a}deg)`;leaves[1].style.transform=`rotateY(${-104*a}deg)`};
+ through(0);document.body.append(o);return{o,im,fr,through,swing}}
+async function enter(k){if(busy)return;busy=true;over=null;
  if(calm){open(k);busy=false;return}
- new Image().src=`/img/${s.pic}-room.jpg`;
+ const picture=view(k);
  if(tgt!==k){tgt=k;lock=null}
- /* 1. walk across the hall to the door */
- await new Promise(done=>walkTo(1,900+(1-(t))*1700,done));
- /* 2. the glass doors swing open */
- const {o,im,fr,leaves,clip,far}=overlay(k);await im.decode().catch(()=>{});
- im.style.clipPath=clip;im.style.opacity=0;
- await run(fr,[{opacity:0},{opacity:1}],220);
- run(im,[{opacity:0},{opacity:1}],500,150);
- await Promise.all([run(leaves[0],[{transform:"rotateY(0)"},{transform:"rotateY(104deg)"}],850),run(leaves[1],[{transform:"rotateY(0)"},{transform:"rotateY(-104deg)"}],850)]);
- /* 3. step through */
- run(fr,[{transform:"none",opacity:1},{transform:far,opacity:.9}],1150);
- await run(im,[{clipPath:clip,transform:"scale(1)",opacity:1},{clipPath:"inset(0px 0px 0px 0px)",transform:"scale(1)",opacity:1}],1150);
- open(k);await run(o,[{opacity:1},{opacity:0}],450,120);o.remove();busy=false}
-async function leave(k){if(busy)return;const s=SH[k];
+ /* 1. glide across the hall to the door */
+ await new Promise(done=>walkTo(1,800+(1-t)*1600,done));
+ /* 2. the doors swing open on the real room */
+ const {o,im,through,swing,fr}=overlay(k,await picture);await im.decode().catch(()=>{});
+ im.style.opacity=0;await tween(260,p=>{fr.style.opacity=p});
+ await tween(950,p=>{im.style.opacity=clampd(p*2.2);swing(ease(p))});
+ /* 3. pass through */
+ await tween(1500,p=>{through(p);fr.style.opacity=1-clampd((p-.75)*4)});
+ open(k);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+ await tween(280,p=>o.style.opacity=1-p);o.remove();busy=false}
+async function leave(k){if(busy)return;const s=SH[k],d=rooms[s.key];
  if(calm){shut();t=tg=0;return}busy=true;
- const view=rooms[s.key].querySelector(".cc-sv"),where=view&&view.scrollWidth>view.clientWidth?view.scrollLeft/(view.scrollWidth-view.clientWidth)*100:50;
+ if(d.world)await d.world.face();
+ const src=d.world?d.world.snapshot():`/img/${s.pic}-room.jpg`;
  scrollTo({top:0,behavior:"instant"});size();tgt=k;lock=null;t=tg=1;Object.assign(cam,pose(k,1));
- const {o,im,fr,leaves,clip,far}=overlay(k);im.style.objectPosition=where+"% 50%";leaves[0].style.transform="rotateY(104deg)";leaves[1].style.transform="rotateY(-104deg)";fr.style.opacity=0;
- await im.decode().catch(()=>{});await run(o,[{opacity:0},{opacity:1}],260);shut();draw();
+ const {o,im,fr,through,swing}=overlay(k,src);through(1);swing(1);fr.style.opacity=0;
+ await im.decode().catch(()=>{});await tween(240,p=>o.style.opacity=p);shut();draw();
  /* back out through the door */
- run(fr,[{transform:far,opacity:.9},{transform:"none",opacity:1}],1100);
- await run(im,[{clipPath:"inset(0px 0px 0px 0px)",transform:"scale(1)"},{clipPath:clip,transform:"scale(1)"}],1100);
- run(im,[{opacity:1},{opacity:0}],600,150);
- await Promise.all([run(leaves[0],[{transform:"rotateY(104deg)"},{transform:"rotateY(0)"}],750),run(leaves[1],[{transform:"rotateY(-104deg)"},{transform:"rotateY(0)"}],750)]);
- await run(o,[{opacity:1},{opacity:0}],280);o.remove();
- /* and walk back to the full view */
- hots[k].classList.add("from");walkTo(0,2400,()=>{busy=false;setTimeout(()=>hots[k].classList.remove("from"),1200)})}
+ await tween(1400,p=>{through(1-p);fr.style.opacity=clampd(p*4)});
+ await tween(850,p=>{swing(1-ease(p));im.style.opacity=1-clampd((p-.55)*2.2)});
+ await tween(300,p=>o.style.opacity=1-p);o.remove();
+ /* and glide back to the full view */
+ hots[k].classList.add("from");walkTo(0,2200,()=>{busy=false;setTimeout(()=>hots[k].classList.remove("from"),1200)})}
+SH.forEach((s,k)=>{signs[k].onpointerenter=e=>{if(e.pointerType=="mouse"&&!calm){over=hk=k}};signs[k].onpointerleave=()=>over=null});
 SH.forEach((s,k)=>[hots[k],signs[k]].forEach(b=>b.onclick=e=>{if(e.detail&&moved>12)return;enter(k)}));
 /* the header and menu links leave the shop first */
 addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&!a.closest("#shops")){shut();t=tg=0}},true);

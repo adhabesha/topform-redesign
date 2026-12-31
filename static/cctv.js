@@ -13,27 +13,43 @@ const BOXES={"CCTV & Security Systems":[[[24,335,63,375],[73,349,100,372],[109,3
 /* sections named after a maker put that name in the product title; the rest show it underneath */
 const VENDOR=/^(Hikvision|Dahua|Axis|Hanwha Vision|Avigilon|Suprema|ZKTeco|HID|Matrix COSEC|Panasonic|CP PLUS|Yealink|Grandstream|Avaya|Cisco|Ubiquiti|Fortinet \/ Sophos|Dell \/ HPE|Netgear \/ TP-Link|Dell Technologies|HP \/ HPE|Lenovo)$/;
 const named=p=>VENDOR.test(p.brand)?p.brand+" "+p.title:p.title;
-/* minimal reader for the product models (one mesh, embedded textures) */
+/* reader for product models (.glb): every part, with its textures. Compressed files are not supported. */
 const models={};
 function glb(url){return models[url]||(models[url]=fetch(url).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(async buf=>{
  const T=THREE,dv=new DataView(buf),jl=dv.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bin=28+jl;
+ if((j.extensionsRequired||[]).some(e=>/draco|meshopt|basisu/i.test(e)))throw new Error("compressed model");
  const view=i=>{const v=j.bufferViews[i];return{off:bin+(v.byteOffset||0),len:v.byteLength,stride:v.byteStride||0}};
- const N={SCALAR:1,VEC2:2,VEC3:3,VEC4:4},C={5121:Uint8Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};
+ const N={SCALAR:1,VEC2:2,VEC3:3,VEC4:4},C={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};
  const attr=i=>{const a=j.accessors[i],v=view(a.bufferView),K=C[a.componentType],n=N[a.type],step=v.stride/K.BYTES_PER_ELEMENT||n,src=new K(buf,v.off+(a.byteOffset||0),(a.count-1)*step+n),out=new K(a.count*n);
   for(let k=0;k<a.count;k++)for(let c=0;c<n;c++)out[k*n+c]=src[k*step+c];return new T.BufferAttribute(out,n,!!a.normalized)};
- const tex=async(ref,srgb)=>{if(!ref)return null;const im=j.images[j.textures[ref.index].source],v=view(im.bufferView),bmp=await createImageBitmap(new Blob([new Uint8Array(buf,v.off,v.len)],{type:im.mimeType}));
-  const t=new T.Texture(bmp);t.flipY=false;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
- const p=j.meshes[0].primitives[0],m=j.materials[p.material],g=new T.BufferGeometry();
- g.setAttribute("position",attr(p.attributes.POSITION));g.setAttribute("normal",attr(p.attributes.NORMAL));g.setAttribute("uv",attr(p.attributes.TEXCOORD_0));g.setIndex(attr(p.indices));g.center();g.computeBoundingBox();
- const mat=new T.MeshStandardMaterial({map:await tex(m.pbrMetallicRoughness.baseColorTexture,true),normalMap:await tex(m.normalTexture),roughness:.5,metalness:.08,side:T.DoubleSide});
- return{g,mat,size:g.boundingBox.getSize(new T.Vector3())}}).catch(e=>{delete models[url];throw e}))}
+ const texs={},tex=(ref,srgb)=>{if(!ref)return null;const key=ref.index+":"+!!srgb;return texs[key]||(texs[key]=(async()=>{const im=j.images[j.textures[ref.index].source],v=view(im.bufferView),bmp=await createImageBitmap(new Blob([new Uint8Array(buf,v.off,v.len)],{type:im.mimeType}));
+  const t=new T.Texture(bmp);t.flipY=false;t.anisotropy=4;t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t})())};
+ const parts=[],walk=async(ni,parent)=>{const n=j.nodes[ni],m=new T.Matrix4();if(n.matrix)m.fromArray(n.matrix);else m.compose(new T.Vector3(...(n.translation||[0,0,0])),new T.Quaternion(...(n.rotation||[0,0,0,1])),new T.Vector3(...(n.scale||[1,1,1])));m.premultiply(parent);
+  if(n.mesh!=null)for(const p of j.meshes[n.mesh].primitives){const g=new T.BufferGeometry();g.setAttribute("position",attr(p.attributes.POSITION));if(p.attributes.NORMAL!=null)g.setAttribute("normal",attr(p.attributes.NORMAL));if(p.attributes.TEXCOORD_0!=null)g.setAttribute("uv",attr(p.attributes.TEXCOORD_0));if(p.indices!=null)g.setIndex(attr(p.indices));if(p.attributes.NORMAL==null)g.computeVertexNormals();g.applyMatrix4(m);
+   const md=(j.materials||[])[p.material]||{},pb=md.pbrMetallicRoughness||{},f=pb.baseColorFactor||[1,1,1,1],mat=new T.MeshStandardMaterial({map:await tex(pb.baseColorTexture,true),normalMap:await tex(md.normalTexture),roughness:.5,metalness:.08,side:T.DoubleSide,transparent:md.alphaMode=="BLEND",opacity:f[3]});mat.color.setRGB(f[0],f[1],f[2]);parts.push({g,mat})}
+  for(const c of n.children||[])await walk(c,m)};
+ for(const n of j.scenes[j.scene||0].nodes)await walk(n,new T.Matrix4());
+ const all=new T.Box3();parts.forEach(p=>{p.g.computeBoundingBox();all.union(p.g.boundingBox)});const c=all.getCenter(new T.Vector3());parts.forEach(p=>{p.g.translate(-c.x,-c.y,-c.z);p.g.computeBoundingBox()});
+ return{parts,g:parts[0].g,mat:parts[0].mat,size:all.getSize(new T.Vector3())}}).catch(e=>{delete models[url];throw e}))}
+const KEYS={"CCTV & Security Systems":"cctv","Door Access & Time Attendance":"door","Telecom & PABX Systems":"tel","IT, Networking & AMC":"net","Smart Office & AV":"smart","Computer & Server Hardware":"hw","Web & Mobile App Development":"web","Mobile & Device Repair":"rep"};
 const show=({wall,title,img,alt,sec:SEC,zm:ZM,type:TYPE,lab:LAB,ring:RING,noun="Demo model",priceLabel="Demo price"},room,back,calm)=>{
 const W=1344,H=756;
 /* type: p PTZ dome, t turret, b bullet, r recorder, s switch, h hard drive, c cable, a accessory, m monitor */
 const items=SEC.map(([name,box,list],si)=>{const n={};return list.split(" ").map((s,ii)=>{const t=s[0],[x,y]=s.slice(1).split(",").map(Number);n[t]=(n[t]||0)+1;const d=TYPE[t],k=n[t];
  return{t,x,y,box:BOXES[title][si][ii],brand:name,title:d[0],model:`${noun} ${d[1]}-${String(k).padStart(2,"0")}`,price:d[2]+(k-1)*35,spec:d[3]}})});
 if(wall)items[0].splice(0,wall.replace,...wall.items.map(m=>{const d=TYPE[m.t];return{...m,box:m.box,brand:m.brand,title:d[0],price:d[2],spec:d[3]}}));
-const css=`.cc-stg>canvas.cc-wall,.cc-crop>canvas.cc-wall2{position:absolute;pointer-events:none;display:none;filter:drop-shadow(0 7px 7px #0005)}
+/* 3D rooms: extra products built into the site, then whatever was saved in the eShop admin */
+const E3=window.ESHOP3D,key=KEYS[title];
+if(E3&&key=="door")items[3].unshift({t:"n",brand:SEC[3][0],title:"Face recognition speed gate",model:"Demo model SG-3D",price:8900,spec:TYPE.n[3],glb:"/img/cam-face.glb",big:true,ry:.62,spin:.6,box:items[3][0].box,anchors:[[-.3,.42,0],[0,0,.3],[.36,-.2,.2]],pins:[[0,"Face recognition terminal"],[1,"Glass swing barrier"],[2,"Gate pedestal"]]});
+if(E3){const saved=(window.ESHOPDATA||{})[key]||{};items.forEach((list,i)=>{if(saved[i])items[i]=saved[i].filter(p=>!p.hidden).map(p=>({brand:SEC[i][0],...p,spec:(p.spec||[]).slice(0,5),real:true,box:[0,0,1,1]}))})}
+const css=`.e3 .e3-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.e3 .cc-sv{overflow:hidden;pointer-events:none}.e3 .cc-sv canvas{pointer-events:auto}
+.e3 .cc-stg.e3-stg{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;transform:none!important;pointer-events:none}.e3 .cc-stg>img,.e3 .cc-ring{display:none!important}.e3 .cc-stg button{pointer-events:auto;display:none}
+.e3 .cc-dot{border:2px solid transparent;border-radius:9px}.e3 .cc-dot.hl,.e3 .cc-dot:focus-visible{border-color:#3fd2ff;box-shadow:0 0 18px 3px #17ade8}
+.e3 .cc-sf{pointer-events:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:flex-end;padding:96px 18px 18px}.e3 .cc-pic{display:none}
+.e3 .cc-card{pointer-events:auto;flex:none;width:30vw;min-width:280px;grid-template-columns:minmax(0,1fr)}.e3 .cc-list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.e3 .cc-row i{width:40px;height:40px;background:#dfe6ef center/contain no-repeat}
+.e3-turn{position:absolute;z-index:4;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:1px solid #fff;background:#061026a0;color:#fff;font-size:22px;cursor:pointer}.e3-turn.l{left:10px}.e3-turn.r{right:10px}.cc-in .e3-turn{display:none}
+@media(max-width:700px){.e3 .cc-sf{align-items:flex-end;padding:0 8px 8px}.e3 .cc-card{width:100%;height:40svh;grid-template-rows:minmax(0,1fr)}}
+.cc-stg>canvas.cc-wall,.cc-crop>canvas.cc-wall2{position:absolute;pointer-events:none;display:none;filter:drop-shadow(0 7px 7px #0005)}
 .atc #ttl,.atc #exp{display:none}
 .cc-room{position:absolute;inset:0;overflow:hidden;background:#d9d4cc;font-family:inherit;color:#0b1a33}
 .cc-sv{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -114,27 +130,30 @@ ${SEC.map(([n,[x1,y1,x2,y2]],i)=>`<button class="cc-sec" data-s="${i}" aria-labe
 const q=s=>room.querySelector(s),root=q(".cc-room"),sv=q(".cc-sv"),stg=q(".cc-stg"),pv=q(".cc-pv"),cv=q(".cc-pv canvas"),svg=q(".cc-3d>svg"),pins=q(".cc-pins"),form=q(".cc-form"),add=q(".cc-add"),hint=q(".cc-bar span"),btn=q(".cc-top"),sf=q(".cc-sf"),card=q(".cc-card"),crop=q(".cc-crop"),list=q(".cc-list");
 let sec=-1,prod=null,last=null;
 /* the chosen section steps out in front of the room */
+let world=null;
+if(E3){root.classList.add("e3");root.insertAdjacentHTML("beforeend",'<button type="button" class="e3-turn l" data-d="1" aria-label="Turn left">‹</button><button type="button" class="e3-turn r" data-d="-1" aria-label="Turn right">›</button>');
+ room.ready3d=Promise.resolve().then(()=>load()).then(()=>{world=room.world=E3({room,sv,stg,sections:SEC.map((x,i)=>({name:x[0],items:items[i]})),title,ring:RING,calm,glb,build,getSec:()=>sec,paused:()=>!!prod});return world.ready})}
 let area=null;
 function frameOf(i){const all=items[i].map(p=>p.box),z=ZM[i];
  return[Math.max(0,Math.min(z[0],...all.map(b=>b[0]))-6),Math.max(0,Math.min(z[1],...all.map(b=>b[1]))-6),Math.min(W,Math.max(z[2],...all.map(b=>b[2]))+6),Math.min(H,Math.max(z[3],...all.map(b=>b[3]))+6)]}
-function fit(){if(sec<0)return;const [x1,y1,x2,y2]=area,p=q(".cc-pic");
+function fit(){if(sec<0||E3)return;const [x1,y1,x2,y2]=area,p=q(".cc-pic");
  /* on wide screens the picture takes the width it needs and the list gets the rest */
  p.style.width=innerWidth>700?Math.min(card.clientWidth*.64,p.clientHeight*(x2-x1)/(y2-y1))+"px":"";
  const k=Math.min(p.clientWidth/(x2-x1),p.clientHeight/(y2-y1));crop.style.width=(x2-x1)*k+"px";crop.style.height=(y2-y1)*k+"px"}
-const mark=(j,on)=>{for(const e of room.querySelectorAll(`[data-j="${j}"]`)){e.classList.toggle("hl",on)}crop.classList.toggle("dim",on)};
-function front(from){const [x1,y1,x2,y2]=area=frameOf(sec),w=x2-x1,h=y2-y1,im=crop.firstElementChild;
+const mark=(j,on)=>{if(world)world.mark(sec,j,on);for(const e of room.querySelectorAll(`[data-j="${j}"]`)){e.classList.toggle("hl",on)}crop.classList.toggle("dim",on)};
+function front(from){const [x1,y1,x2,y2]=area=E3?[0,0,1,1]:frameOf(sec),w=x2-x1,h=y2-y1,im=crop.firstElementChild;
  im.src=img;im.alt=SEC[sec][0]+" shelf";im.style.cssText=`width:${W/w*100}%;height:${H/h*100}%;left:${-x1/w*100}%;top:${-y1/h*100}%`;
- crop.querySelectorAll(".cc-dot").forEach(e=>e.remove());list.textContent="";
+ room.querySelectorAll(".cc-dot").forEach(e=>e.remove());list.textContent="";
  q(".cc-side h4").textContent=SEC[sec][0];q(".cc-side p").textContent=items[sec].length+" items · choose one";
  items[sec].forEach((p,j)=>{const [a,b,c,d]=p.box,price="AED "+p.price.toLocaleString("en-US");
-  const o=document.createElement("button");o.type="button";o.className="cc-dot";o.dataset.s=sec;o.dataset.j=j;o.dataset.tip=`${p.title} · ${price} (demo)`;o.setAttribute("aria-label",`${p.title}, ${p.model}`);
-  o.style.cssText=`left:${(a-1-x1)/w*100}%;top:${(b-1-y1)/h*100}%;width:${(c-a+2)/w*100}%;height:${(d-b+2)/h*100}%;z-index:${2+Math.round(9000/((c-a)*(d-b)+1))}`;crop.append(o);
+  const o=document.createElement("button");o.type="button";o.className="cc-dot";o.dataset.s=sec;o.dataset.j=j;o.dataset.tip=`${p.title} · ${price}${p.real?"":" (demo)"}`;o.setAttribute("aria-label",`${p.title}, ${p.model}`);
+  o.style.cssText=`left:${(a-1-x1)/w*100}%;top:${(b-1-y1)/h*100}%;width:${(c-a+2)/w*100}%;height:${(d-b+2)/h*100}%;z-index:${2+Math.round(9000/((c-a)*(d-b)+1))}`;if(E3){o.style.cssText="";stg.append(o)}else crop.append(o);
   const r=document.createElement("button");r.type="button";r.className="cc-row";r.dataset.j=j;
-  const k=40/Math.max(c-a,d-b);r.innerHTML=`<i style="width:${(c-a)*k}px;height:${(d-b)*k}px;background:url(${img}) ${-a*k}px ${-b*k}px/${W*k}px ${H*k}px"></i><span><b>${p.title}</b><small>${p.model.replace(/^Demo model /,"")} · ${price}</small></span>`;list.append(r);
+  const k=40/Math.max(c-a,d-b);r.innerHTML=`<i style="width:${(c-a)*k}px;height:${(d-b)*k}px;background:url(${img}) ${-a*k}px ${-b*k}px/${W*k}px ${H*k}px"></i><span><b>${p.title}</b><small>${p.model.replace(/^Demo model /,"")} · ${price}</small></span>`;list.append(r);if(world){const i=r.firstElementChild;i.removeAttribute("style");world.thumb(p).then(u=>i.style.backgroundImage=`url(${u})`)}
   for(const e of[o,r]){e.onclick=()=>open(p,o);e.onpointerenter=e.onfocus=()=>mark(j,true);e.onpointerleave=e.onblur=()=>mark(j,false)}});
  sf.classList.add("on");list.scrollTop=0;fit();
- if(from&&!calm){const c=card.getBoundingClientRect();card.style.transition="none";card.style.transform=`translate(${from.x+from.width/2-c.x-c.width/2}px,${from.y+from.height/2-c.y-c.height/2}px) scale(${from.width/c.width},${from.height/c.height})`;card.style.opacity=".3";card.getBoundingClientRect();card.style.transition="";card.style.transform="";card.style.opacity=""}}
-function zoom(){if(sec<0){sf.classList.remove("on");crop.classList.remove("dim");stg.style.transform=""}else fit()}
+ if(from&&!calm&&!E3){const c=card.getBoundingClientRect();card.style.transition="none";card.style.transform=`translate(${from.x+from.width/2-c.x-c.width/2}px,${from.y+from.height/2-c.y-c.height/2}px) scale(${from.width/c.width},${from.height/c.height})`;card.style.opacity=".3";card.getBoundingClientRect();card.style.transition="";card.style.transform="";card.style.opacity=""}}
+function zoom(){if(sec<0){if(E3){room.querySelectorAll(".cc-dot").forEach(e=>e.remove());world&&world.mark(0,0,false)}sf.classList.remove("on");crop.classList.remove("dim");stg.style.transform=""}else fit()}
 function ui(){const lock=sec>=0;document.body.classList.toggle("lock",lock);const pd=document.querySelector(".pd");if(pd)pd.style.display=lock?"none":"";
  room.querySelectorAll(".cc-sec").forEach(b=>b.style.display=lock?"none":"");
  root.classList.toggle("cc-in",lock);document.body.classList.toggle("cc-secopen",lock);
@@ -142,7 +161,7 @@ function ui(){const lock=sec>=0;document.body.classList.toggle("lock",lock);cons
  hint.textContent=lock?SEC[sec][0]+" · choose an item":title+" · choose a section"}
 function goBack(){tip.classList.remove("on");if(prod){close()}else if(sec>=0){sec=-1;zoom();ui()}else back()}
 btn.onclick=goBack;
-const line=p=>`${named(p)}${VENDOR.test(p.brand)?"":" ("+p.brand+")"}, ${p.model} (AED ${p.price.toLocaleString("en-US")}, demo price)`;
+const line=p=>`${named(p)}${VENDOR.test(p.brand)?"":" ("+p.brand+")"}, ${p.model} (AED ${p.price.toLocaleString("en-US")}${p.real?"":", demo price"})`;
 function addState(){const has=prod&&basket.includes(line(prod));add.textContent=has?`✓ Added · send (${basket.length})`:"Add to Inquiry"}
 function fill(){const ul=form.querySelector("ul");ul.textContent="";basket.forEach(t=>ul.appendChild(document.createElement("li")).textContent=t);form.elements.Description.value=basket.join("\n")}
 add.onclick=()=>{const t=line(prod);if(!basket.includes(t)){basket.push(t);addState();return}fill();form.querySelector("small").textContent="";form.classList.add("on")};
@@ -160,9 +179,9 @@ root.addEventListener("pointermove",e=>{if(!mouse(e))return;const r=root.getBoun
  if(t){tip.textContent=t.dataset.tip;tip.classList.add("on");tip.style.transform=`translate(${Math.min(e.clientX-r.left+16,r.width-tip.offsetWidth-8)}px,${e.clientY-r.top-44}px)`}else tip.classList.remove("on")});
 root.addEventListener("pointerleave",()=>{tx=ty=0;unhover()});
 /* pointing at a section walks a little closer to it */
-room.querySelectorAll(".cc-sec").forEach(b=>{b.onpointerenter=e=>{if(!mouse(e)||calm||sec>=0)return;const k=1.12,cx=b.offsetLeft+b.offsetWidth/2,cy=b.offsetTop+b.offsetHeight/2;stg.style.transform=`translate(${cx*(1-k)}px,${cy*(1-k)}px) scale(${k})`};b.onpointerleave=()=>{if(sec<0)stg.style.transform=""}});
+if(!E3)room.querySelectorAll(".cc-sec").forEach(b=>{b.onpointerenter=e=>{if(!mouse(e)||calm||sec>=0)return;const k=1.12,cx=b.offsetLeft+b.offsetWidth/2,cy=b.offsetTop+b.offsetHeight/2;stg.style.transform=`translate(${cx*(1-k)}px,${cy*(1-k)}px) scale(${k})`};b.onpointerleave=()=>{if(sec<0)stg.style.transform=""}});
 /* mouse-driven camera */
-(function cam3d(t){requestAnimationFrame(cam3d);if(!sv.clientWidth)return;
+(function cam3d(t){if(E3)return;requestAnimationFrame(cam3d);if(!sv.clientWidth)return;
  if(!calm&&!prod){rc.style.display="block";drawRing(t||0)}
  if(!centred){centred=true;sv.scrollLeft=(sv.scrollWidth-sv.clientWidth)/2}
  if(calm||prod||!matchMedia("(pointer:fine)").matches)return;mx+=(tx-mx)*.06;my+=(ty-my)*.06;const a=sec<0?1:0;
@@ -246,6 +265,7 @@ function layout(){pair=null;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)r
 /* three labels, each placed in whichever corner is nearest its point */
 let pair=null;
 function lines(){if(!model)return;const w=cv.clientWidth,h=cv.clientHeight,list=[...pins.children];
+ if(!list.length){svg.innerHTML="";return}
  const pts=list.map(c=>{const v=anchors[+c.dataset.a].clone().applyMatrix4(model.matrixWorld).project(cam);return[(v.x+1)/2*w,(1-v.y)/2*h]});
  if(!pair&&w>700){pair=1;const bb=new THREE.Box3().setFromObject(model);let l=w,r=0;
   for(const x of[bb.min.x,bb.max.x])for(const y of[bb.min.y,bb.max.y])for(const z of[bb.min.z,bb.max.z]){const px=(new THREE.Vector3(x,y,z).project(cam).x+1)/2*w;l=Math.min(l,px);r=Math.max(r,px)}
@@ -278,22 +298,24 @@ function open(p,dot){prod=p;last=dot;ry=p.spin??-.5;rx=.12;zs=1;hi=-1;tip.classL
  q(".cc-head h3").textContent=VENDOR.test(p.brand)?p.brand+" • "+p.title:p.title;q(".cc-head p").textContent=p.model+" • "+(VENDOR.test(p.brand)?title:p.brand);
  q(".cc-price b").textContent="AED "+p.price.toLocaleString("en-US");addState();
  const wa=document.getElementById("wa");q(".cc-wa").href=((wa&&wa.getAttribute("href"))||"https://wa.me/971566644813").split("?")[0]+"?text="+encodeURIComponent("Hello, I am interested in the "+line(p)+".");
- const tile=(l,v)=>`<div class="cc-spec">${icon(l)}<div><small>${l}</small><b>${v}</b></div></div>`;
- q(".cc-specs").innerHTML=p.spec.map((v,i)=>tile(LAB[p.t][i],v)).join("")+tile("Model",p.model.replace(/^Demo model /,"Demo "));
+ q(".cc-price small").textContent=p.real?"Price":priceLabel;const tile=(l,v)=>`<div class="cc-spec">${icon(l)}<div><small>${l}</small><b>${v}</b></div></div>`;
+ q(".cc-specs").innerHTML=p.spec.map((v,i)=>tile((LAB[p.t]||[])[i]||"Feature",v)).join("")+tile("Model",p.model.replace(/^Demo model /,"Demo "));
  pins.innerHTML=(p.pins||PINS[p.title]||[]).map(([a,t])=>`<div class="cc-pin" data-a="${a}">${t}</div>`).join("");svg.innerHTML="";
  const r=cv.getBoundingClientRect();
  cv.style.transition="none";cv.style.transform=calm?"":`translate(${from.x+from.width/2-r.x-r.width/2}px,${from.y+from.height/2-r.y-r.height/2}px) scale(.08)`;
  layout();btn.focus({preventScroll:true});
- load().then(()=>p.glb?glb(p.glb):null).then(real=>{if(prod!==p)return;const T=THREE;
+ load().then(()=>p.glb?glb(p.glb).catch(()=>null):p.image?new THREE.TextureLoader().loadAsync(p.image).then(map=>({map}),()=>null):null).then(real=>{if(prod!==p)return;const T=THREE;
   if(!R){R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});scene=new T.Scene();cam=new T.PerspectiveCamera(30,1,.1,100);
    scene.add(new T.HemisphereLight(0xffffff,0x334466,1.9));const d=new T.DirectionalLight(0xffffff,2.2);d.position.set(3,4,5);scene.add(d);const b=new T.DirectionalLight(0x4cc3f2,1.6);b.position.set(-5,1,-3);scene.add(b)}
   pair=null;if(model)scene.remove(model);
-  if(real){const k=2.9/Math.max(real.size.x,real.size.y,real.size.z),mesh=new T.Mesh(real.g,real.mat);mesh.scale.setScalar(k);model=new T.Group();model.add(mesh);anchors=p.anchors.map(a=>new T.Vector3(...a).multiply(real.size).multiplyScalar(k))}else model=build(p.t);scene.add(model);layout();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  if(real&&real.parts){const k=2.9/Math.max(real.size.x,real.size.y,real.size.z),g=new T.Group();real.parts.forEach(x=>g.add(new T.Mesh(x.g,x.mat)));g.scale.setScalar(k);model=new T.Group().add(g);anchors=(p.anchors||[]).map(a=>new T.Vector3(...a).multiply(real.size).multiplyScalar(k));if(!p.anchors)pins.textContent=""}
+  else if(real&&real.map){real.map.colorSpace=T.SRGBColorSpace;const a=real.map.image.width/real.map.image.height,h=Math.min(2.6,3.2/a);model=new T.Group().add(new T.Mesh(new T.PlaneGeometry(h*a,h),new T.MeshBasicMaterial({map:real.map,transparent:true,side:T.DoubleSide})));anchors=[];pins.textContent=""}
+  else model=build(p.t)||new T.Group();scene.add(model);layout();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition="";cv.style.transform="";setTimeout(()=>pv.classList.remove("cc-fade"),calm?0:750)}))
  }).catch(()=>{cv.style.transform="";pv.classList.remove("cc-fade")})}
 function close(){prod=null;cancelAnimationFrame(raf);pv.classList.remove("on");root.classList.remove("cc-open");document.body.classList.remove("cc-pvopen");touches.clear();ui();last&&last.focus({preventScroll:true})}
 /* ---------- 3D products standing on the wall ---------- */
-if(wall){const [x1,y1,x2,y2]=wall.area,c=document.createElement("canvas");c.className="cc-wall";c.setAttribute("aria-hidden","true");
+if(wall&&!E3){const [x1,y1,x2,y2]=wall.area,c=document.createElement("canvas");c.className="cc-wall";c.setAttribute("aria-hidden","true");
  c.style.cssText=`left:${pc(x1,W)};top:${pc(y1,H)};width:${pc(x2-x1,W)};height:${pc(y2-y1,H)}`;stg.querySelector(".cc-ring").after(c);
  const copy=document.createElement("canvas");copy.className="cc-wall2";let WR,ws,wc,list3=[],started=false;
  const start=()=>{started=true;load().then(()=>Promise.all(wall.items.map(m=>glb(m.glb)))).then(all=>{const T=THREE;
@@ -454,6 +476,11 @@ zm:[[18,339,201,514],[246,370,391,468],[420,384,566,465],[588,408,756,476],[779,
 type:{"P":["Phone repair","PR",180,["Screen replacement","Battery replacement","Charging port","Same day","90 day warranty"]],"B":["Tablet repair","TR",250,["Screen and glass","Battery replacement","Charging port","1 to 2 days","90 day warranty"]],"Y":["Board and parts repair","BR",220,["Micro-soldering","IC replacement","Water damage","2 to 3 days","30 day warranty"]],"X":["Microscope diagnostics","DG",75,["Board inspection","Fault report","Data check","Same day","Fee off repair"]],"o":["Repair station equipment","EQ",650,["Bench unit","Adjustable","ESD safe","220 V","1 year warranty"]],"T":["Multimeter","MM",140,["Voltage and current","Continuity","Digital screen","Battery","Probes included"]],"I":["Repair tool kit","TK",160,["Precision drivers","Tweezers and pry tools","Magnetic bits","Carry case","Phone and tablet"]],"m":["Diagnostic display","MN",750,["Test results","Live readings","Customer view","Wall mount","Bench use"]],"q":["Spare part","SPT",120,["Screen, battery or flex","Tested before fitting","Boxed","30 day warranty","Model matched"]]},
 lab:{"P":["Display","Battery","Port","Turnaround","Warranty"],"B":["Display","Battery","Port","Turnaround","Warranty"],"Y":["Skill","Parts","Recovery","Turnaround","Warranty"],"X":["Check","Report","Data","Turnaround","Offer"],"o":["Type","Control","Safety","Power","Warranty"],"T":["Measures","Tests","Screen","Power","Includes"],"I":["Drivers","Tools","Bits","Case","Use"],"m":["Shows","Data","Audience","Mounting","Use"],"q":["Part","Quality","Packing","Warranty","Fit"]}};
 window.repairRoom=(...a)=>show(REP,...a);
+window.eshopCatalog=()=>[CCTV,DOOR,TEL,NET,SMART,HW,WEB,REP].map(c=>({key:KEYS[c.title],title:c.title,labels:c.lab,types:Object.fromEntries(Object.entries(c.type).map(([t,d])=>[t,d[0]])),
+ sections:c.sec.map(([name,,list],i)=>{const n={},out=list.split(" ").map(s=>{const t=s[0],d=c.type[t],k=n[t]=(n[t]||0)+1;return{t,title:d[0],model:`${c.noun||"Demo model"} ${d[1]}-${String(k).padStart(2,"0")}`,price:d[2]+(k-1)*35,spec:d[3]}});
+  if(c.wall&&i==0)out.splice(0,c.wall.replace,...c.wall.items.map(m=>{const d=c.type[m.t];return{t:m.t,title:d[0],brand:m.brand,model:m.model,price:d[2],spec:d[3],glb:m.glb,anchors:m.anchors,pins:m.pins,ry:m.ry,spin:m.spin}}));
+  if(c==DOOR&&i==3)out.unshift({t:"n",title:"Face recognition speed gate",model:"Demo model SG-3D",price:8900,spec:c.type.n[3],glb:"/img/cam-face.glb",big:true,ry:.62,spin:.6});
+  return{name,items:out}})}));
 window.cctvRoom=(...a)=>show(CCTV,...a);
 window.doorRoom=(...a)=>show(DOOR,...a);
 })();

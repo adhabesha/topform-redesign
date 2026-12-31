@@ -242,6 +242,48 @@ func putContent(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(`{"ok":true}`))
 }
 
+// ---------- eShop catalogue (the items shown in the home-13 showrooms) ----------
+
+func eshopPath() string { return filepath.Join(dataDir, "eshop.json") }
+
+func eshop(w http.ResponseWriter, _ *http.Request) {
+	cmu.RLock()
+	b, err := os.ReadFile(eshopPath())
+	cmu.RUnlock()
+	if err != nil || !json.Valid(b) {
+		b = []byte("{}")
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Write(b)
+}
+
+func putEshop(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPut {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 2<<20))
+	var shape map[string]map[string][]map[string]any
+	if err != nil || json.Unmarshal(b, &shape) != nil {
+		http.Error(w, "invalid or too large catalogue", http.StatusBadRequest)
+		return
+	}
+	cmu.Lock()
+	tmp := eshopPath() + ".tmp"
+	err = os.WriteFile(tmp, b, 0o644)
+	if err == nil {
+		err = os.Rename(tmp, eshopPath())
+	}
+	cmu.Unlock()
+	if err != nil {
+		http.Error(w, "could not save: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+	queue("put", "data/eshop.json")
+	w.Write([]byte(`{"ok":true}`))
+}
+
 // ---------- media ----------
 
 // sniff returns the extension for allowed file types based on the file's first bytes.
@@ -257,6 +299,8 @@ func sniff(h []byte) string {
 		return ".webp"
 	case len(h) >= 12 && bytes.Equal(h[4:8], []byte("ftyp")):
 		return ".mp4"
+	case bytes.HasPrefix(h, []byte("glTF")):
+		return ".glb"
 	case bytes.HasPrefix(h, []byte{0x1A, 0x45, 0xDF, 0xA3}):
 		return ".webm"
 	}
@@ -283,7 +327,7 @@ func upload(w http.ResponseWriter, r *http.Request) {
 	n, _ := io.ReadFull(f, head)
 	ext := sniff(head[:n])
 	if ext == "" {
-		http.Error(w, "unsupported file type (use PNG, JPG, GIF, WEBP, MP4 or WEBM)", http.StatusUnsupportedMediaType)
+		http.Error(w, "unsupported file type (use PNG, JPG, GIF, WEBP, MP4, WEBM or GLB)", http.StatusUnsupportedMediaType)
 		return
 	}
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
@@ -484,6 +528,11 @@ func restoreFromGitHub() {
 			}
 		}
 		cmu.Unlock()
+	}
+	if b, err := ghRaw("data/eshop.json", 15*time.Second); err == nil && json.Valid(b) {
+		if werr := os.WriteFile(eshopPath(), b, 0o644); werr != nil {
+			log.Println("restore eshop.json:", werr)
+		}
 	}
 	go restoreUploads()
 }
@@ -1063,6 +1112,9 @@ func main() {
 		uploads.ServeHTTP(w, r)
 	})
 	mux.HandleFunc("/api/content", getContent)
+	mux.HandleFunc("/api/eshop", eshop)
+	mux.HandleFunc("/api/admin/eshop", guard(putEshop))
+	mux.HandleFunc("/eshop", homePage("eshop-admin.html"))
 	mux.HandleFunc("/api/contact", contact)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("/api/admin/login", login)
