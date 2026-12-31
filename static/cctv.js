@@ -1,6 +1,16 @@
 /* Showrooms: section zoom + 3D product view. Prices and specs below are DEMO DATA. */
 (()=>{
 let lib;
+/* three labelled points on each 3D model: [anchor, text] */
+const PINS={"PTZ dome camera":[[0,"Optical zoom lens"],[4,"Pan and tilt mount"],[2,"Weatherproof dome"]],"Turret dome camera":[[0,"Fixed lens"],[2,"Night vision IR LED"],[3,"Waterproof base"]],"Bullet camera":[[0,"Varifocal lens"],[2,"Night vision IR"],[5,"Adjustable mount"]],"Monitoring display":[[0,"Multi-camera view"],[2,"Full HD panel"],[5,"Desk stand"]],"Network video recorder":[[0,"Drive bays"],[2,"Recording status"],[3,"Metal chassis"]],"Camera accessory":[[0,"Cable pass-through"],[1,"Screw fixing"],[4,"Die-cast body"]],"PoE network switch":[[0,"PoE ports"],[2,"Uplink"],[3,"Rack chassis"]],"Surveillance hard drive":[[0,"24/7 rated"],[4,"SATA connector"],[2,"Sealed metal case"]],"Network cable":[[0,"Connector boot"],[1,"Copper core"],[4,"RJ45 plug"]],"Face recognition terminal":[[2,"Dual face cameras"],[0,"Touch screen"],[5,"Fingerprint and card"]],"Management display":[[0,"Live dashboard"],[2,"Full HD panel"],[5,"Desk stand"]],"Card reader":[[0,"Status LED"],[2,"Card tap area"],[5,"Sealed housing"]],"Time attendance terminal":[[0,"Colour screen"],[3,"Keypad"],[1,"Wall housing"]],"Access controller":[[0,"Door outputs"],[2,"Status panel"],[3,"Metal enclosure"]],"Speed gate turnstile":[[0,"Card reader"],[2,"Glass swing barrier"],[4,"Stainless body"]],"Access control accessory":[[0,"Sealed pack"],[3,"Fittings inside"],[2,"Product label"]],"Exit and emergency button":[[0,"Push button"],[1,"Fixing plate"],[5,"Status ring"]],"Electromagnetic lock":[[0,"Magnet face"],[2,"End cap"],[3,"Armature bracket"]],"Video door station":[[0,"Wide angle camera"],[2,"Speaker and mic"],[5,"Call button"]],"Door lock hardware":[[0,"Lever handle"],[4,"Key cylinder"],[1,"Stainless plate"]],"PABX central unit":[[0,"Control panel"],[2,"Line status LEDs"],[3,"Line ports"]],"IP desk phone":[[0,"Colour display"],[1,"HD handset"],[4,"Keypad"]],"Voice gateway":[[0,"FXO / FXS ports"],[2,"Status panel"],[3,"Compact chassis"]],"Conference phone":[[1,"Microphone pod"],[0,"Speaker"],[4,"Call controls"]],"Cordless DECT phone":[[0,"Colour screen"],[1,"Earpiece"],[5,"Charging base"]],"Headset":[[2,"Ear cushion"],[4,"Boom microphone"],[0,"Padded headband"]],"PoE voice switch":[[0,"PoE ports"],[2,"Uplink"],[3,"Rack chassis"]],"PABX server rack":[[0,"PBX servers"],[2,"Vented cabinet"],[3,"Gateway shelves"]],"Telephony cable":[[0,"Connector boot"],[1,"Copper core"],[4,"Modular plug"]],"Telecom accessory":[[0,"Sealed pack"],[3,"Module inside"],[2,"Product label"]],"Network switch":[[0,"Gigabit ports"],[2,"Uplink"],[3,"Rack chassis"]],"Wi-Fi access point":[[4,"Status LED ring"],[1,"Ceiling / wall mount"],[5,"PoE port"]],"Router / gateway":[[0,"WAN and LAN ports"],[2,"Status panel"],[3,"Metal chassis"]],"Wireless router":[[0,"High gain antenna"],[2,"Status LEDs"],[4,"Vented body"]],"Security firewall":[[0,"Security appliance"],[2,"Network ports"],[1,"Rack chassis"]],"Rack server":[[0,"Hot-swap drive bays"],[1,"Control panel"],[5,"Rack chassis"]],"Network accessory":[[0,"Sealed pack"],[3,"Module inside"],[2,"Product label"]],"Cable tester":[[0,"Result screen"],[1,"Test ports"],[3,"Keypad"]],"Interactive display":[[0,"Touch screen"],[2,"Slim bezel"],[5,"Stand"]],"All-in-one collaboration PC":[[0,"Webcam"],[3,"Display"],[4,"Keyboard"]],"Video wall processor":[[2,"Power control"],[3,"Video outputs"],[4,"Cooling vents"]],"AV rack appliance":[[0,"Media bays"],[1,"Control panel"],[5,"2U rack body"]],"Conference PTZ camera":[[0,"Optical zoom lens"],[2,"Pan and tilt arm"],[4,"Status LED"]],"Video conference bar":[[0,"4K camera"],[1,"Speaker"],[4,"Status LED"]],"Touch controller":[[4,"Touch screen"],[0,"Front camera"],[1,"Slim frame"]],"Beamforming microphone":[[0,"Microphone head"],[1,"Mute status ring"],[3,"Weighted base"]],"Conference speaker":[[0,"Tweeter"],[3,"Woofer"],[1,"Sealed cabinet"]],"AV controller":[[0,"Matrix ports"],[2,"Control panel"],[3,"Rack chassis"]],"Lighting keypad panel":[[0,"Scene keys"],[4,"Key status LED"],[2,"Flush frame"]],"AV accessory":[[0,"Sealed pack"],[3,"Module inside"],[2,"Product label"]],"Occupancy sensor":[[4,"Motion sensor"],[1,"Ceiling mount"],[5,"Slim housing"]],"Inspection microscope":[[0,"Stereo eyepieces"],[2,"LED ring light"],[5,"Stable base"]],"Installer tool kit":[[0,"Driver set"],[2,"Hand tools"],[5,"Carry handle"]],"AV cable tester":[[0,"Result screen"],[1,"Test ports"],[3,"Keypad"]],"Enterprise drive":[[0,"Capacity label"],[4,"SATA / SAS connector"],[2,"Sealed metal case"]],"Display":[[0,"Display panel"],[2,"Slim bezel"],[5,"Stand"]],"Tower workstation":[[2,"Power button"],[3,"Front panel"],[4,"Tower case"]],"Memory module":[[0,"Heat edge"],[1,"Memory chips"],[3,"Gold contacts"]],"Server rack":[[0,"Server units"],[2,"Ventilation"],[3,"Cable side"]],"Processor":[[4,"Heat spreader"],[1,"Substrate"],[5,"Contact pins"]],"Graphics / add-in card":[[1,"Cooling fan"],[3,"Output bracket"],[4,"Edge connector"]],"Hardware component":[[0,"Sealed pack"],[3,"Component inside"],[2,"Product label"]],"Internal cable":[[0,"Connector boot"],[1,"Shielded core"],[4,"Plug"]],"Website package":[[0,"Browser ready"],[1,"Hero banner"],[3,"Content blocks"]],"Custom web application":[[3,"Dashboard"],[4,"User input"],[1,"Responsive layout"]],"UI / UX design":[[4,"Screen design"],[0,"Header"],[5,"Navigation"]],"E-commerce / tablet solution":[[0,"Online shop"],[3,"Checkout"],[2,"Product listing"]],"Mobile app":[[4,"App screen"],[0,"Camera and alerts"],[5,"Navigation"]],"Consultation and discovery":[[0,"Workshop board"],[2,"Roadmap"],[5,"Planning"]],"Phone repair":[[4,"Screen replacement"],[0,"Front camera"],[5,"Charging port"]],"Board and parts repair":[[0,"Main chip"],[2,"IC replacement"],[5,"Micro-soldering"]],"Diagnostic display":[[0,"Fault report"],[2,"Display panel"],[5,"Stand"]],"Repair station equipment":[[0,"Bench controls"],[2,"Status panel"],[3,"ESD safe case"]],"Microscope diagnostics":[[0,"Stereo eyepieces"],[2,"LED ring light"],[4,"Board stage"]],"Tablet repair":[[4,"Screen and glass"],[0,"Front camera"],[5,"Charging port"]],"Spare part":[[0,"Sealed pack"],[3,"Part inside"],[2,"Quality label"]],"Repair tool kit":[[0,"Precision drivers"],[2,"Opening tools"],[5,"Carry handle"]],"Multimeter":[[0,"Reading screen"],[1,"Test sockets"],[3,"Selector keys"]]};
+/* icon for a spec tile, picked from its label */
+const ICONS=[[/model/i,'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.6"/>'],[/resolution|screen|size|display/i,'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3.5"/>'],[/lens|zoom|camera|video|view/i,'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M20 16l-5-2.5M4 16l5-2.5"/>'],[/night/i,'<path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/>'],[/protect|secur|safety|warranty|quality|check/i,'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'],[/power|battery|voltage|backup/i,'<path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>'],[/wireless|standard|range|frequency|coverage|network|uplink|connect/i,'<path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9.5 16.5a4 4 0 0 1 5 0"/><circle cx="12" cy="19.5" r=".8"/>'],[/speed|turnaround|delivery|throughput|bandwidth/i,'<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/>'],[/user|client|capacity|audience|room|person/i,'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3 6"/>'],[/storage|memory|data|recording|log|cache/i,'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],[/mount|fit|form|body/i,'<path d="M5 21V4h15v5H10v12z"/>'],[/audio|sound|mic|voice|pickup/i,'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'],[/./,'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>']];
+const icon=l=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.find(i=>i[0].test(l))[1]+"</svg>";
+/* products picked for inquiry, kept for this visit across all rooms */
+const basket=[];
+/* sections named after a maker put that name in the product title; the rest show it underneath */
+const VENDOR=/^(Hikvision|Dahua|Axis|Hanwha Vision|Avigilon|Suprema|ZKTeco|HID|Matrix COSEC|Panasonic|Yealink|Grandstream|Avaya|Cisco|Ubiquiti|Fortinet \/ Sophos|Dell \/ HPE|Netgear \/ TP-Link|Dell Technologies|HP \/ HPE|Lenovo)$/;
+const named=p=>VENDOR.test(p.brand)?p.brand+" "+p.title:p.title;
 const show=({title,img,alt,sec:SEC,zm:ZM,type:TYPE,lab:LAB,ring:RING,noun="Demo model",priceLabel="Demo price"},room,back,calm)=>{
 const W=1344,H=756;
 /* type: p PTZ dome, t turret, b bullet, r recorder, s switch, h hard drive, c cable, a accessory, m monitor */
@@ -20,33 +30,56 @@ const css=`.atc #ttl,.atc #exp{display:none}
 .cc-dot:hover:after,.cc-dot:focus-visible:after{inset:-22%;background:#17ade833;border-width:2px}
 .cc-dot.on{display:block}
 .cc-tip{position:absolute;z-index:9;left:0;top:0;pointer-events:none;padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s}.cc-tip.on{opacity:1}
-.cc-card{transition:opacity .4s,scale .25s,box-shadow .25s}.cc-card:hover{scale:1.08;box-shadow:0 0 34px #17ade8,inset 0 0 16px #ffffff80}.cc-pv line.hl{stroke:#4cd4ff;stroke-width:3.5}
 .cc-glass{background:#ffffff70;border:1px solid #ffffffd0;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 0 24px #17ade866,inset 0 0 16px #ffffff80;color:#08183a}
 .cc-bar{position:absolute;z-index:8;left:50%;bottom:22px;translate:-50%;display:grid;justify-items:center;gap:8px;width:max-content;max-width:94vw}
 .cc-bar button{font:600 14px inherit;font-family:inherit;padding:11px 28px;border-radius:99px;cursor:pointer}.cc-bar button:hover{background:#ffffffb0}
 .cc-bar span{font-size:12.5px;font-weight:600;padding:6px 16px;border-radius:99px;text-align:center}
-.cc-pv{position:absolute;inset:0;z-index:6;background:#08132c66;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);display:none}
-.cc-pv.on{display:block}
+.cc-pv{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;box-sizing:border-box;padding:84px 16px calc(14px + env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;background:linear-gradient(#0a1224e6,#0a122480 26%,#dfe5ec55 58%,#e6ebf1d9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cc-pv.on{display:flex}
+.cc-3d{position:relative;flex:1 0 230px;align-self:stretch}
 .cc-pv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:transform .8s cubic-bezier(.22,.8,.2,1)}
-.cc-pv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.cc-pv line{stroke:#fff;stroke-width:1.4;filter:drop-shadow(0 0 4px #17ade8)}.cc-pv circle{fill:#17ade8;stroke:#fff;stroke-width:2}
-.cc-card{position:absolute;width:clamp(150px,19vw,250px);padding:14px 18px;border-radius:50%/50%;min-height:86px;display:grid;place-content:center;text-align:center;box-sizing:border-box;background:#ffffffc4}
-.cc-card small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#0772a3;font-weight:700}
-.cc-card b{font-size:clamp(12px,1.15vw,15px);line-height:1.25}
-.cc-card.pr b{font-size:clamp(17px,1.8vw,24px)}
-.cc-head{position:absolute;top:96px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 16px #000b;pointer-events:none}
-.cc-head h3{margin:0;font-size:clamp(19px,2.4vw,30px);font-weight:600}.cc-head p{margin:2px 0 0;font-size:12.5px}
-.cc-fade .cc-card,.cc-fade svg{opacity:0}.cc-pv svg{transition:opacity .4s}
-@media(max-width:700px){.cc-bar{bottom:84px}.cc-card{width:31vw;padding:8px 6px;min-height:70px;border-radius:26px}.cc-card b{font-size:11px}.cc-card.pr b{font-size:14px}.cc-card small{font-size:8.5px;letter-spacing:.08em}.cc-head{top:76px}}`;
+.cc-3d>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity .4s}
+.cc-pv line{stroke:#fff;stroke-width:1.2;stroke-dasharray:4 4;filter:drop-shadow(0 0 3px #0a1a33)}.cc-pv line.hl{stroke:#4cd4ff;stroke-width:2.5;stroke-dasharray:none}
+.cc-3d circle{fill:#1e9be9;stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 0 6px #17ade8)}
+.cc-pin{position:absolute;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:500;white-space:nowrap;background:#f4f7fad9;border:1px solid #fff;box-shadow:0 4px 16px #0a1a3340;color:#12213d;transition:opacity .4s,box-shadow .25s}
+.cc-pin:hover{box-shadow:0 0 20px #17ade8}
+.cc-head{flex:none;text-align:center;color:#fff;text-shadow:0 2px 16px #000c}
+.cc-head h3{margin:0;font-size:clamp(20px,2.3vw,30px);font-weight:700;line-height:1.2}.cc-head p{margin:3px 0 0;font-size:14px;opacity:.85}.cc-head p.cc-how{font-size:11.5px;margin-top:6px;opacity:.7}
+.cc-panel{position:relative;flex:none;width:100%;max-width:1200px;box-sizing:border-box;padding:12px;border-radius:22px;background:#eef2f6b8;border:1px solid #ffffffe0;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 36px #0a1a3340;color:#0b1a33}
+.cc-buy{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 2px 10px}
+.cc-price{margin-right:14px;line-height:1.05}.cc-price small{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#4a5a75;font-weight:700}.cc-price b{font-size:26px;font-weight:800;white-space:nowrap}
+.cc-pv .cc-act{font:600 14px inherit;font-family:inherit;padding:10px 18px;border-radius:10px;border:1px solid #9aa8bd;background:#ffffff80;color:#0b1a33;cursor:pointer;text-decoration:none;white-space:nowrap;transition:box-shadow .25s}
+.cc-pv .cc-act.pri{background:#163160;border-color:#163160;color:#fff}.cc-pv .cc-act:hover{box-shadow:0 0 18px #17ade8aa}
+.cc-pv .cc-back{font:600 14px inherit;font-family:inherit;border:0;background:none;color:#1d2c48;cursor:pointer;padding:8px 6px;margin-left:auto}.cc-pv .cc-back:hover{color:#0772a3}
+.cc-specs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0;padding:10px 0 0;border-top:1px solid #0b1a3322}
+.cc-spec{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;background:#ffffffa8;border:1px solid #fff;box-shadow:0 2px 8px #0a1a331c;min-width:0;transition:translate .25s,box-shadow .25s}
+.cc-spec:hover{translate:0 -3px;box-shadow:0 0 18px #17ade899}
+.cc-spec svg{flex:none;width:22px;height:22px;fill:none;stroke:#3c4d6b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cc-spec small{display:block;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#4a5a75}.cc-spec b{display:block;font-size:13px;line-height:1.25}
+.cc-form{position:absolute;left:50%;bottom:calc(100% + 8px);translate:-50%;width:min(380px,100%);box-sizing:border-box;display:none;gap:8px;padding:16px;border-radius:18px;background:#f6f8fbfa;box-shadow:0 14px 44px #0a1a3366;z-index:3}
+.cc-form.on{display:grid}.cc-form input:not([type=hidden]){font:500 16px inherit;font-family:inherit;padding:9px 12px;border:1px solid #b6c1d2;border-radius:9px;background:#fff;color:#0b1a33}
+.cc-form ul{margin:0;padding:0 0 0 18px;font-size:12.5px;max-height:76px;overflow:auto}.cc-form small{font-size:12px}.cc-form header{position:static;display:flex;justify-content:space-between;align-items:center;padding:0;color:inherit;font-weight:700;font-size:14px;z-index:auto}.cc-form header button{border:0;background:none;font-size:20px;cursor:pointer;color:inherit;position:static;padding:0 4px}
+.cc-under{display:none}
+.cc-fade .cc-pin,.cc-fade .cc-3d>svg{opacity:0}
+.cc-room.cc-open .cc-bar{display:none}body.cc-pvopen #wa{display:none}
+@media(min-width:701px) and (max-width:1000px){.cc-specs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.cc-bar{bottom:84px}
+.cc-pv{padding:70px 10px calc(8px + env(safe-area-inset-bottom))}.cc-3d{flex-basis:200px;margin:0 -10px}.cc-head p{font-size:12.5px}.cc-pin{font-size:11.5px;padding:5px 9px;border-radius:8px}
+.cc-panel{padding:10px;border-radius:18px}.cc-buy{margin-bottom:8px}.cc-buy{gap:6px}.cc-price{margin-right:auto}.cc-price small{font-size:8.5px;letter-spacing:.08em}.cc-price b{font-size:19px}.cc-pv .cc-act{font-size:11.5px;padding:9px 9px}.cc-buy .cc-back{display:none}
+.cc-specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-top:8px}.cc-spec{padding:6px 8px;gap:7px}.cc-spec svg{width:19px;height:19px}.cc-spec small{font-size:9px}.cc-spec b{font-size:12px}
+.cc-pv .cc-under{display:block;flex:none;margin:6px auto 0}}`;
 if(!document.getElementById("cc-css"))document.head.insertAdjacentHTML("beforeend",'<style id="cc-css">'+css+"</style>");
 const pc=(v,t)=>(v/t*100).toFixed(2)+"%";
 room.className="rs cc-rs";room.removeAttribute("style");
 room.innerHTML=`<div class="cc-room"><div class="cc-sv"><div class="cc-stg"><img loading="lazy" src="${img}" alt="${alt}"><canvas class="cc-ring" width="1152" height="510" aria-hidden="true"></canvas>
 ${SEC.map(([n,[x1,y1,x2,y2]],i)=>`<button class="cc-sec" data-s="${i}" aria-label="${n}" data-tip="${n}" style="left:${pc(x1,W)};top:${pc(y1,H)};width:${pc(x2-x1,W)};height:${pc(y2-y1,H)}"></button>`).join("")}
 ${items.map((l,i)=>l.map((p,j)=>`<button class="cc-dot" data-s="${i}" data-j="${j}" aria-label="${p.brand} ${p.title}, ${p.model}" data-tip="${p.title} · AED ${p.price.toLocaleString("en-US")} (demo)" style="left:${pc(p.x,W)};top:${pc(p.y,H)}"></button>`).join("")).join("")}</div></div>
-<div class="cc-pv" role="dialog" aria-label="Product details"><canvas></canvas><svg></svg><div class="cc-head"><h3></h3><p></p></div><div class="cc-cards"></div></div>
+<div class="cc-pv" role="dialog" aria-label="Product details"><div class="cc-head"><h3></h3><p></p><p class="cc-how">⟷ Drag to rotate · pinch or scroll to zoom</p></div><div class="cc-3d"><canvas></canvas><svg></svg><div class="cc-pins"></div></div>
+<div class="cc-panel"><div class="cc-buy"><div class="cc-price"><small>${priceLabel}</small><b></b></div><button type="button" class="cc-act pri cc-add">Add to Inquiry</button><a class="cc-act cc-wa" target="_blank" rel="noopener">Contact WhatsApp</a><button type="button" class="cc-back">← Go back</button></div><div class="cc-specs"></div>
+<form class="cc-form" aria-label="Send inquiry"><header>Your inquiry<button type="button" aria-label="Close">×</button></header><ul></ul><input name="Name" placeholder="Your name" required autocomplete="name"><input name="Email" type="email" placeholder="Email" required autocomplete="email"><input name="Mobile" type="tel" placeholder="Mobile" autocomplete="tel"><input type="hidden" name="Subject" value="Product inquiry"><input type="hidden" name="Description"><button class="cc-act pri">Send inquiry</button><small></small></form></div>
+<button type="button" class="cc-back cc-under">← Go back</button></div>
 <div class="cc-tip cc-glass"></div><div class="cc-bar"><span class="cc-glass"></span><button class="cc-glass"></button></div></div>`;
-const q=s=>room.querySelector(s),root=q(".cc-room"),sv=q(".cc-sv"),stg=q(".cc-stg"),pv=q(".cc-pv"),cv=q(".cc-pv canvas"),svg=q(".cc-pv svg"),cards=q(".cc-cards"),hint=q(".cc-bar span"),btn=q(".cc-bar button");
+const q=s=>room.querySelector(s),root=q(".cc-room"),sv=q(".cc-sv"),stg=q(".cc-stg"),pv=q(".cc-pv"),cv=q(".cc-pv canvas"),svg=q(".cc-3d>svg"),pins=q(".cc-pins"),form=q(".cc-form"),add=q(".cc-add"),hint=q(".cc-bar span"),btn=q(".cc-bar button");
 let sec=-1,prod=null,last=null;
 function zoom(){if(sec<0){stg.style.transform="";sv.style.overflowX="";return}
  const [x1,y1,x2,y2]=ZM[sec],u=stg.offsetWidth/W,vw=root.clientWidth,vh=root.clientHeight,top=84,bot=vw<=700?170:120;
@@ -61,7 +94,14 @@ function ui(){const lock=sec>=0;document.body.classList.toggle("lock",lock);cons
  btn.textContent=lock?"← Go back":"← Back to eShop";hint.style.display=prod?"none":"";
  hint.textContent=lock?SEC[sec][0]+" · choose an item":title+" · choose a section"}
 function goBack(){tip.classList.remove("on");if(prod){close()}else if(sec>=0){sec=-1;zoom();ui()}else back()}
-btn.onclick=goBack;
+btn.onclick=goBack;room.querySelectorAll(".cc-back").forEach(b=>b.onclick=goBack);
+const line=p=>`${named(p)}${VENDOR.test(p.brand)?"":" ("+p.brand+")"}, ${p.model} (AED ${p.price.toLocaleString("en-US")}, demo price)`;
+function addState(){const has=prod&&basket.includes(line(prod));add.textContent=has?`✓ Added · send (${basket.length})`:"Add to Inquiry"}
+function fill(){const ul=form.querySelector("ul");ul.textContent="";basket.forEach(t=>ul.appendChild(document.createElement("li")).textContent=t);form.elements.Description.value=basket.join("\n")}
+add.onclick=()=>{const t=line(prod);if(!basket.includes(t)){basket.push(t);addState();return}fill();form.querySelector("small").textContent="";form.classList.add("on")};
+form.querySelector("header button").onclick=()=>form.classList.remove("on");
+/* the page's own form handler sends it and resets the form when it arrives */
+form.addEventListener("reset",()=>{basket.length=0;setTimeout(()=>{fill();addState()})});
 addEventListener("keydown",e=>{if(e.key=="Escape"&&sec>=0)goBack()});
 addEventListener("resize",()=>{zoom();if(prod)layout()});
 room.querySelectorAll(".cc-sec").forEach(b=>b.onclick=()=>{sec=+b.dataset.s;tip.classList.remove("on");zoom();ui()});
@@ -82,8 +122,8 @@ room.querySelectorAll(".cc-sec").forEach(b=>{b.onpointerenter=e=>{if(!mouse(e)||
  if(calm||prod||!matchMedia("(pointer:fine)").matches)return;mx+=(tx-mx)*.06;my+=(ty-my)*.06;const a=sec<0?1:.45;
  sv.style.transform=`perspective(1400px) translate3d(${-mx*22*a}px,${-my*14*a}px,0) rotateY(${mx*2.6*a}deg) rotateX(${-my*2*a}deg) scale(1.04)`})();
 pv.addEventListener("wheel",e=>{e.preventDefault();zs=Math.max(.6,Math.min(1.5,zs-e.deltaY*.0012))},{passive:false});
-cards.addEventListener("pointerover",e=>{const c=e.target.closest(".cc-card");hi=c?[...cards.children].indexOf(c):-1});
-cards.addEventListener("pointerout",()=>hi=-1);
+pins.addEventListener("pointerover",e=>{const c=e.target.closest(".cc-pin");hi=c?[...pins.children].indexOf(c):-1});
+pins.addEventListener("pointerout",()=>hi=-1);
 /* ---------- the title text travels round the blue ring ---------- */
 const TOP=[[488,172,196],[496,162,192],[506,153,187],[530,140,178],[553,132,171],[600,123,164],[640,120,161],[674,119,160],[720,120,162],[760,124,166],[796,132,172],[830,145,182],[845,155,189],[856,168,196]],
  LOW=[[499,207,225],[506,212,234],[520,220,242],[539,229,251],[565,236,259],[593,242,265],[640,247,270],[674,248,271],[720,247,270],[742,245,268],[780,238,261],[809,229,251],[830,219,241],[845,208,228]];
@@ -155,43 +195,49 @@ function build(t){const T=THREE,g=new T.Group(),M=(c,r=.45,m=.1,o={})=>new T.Mes
  else if(t=="q"){box(2.6,1.8,1.1,white,0,0,0);box(2.62,.42,1.12,blue,0,.45,0);box(1.1,.7,.04,dark,-.45,-.3,.56);box(.6,.1,.03,grey,.75,-.2,.56);box(.6,.1,.03,grey,.75,-.45,.56);A=[[0,.45,.6],[-1.3,.8,.4],[.75,-.2,.6],[-.45,-.3,.6],[1.3,-.8,.4],[0,.92,0]]}
  else{box(1.8,1.8,.6,white,0,0,0);cyl(.65,.65,.14,grey,0,0,.34).rotation.x=Math.PI/2;cyl(.4,.4,.16,white,0,0,.38).rotation.x=Math.PI/2;for(const x of[-.7,.7])for(const y of[-.7,.7])add(new T.SphereGeometry(.08,12,10),grey,x,y,.31);A=[[0,0,.5],[-.9,.5,.3],[.9,.5,.3],[-.9,-.5,.3],[.9,-.5,.3],[0,-.9,.2]]}
  anchors=A.map(a=>new T.Vector3(...a));return g}
-function layout(){pair=null;const w=cv.clientWidth,h=cv.clientHeight,ph=w<=700;
- if(R){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=ph?Math.max(11,6.2/cam.aspect):10.5;cam.updateProjectionMatrix()}
- [...cards.children].forEach((c,i)=>{const cw=c.offsetWidth,ch=c.offsetHeight;let x,y;
-  if(ph){x=w*(i%3+.5)/3-cw/2;y=i<3?142+(i==1?0:18):h-245-(i==4?0:18)-ch/2}
-  else{const left=i%2==0,row=i>>1;x=left?w*(row==1?.06:.11):w*(row==1?.94:.89)-cw;y=h*[.28,.49,.70][row]-ch/2}
-  c.style.left=x+"px";c.style.top=y+"px"})}
+function layout(){pair=null;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ if(R){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=Math.max(7.6,8.4/cam.aspect);cam.updateProjectionMatrix()}}
+/* three labels, each placed in whichever corner is nearest its point */
 let pair=null;
-const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
-function lines(){if(!model)return;const w=cv.clientWidth,h=cv.clientHeight,list=[...cards.children];let o="";
- const pts=anchors.map(a=>{const v=a.clone().applyMatrix4(model.matrixWorld).project(cam);return[(v.x+1)/2*w,(1-v.y)/2*h]});
- if(!pair){let best=1e9;for(const m of perms([0,1,2,3,4,5])){let d=0;list.forEach((c,i)=>d+=Math.hypot(pts[m[i]][0]-c.offsetLeft-c.offsetWidth/2,pts[m[i]][1]-c.offsetTop-c.offsetHeight/2));if(d<best){best=d;pair=m}}}
- list.forEach((c,i)=>{const [ax,ay]=pts[pair[i]],
-  cx=c.offsetLeft+c.offsetWidth/2,cy=c.offsetTop+c.offsetHeight/2,a=c.offsetWidth/2,b=c.offsetHeight/2,dx=ax-cx,dy=ay-cy,k=1/Math.hypot(dx/a,dy/b);
-  o+=`<line class="${i==hi?"hl":""}" x1="${cx+dx*k}" y1="${cy+dy*k}" x2="${ax}" y2="${ay}"/><circle cx="${ax}" cy="${ay}" r="4.5"/>`});
+function lines(){if(!model)return;const w=cv.clientWidth,h=cv.clientHeight,list=[...pins.children];
+ const pts=list.map(c=>{const v=anchors[+c.dataset.a].clone().applyMatrix4(model.matrixWorld).project(cam);return[(v.x+1)/2*w,(1-v.y)/2*h]});
+ if(!pair){const half=h/(.536*cam.position.z)*1.7,small=w<=700;
+  const at=(c,k)=>{const cw=c.offsetWidth,ch=c.offsetHeight,left=k%2==0,x=left?Math.max(8,w/2-half-cw+(small?0:-30)):Math.min(w-cw-8,w/2+half+(small?0:30));return[x,h*(k<2?.14:.84)-ch/2]};
+  let best=1e9;for(const a of[0,1,2,3])for(const b of[0,1,2,3])for(const c of[0,1,2,3]){if(a==b||b==c||a==c)continue;const m=[a,b,c];let d=0;list.forEach((el,i)=>{const [x,y]=at(el,m[i]);d+=Math.hypot(pts[i][0]-x-el.offsetWidth/2,pts[i][1]-y-el.offsetHeight/2)});if(d<best){best=d;pair=m}}
+  list.forEach((el,i)=>{const [x,y]=at(el,pair[i]);el.style.left=x+"px";el.style.top=y+"px"})}
+ let o="";list.forEach((c,i)=>{const [ax,ay]=pts[i],cx=c.offsetLeft+c.offsetWidth/2,cy=c.offsetTop+(ay>c.offsetTop+c.offsetHeight/2?c.offsetHeight:0);
+  o+=`<line class="${i==hi?"hl":""}" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><circle cx="${ax}" cy="${ay}" r="${i==hi?9:7}"/>`});
  svg.innerHTML=o}
 function frame(t){if(!prod)return;raf=requestAnimationFrame(frame);if(!model)return;
  /* the product turns to face the mouse; without a mouse it sways slowly */
  if(!drag){mx+=(tx-mx)*.09;my+=(ty-my)*.09}
  const follow=used&&!calm;model.rotation.set(rx+(follow?my*.5:0),ry+(follow?mx*1.3:drag||calm?0:Math.sin(t/1400)*.22),0);model.scale.setScalar(zs);model.updateMatrixWorld();R.render(scene,cam);lines()}
-cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-.7,Math.min(.8,rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};
-cv.onpointerup=cv.onpointercancel=()=>drag=null;
+/* one finger or the mouse turns the model, two fingers zoom it */
+const touches=new Map();let pinch=0;
+const spread=()=>{const [a,b]=[...touches.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+cv.onpointerdown=e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(touches.size==2){pinch=spread()/zs;drag=null}else drag=[e.clientX,e.clientY]};
+cv.onpointermove=e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,[e.clientX,e.clientY]);
+ if(touches.size==2){zs=Math.max(.6,Math.min(1.5,spread()/pinch));return}
+ if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-.7,Math.min(.8,rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};
+cv.onpointerup=cv.onpointercancel=e=>{touches.delete(e.pointerId);drag=null};
 function open(p,dot){prod=p;last=dot;ry=-.5;rx=.12;zs=1;hi=-1;tip.classList.remove("on");const from=dot.getBoundingClientRect();
- pv.classList.add("on","cc-fade");ui();
- q(".cc-head h3").textContent=p.brand+" · "+p.title;q(".cc-head p").textContent=p.model+" · sample price and specs · move or drag to turn, scroll to zoom";
- const card=(l,v,c="")=>`<div class="cc-card cc-glass ${c}"><small>${l}</small><b>${v}</b></div>`;
- cards.innerHTML=card(priceLabel,"AED "+p.price.toLocaleString("en-US"),"pr")+p.spec.map((v,i)=>card(LAB[p.t][i],v)).join("");
+ pv.classList.add("on","cc-fade");root.classList.add("cc-open");document.body.classList.add("cc-pvopen");pv.scrollTop=0;form.classList.remove("on");ui();
+ q(".cc-head h3").textContent=named(p);q(".cc-head p").textContent=p.model+" · "+(VENDOR.test(p.brand)?title:p.brand);
+ q(".cc-price b").textContent="AED "+p.price.toLocaleString("en-US");addState();
+ const wa=document.getElementById("wa");q(".cc-wa").href=((wa&&wa.getAttribute("href"))||"https://wa.me/971566644813").split("?")[0]+"?text="+encodeURIComponent("Hello, I am interested in the "+line(p)+".");
+ const tile=(l,v)=>`<div class="cc-spec">${icon(l)}<div><small>${l}</small><b>${v}</b></div></div>`;
+ q(".cc-specs").innerHTML=p.spec.map((v,i)=>tile(LAB[p.t][i],v)).join("")+tile("Model",p.model.replace(/^Demo model /,"Demo "));
+ pins.innerHTML=(PINS[p.title]||[]).map(([a,t])=>`<div class="cc-pin" data-a="${a}">${t}</div>`).join("");svg.innerHTML="";
  const r=cv.getBoundingClientRect();
  cv.style.transition="none";cv.style.transform=calm?"":`translate(${from.x+from.width/2-r.x-r.width/2}px,${from.y+from.height/2-r.y-r.height/2}px) scale(.08)`;
- layout();btn.focus({preventScroll:true});
+ layout();q(".cc-buy .cc-back").focus({preventScroll:true});
  load().then(()=>{if(prod!==p)return;const T=THREE;
   if(!R){R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});scene=new T.Scene();cam=new T.PerspectiveCamera(30,1,.1,100);
    scene.add(new T.HemisphereLight(0xffffff,0x334466,1.9));const d=new T.DirectionalLight(0xffffff,2.2);d.position.set(3,4,5);scene.add(d);const b=new T.DirectionalLight(0x4cc3f2,1.6);b.position.set(-5,1,-3);scene.add(b)}
   pair=null;if(model)scene.remove(model);model=build(p.t);scene.add(model);layout();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition="";cv.style.transform="";setTimeout(()=>pv.classList.remove("cc-fade"),calm?0:750)}))
  }).catch(()=>{cv.style.transform="";pv.classList.remove("cc-fade")})}
-function close(){prod=null;cancelAnimationFrame(raf);pv.classList.remove("on");ui();last&&last.focus({preventScroll:true})}
+function close(){prod=null;cancelAnimationFrame(raf);pv.classList.remove("on");root.classList.remove("cc-open");document.body.classList.remove("cc-pvopen");touches.clear();ui();last&&last.focus({preventScroll:true})}
 ui();
 };
 const CCTV={title:"CCTV & Security Systems",img:"/img/cctv-room.jpg",ring:["CCTV & SECURITY SYSTEMS","CCTV & SECURITY SOLUTIONS"],alt:"CCTV and security systems showroom",
@@ -308,7 +354,7 @@ zm:[[30,333,215,594],[255,373,400,541],[430,386,565,516],[596,418,760,465],[780,
 type:{"V":["Rack server","SV",9800,["Intel Xeon / AMD EPYC","64 GB ECC","8 drive bays","1U / 2U rack","Redundant supply"]],"W":["Tower workstation","WS",6400,["Intel Core i9","32 GB DDR5","RTX graphics","1 TB NVMe","3 year warranty"]],"z":["Server rack","RK",5200,["42U","Perforated doors","PDU included","Cable management","800 kg load"]],"h":["Enterprise drive","HD",690,["12 TB","SATA / SAS","7200 rpm","24/7 rated","5 year warranty"]],"C":["Processor","CPU",2400,["16 cores","32 threads","Up to 5.4 GHz","Server / desktop","3 year warranty"]],"M":["Memory module","RAM",420,["32 GB","DDR5","5600 MT/s","ECC option","Lifetime warranty"]],"G":["Graphics / add-in card","GPU",3100,["16 GB VRAM","PCIe 4.0","4 display outputs","Dual slot","3 year warranty"]],"c":["Internal cable","CB",65,["SATA / SAS","Shielded","High speed","0.5 to 1 m","Rack ready"]],"m":["Display","MN",1250,["32 inch LED","1920×1080","HDMI + VGA","24/7 rated","Wall mount"]],"q":["Hardware component","KT",240,["Boxed item","Module or adapter","New in box","1 year warranty","Universal fit"]]},
 lab:{"V":["Processor","Memory","Storage","Size","Power"],"W":["Processor","Memory","Graphics","Storage","Warranty"],"z":["Height","Airflow","Power","Cabling","Load"],"h":["Capacity","Interface","Speed","Duty","Warranty"],"C":["Cores","Threads","Clock","Platform","Warranty"],"M":["Capacity","Type","Speed","Error check","Warranty"],"G":["Memory","Interface","Outputs","Size","Warranty"],"c":["Type","Build","Speed","Length","Use"],"m":["Size","Resolution","Inputs","Duty","Mounting"],"q":["Item","Includes","Condition","Warranty","Fit"]}};
 window.hwRoom=(...a)=>show(HW,...a);
-const WEB={title:"Web & Mobile App Development",img:"/img/web-room.jpg",alt:"Web & Mobile App Development showroom",ring:["WEB & MOBILE APP DEVELOPMENT","CUSTOM WEBSITES • IOS & ANDROID APPS • E-COMMERCE • UI/UX DESIGN • SOFTWARE SOLUTIONS"],noun:"Demo package",priceLabel:"Demo starting price",
+const WEB={title:"Web & Mobile App Development",img:"/img/web-room.jpg",alt:"Web & Mobile App Development showroom",ring:["WEB & MOBILE APP DEVELOPMENT","CUSTOM WEBSITES • IOS & ANDROID APPS • E-COMMERCE • UI/UX DESIGN • SOFTWARE SOLUTIONS"],noun:"Demo package",priceLabel:"Demo price from",
 sec:[
 ["Website Design & Development",[18,145,230,660],"E40,368 E98,370 E161,382 E34,435 E161,440 E106,428 L51,498 L172,485 B147,520"],
 ["E-Commerce Solutions",[246,260,406,590],"E266,394 E316,394 E362,399 E262,439 E317,431 E362,436 q269,478 q327,479 P364,472 P378,471"],
