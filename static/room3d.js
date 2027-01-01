@@ -28,6 +28,7 @@ let lit;const baked=()=>lit||(lit=Promise.all([fetch("/img/room-uv.bin").then(r=
  .then(([buf,light,env])=>{const n=new Uint32Array(buf,0,1)[0],lens=new Uint32Array(buf,4,n);let at=4+4*n;const uv=[...lens].map(l=>{const a=new Float32Array(buf,at,l*2);at+=l*8;return a});
   light.colorSpace=env.colorSpace=T.SRGBColorSpace;light.channel=1;light.anisotropy=8;env.mapping=T.EquirectangularReflectionMapping;return{uv,light,env}}).catch(()=>null));
 let soft;const shadowTex=()=>soft||(soft=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,6,64,64,62);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(.55,"rgba(0,0,0,.25)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128)}));
+let hal;const haloTex=()=>hal||(hal=canvasTex(256,96,(x,w,h)=>{x.filter="blur(11px)";x.fillStyle="#fff";x.fillRect(26,22,w-52,h-44)}));
 window.ESHOP3D=ctx=>{
  T=THREE;const {room,sv,stg,sections,title,ring,calm}=ctx;
  if(!R){R=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.9}
@@ -52,7 +53,8 @@ window.ESHOP3D=ctx=>{
  bandTex.wrapS=T.RepeatWrapping;bandTex.repeat.x=1;
  const band=add(new T.CylinderGeometry(1.7,1.7,.46,96,1,true),new T.MeshBasicMaterial({map:bandTex}),0,4.62,-3.4);band.scale.x=1.45;
  add(new T.CylinderGeometry(1.7,1.7,.46,96,1,true),new T.MeshBasicMaterial({color:0x16356e,side:T.BackSide}),0,4.62,-3.4).scale.x=1.45;
- for(const y of[4.37,4.87]){const m=add(new T.TorusGeometry(1.71,.025,8,96),glow(0xbfe6ff),0,y,-3.4);m.rotation.x=Math.PI/2;m.scale.x=1.45}
+ for(const y of[4.37,4.87]){const m=add(new T.TorusGeometry(1.71,.032,8,96),glow(0xd6f0ff),0,y,-3.4);m.rotation.x=Math.PI/2;m.scale.x=1.45}
+ for(const [r,h,o] of[[1.76,.64,.2],[1.86,.9,.09]]){const m=add(new T.CylinderGeometry(r,r,h,96,1,true),new T.MeshBasicMaterial({color:0x3f9bff,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}),0,4.62,-3.4);m.scale.x=1.45;m.userData.extra=1}
  /* walls, light coves and the glass entrance behind you */
  const grain=canvasTex(512,512,(x,w,h)=>{x.fillStyle="#a67c52";x.fillRect(0,0,w,h);let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
   for(let i=0;i<420;i++){const px=r()*w,a=1+r()*5,f=r()*7;x.strokeStyle=r()<.55?`rgba(76,46,22,${.07+r()*.2})`:`rgba(226,190,146,${.06+r()*.18})`;x.lineWidth=.6+r()*2.6;x.beginPath();for(let y=0;y<=h;y+=32){const q=px+Math.sin(y/h*6.28*2+f)*a;y?x.lineTo(q,y):x.moveTo(q,y)}x.stroke()}});
@@ -66,7 +68,15 @@ window.ESHOP3D=ctx=>{
  const bays=sections.map((s,i)=>{const [x,z,side]=PLACE[i%7],g=new T.Group();g.position.set(x,0,z);g.rotation.y=side*Math.PI/2;scene.add(g);
   const [bg,fg]=COLORS[s.name]||["#fff","#0b2350"];
   L(box(4.75,4.25,.06,white,0,2.125,-.05,g));for(const e of[-2.4,2.4])L(box(.09,4.3,.62,wood,e,2.15,.25,g));L(box(4.9,.09,.62,wood,0,4.3,.25,g));
-  plane(4.55,.68,new T.MeshBasicMaterial({map:canvasTex(1024,153,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";let f=92;c.font=`800 ${f}px "Inter Tight",Arial,sans-serif`;while(c.measureText(s.name.toUpperCase()).width>w-60)c.font=`800 ${--f}px "Inter Tight",Arial,sans-serif`;c.fillText(s.name.toUpperCase(),w/2,h/2+4)})}),0,3.84,.05,g);
+  /* the brand sign is a real lightbox: aluminium case, lit diffuser, glow on the wall around it */
+  box(4.64,.76,.11,M(0x2b3038,{metalness:.7,roughness:.3}),0,3.84,.06,g);
+  plane(4.52,.65,new T.MeshBasicMaterial({map:canvasTex(1024,147,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);
+   const hot=c.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.6);hot.addColorStop(0,"rgba(255,255,255,.34)");hot.addColorStop(.55,"rgba(255,255,255,.06)");hot.addColorStop(1,"rgba(0,20,60,.2)");c.fillStyle=hot;c.fillRect(0,0,w,h);
+   c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";let f=92;c.font=`800 ${f}px "Inter Tight",Arial,sans-serif`;while(c.measureText(s.name.toUpperCase()).width>w-70)c.font=`800 ${--f}px "Inter Tight",Arial,sans-serif`;
+   c.shadowColor=fg;c.shadowBlur=bg=="#fff"?5:18;c.fillText(s.name.toUpperCase(),w/2,h/2+4);c.shadowBlur=0;c.fillText(s.name.toUpperCase(),w/2,h/2+4);
+   c.strokeStyle="rgba(120,190,255,.9)";c.lineWidth=7;c.strokeRect(4,4,w-8,h-8)})}),0,3.84,.117,g);
+  for(const y of[3.465,4.215])box(4.64,.014,.014,glow(0x8fcaff),0,y,.117,g);for(const x of[-2.32,2.32])box(.014,.76,.014,glow(0x8fcaff),x,3.84,.117,g);
+  plane(5.7,1.5,new T.MeshBasicMaterial({map:haloTex(),color:0x3f9bff,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}),0,3.84,.004,g).userData.extra=1;
   box(4.7,.05,.05,glow(0xfff0cf),0,3.45,.3,g);L(box(4.7,.76,.56,white,0,.38,.24,g));for(let k=-1.55;k<2;k+=1.55)L(box(.015,.62,.01,M(0xbdb8ae),k,.38,.53,g));L(box(4.7,.04,.6,wood,0,.79,.25,g));
   const list=s.items,big=list.map((p,j)=>p.big?j:-1).filter(j=>j>=0),feat=list.map((p,j)=>!p.big&&p.glb?j:-1).filter(j=>j>=0),rest=list.map((p,j)=>j).filter(j=>!big.includes(j)&&!feat.includes(j)),spots=[];
   const shelf=y=>{box(4.62,.035,.52,white,0,y,.25,g);box(4.62,.018,.018,glow(0xfff0cf),0,y-.02,.5,g)};

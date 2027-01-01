@@ -208,7 +208,7 @@ function drawRing(t){rg.clearRect(0,0,rc.width,rc.height);
    rg.drawImage(st.c,sx,0,Math.max(.2,du),st.c.height,(x-RX)*S3,Y(a+pad),1.9,(b-a-pad*2)*S3)}}}
 /* ---------- 3D ---------- */
 let R,scene,cam,model,anchors,raf,ry=-.5,rx=.12,drag=null;
-const load=()=>lib||(lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/three.min.js";s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)}));
+const load=()=>lib||(lib=window.THREE?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="/three.min.js";s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.append(s)}));
 function build(t){const T=THREE,g=new T.Group(),M=(c,r=.45,m=.1,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
  const white=M(0xf1f2f4,.35),black=M(0x14161a,.25,.4),grey=M(0x8c929b,.4,.6),glass=M(0x0a1830,.05,.9),blue=M(0x17ade8,.3,.2,{emissive:0x0a6c96}),dark=M(0x262a31,.5,.3);
  const add=(geo,mat,x=0,y=0,z=0,p=g)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
