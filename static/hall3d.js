@@ -206,13 +206,16 @@ const swing=(k,a)=>doors[k].forEach(leaf=>leaf.scale.x=1-.94*a);
 function passing(k,p){const s=SH[k],L=stand(),pos=s.p.clone().addScaledVector(s.n,mix(L,-.9,smooth(p)));pos.y=eyeDoor;lx=ly=drag=dragNow=0;place({pos,yaw:-s.a,h:.5})}
 const shade=src=>{const o=document.createElement("div");o.className="thru";o.innerHTML=`<img alt="" src="${src}">`;document.body.append(o);o.style.opacity=0;return o};
 const company=()=>document.querySelector("#about").scrollIntoView({behavior:"smooth"});
-async function enter(k){if(busy)return;if(!SH[k].make)return company();over=null;lit.clear();
- if(calm){open(k);return}
- const picture=view(k);scrollTo({top:0,behavior:"instant"});
+/* the centre Topform doors lead to the company's main page */
+async function enter(k){if(busy)return;const main=!SH[k].make;over=null;lit.clear();
+ if(calm){if(main)location.assign("/home-9");else open(k);return}
+ const picture=main?null:view(k);scrollTo({top:0,behavior:"instant"});
  if(tgt!==k&&t>.05)await new Promise(done=>walkTo(0,600+t*600,done));
  tgt=k;drag=0;lock=null;
  await new Promise(done=>walkTo(1,900+(1-t)*1500,done));
- busy=true;const src=await picture,o=shade(src);await o.firstElementChild.decode().catch(()=>{});
+ busy=true;
+ if(main){await tween(900,p=>swing(k,smooth(p)));const w=shade("/img/eshop13.jpg");w.style.background="#f4f7fb";w.firstElementChild.remove();await tween(500,p=>{passing(k,p*.55);w.style.opacity=p});location.assign("/home-9");return}
+ const src=await picture,o=shade(src);await o.firstElementChild.decode().catch(()=>{});
  await tween(900,p=>swing(k,smooth(p)));
  await tween(1500,p=>{passing(k,p);o.style.opacity=smooth((p-.62)/.38)});
  open(k);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
@@ -226,6 +229,8 @@ async function leave(k){if(busy)return;const s=SH[k],d=rooms[s.key];
  await tween(1500,p=>{passing(k,1-p);o.style.opacity=1-smooth(p/.38)});o.remove();
  await tween(800,p=>swing(k,1-smooth(p)));busy=false;
  lit=new Set([k]);walkTo(0,1900,()=>setTimeout(()=>lit.clear(),900))}
+/* coming back with the browser's Back button finds the hall as it was at the start */
+addEventListener("pageshow",e=>{if(!e.persisted)return;document.querySelectorAll(".thru").forEach(o=>o.remove());swing(4,0);busy=false;auto=null;t=tg=0;lit.clear()});
 polys.forEach(({g},k)=>{g.onpointerenter=e=>{if(e.pointerType=="mouse"){over=k;mark()}};g.onpointerleave=()=>{over=null;mark()};g.onclick=e=>{if(moved>12)return;enter(k)}});
 /* ---------- directory, bottom bar and chips ---------- */
 const ICON={cctv:"M3 7l13 3-2 6-12-4zM16 11l5 2-1 4-5-2M6 14v4H2",door:"M6 21V3h12v18M3 21h18M14 12h1",tel:"M5 4h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4c-9 2-18-7-16-16z",net:"M7 18a4 4 0 010-8 6 6 0 0111 2 3 3 0 010 6z",web:"M7 3h10v18H7zM11 18h2",hw:"M4 5h16v10H4zM2 19h20",rep:"M8 3h8v18H8zM11 18h2",smart:"M3 11l9-8 9 8M6 10v11h12V10M10 21v-6h4v6",all:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",list:"M4 6h16M4 12h16M4 18h16"};

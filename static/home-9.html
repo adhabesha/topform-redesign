@@ -502,6 +502,8 @@ document.body.classList.add("rd");
 
 const svcMenu=`<div class="dd"><a href="/services" id="svb" aria-haspopup="true" aria-expanded="false">Services</a><div class="mm"><div class="mmi"><ul style="--r:${Math.ceil(S.length/2)}">${S.map(s=>`<li><a href="/services/${slug(s.title)}"><span class="th"><img class="${s.inv?"inv":""}" src="${esc(s.img)}" alt=""></span><span>${esc(s.title)}</span></a></li>`).join("")}</ul><a class="mall" href="/services">View all services<i>→</i></a></div></div></div>`;
 // nav
+/* a link such as /home-9#about lands on that section once the page has been built */
+if(location.hash.length>1)setTimeout(()=>{const t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()},400);
 $("#nv").innerHTML=`<a href="#top">Home</a>${svcMenu}<a href="#about">About</a><a href="#why">Why us</a><a href="#branches">Branches</a><a href="/contact">${X("get_in_touch")}</a>`;
 
 // hero cells (8 in the glass panel: 4 left, 4 right)
