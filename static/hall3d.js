@@ -196,8 +196,8 @@ size();addEventListener("resize",()=>{size()});
 if(R)el.querySelector(".flat").style.visibility="hidden";else svg.style.display="none";
 requestAnimationFrame(frame);
 if(!calm&&R&&document.querySelector("#ld")&&!location.hash){tour3={t0:0};document.body.classList.add("touring");
- addEventListener("introopen",()=>{if(tour3)tour3.t0=performance.now()+1200},{once:true});
- for(const type of["pointerdown","wheel","keydown"])addEventListener(type,()=>{if(tour3&&tour3.t0)skipTour()},{capture:true,passive:true})}
+ addEventListener("introopen",e=>{if(tour3)tour3.t0=performance.now()+(e.detail&&e.detail.fromLift?200:1200)},{once:true});
+ for(const type of["pointerdown","wheel","keydown"])addEventListener(type,e=>{if(tour3&&tour3.t0&&!(e.target.closest&&e.target.closest("#lift")))skipTour()},{capture:true,passive:true})}
 /* ---------- walking by wheel, swipe, pinch and drag ---------- */
 const nearest=(x,y)=>{let best=tgt,d=1e9;SH.forEach((s,k)=>{v.set(0,2.3,0);s.g.localToWorld(v);v.project(cam);if(v.z>1)return;const q=Math.hypot((v.x+1)/2*vw-x,((1-v.y)/2*vh-y)*.35);if(q<d){d=q;best=k}});return best};
 let lock=null;
