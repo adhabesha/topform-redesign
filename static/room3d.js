@@ -105,6 +105,16 @@ window.ESHOP3D=ctx=>{
  let yaw=0,pitch=0,dragged=0,W=0,H=0,last=performance.now(),hi=null,free=false;
  const cv=R.domElement;cv.className="e3-cv";stg.classList.add("e3-stg");
  const narrow=()=>innerWidth<=700,portrait=()=>innerHeight>innerWidth;
+ /* the walk-round shown on entering: each side of the room up close, then the whole room */
+ let show=null;
+ const SEG=[[300,0,0],[1700,0,1],[700,1,1],[1800,1,2],[700,2,2],[1800,2,3],[700,3,3],[1700,3,0]];
+ function showKeys(){const tan=Math.tan(cam.fov*Math.PI/360),near=b=>{const n=new T.Vector3(0,0,1).applyQuaternion(b.g.quaternion),p=b.g.position,d=Math.min(portrait()?9:7.4,Math.max(4.6/(2*tan*.86),5/(2*tan*cam.aspect*.94)));return{x:p.x+n.x*d,y:2.1,z:p.z+n.z*d,yaw:b.side*Math.PI/2,pitch:0,ox:0,oy:0}};
+  /* one bay from the left wall, the middle and the right wall */
+  const order=[1,0,-1].map(s=>{const l=bays.filter(b=>b.side===s);return l[Math.floor((l.length-1)/2)]||bays[0]});return[{x:0,y:1.9,z:4.4,yaw:0,pitch:.045,ox:0,oy:0},...order.map(near)]}
+ function showGoal(now){if(!show.t0){show.t0=now;show.keys=showKeys()}let ms=now-show.t0;
+  for(const [d,a,b] of SEG){if(ms<d){const p=ms/d,e=p*p*(3-2*p),A=show.keys[a],B=show.keys[b],o={};for(const n in A)o[n]=A[n]+(B[n]-A[n])*e;return o}ms-=d}
+  const done=show.done;show=null;yaw=pitch=0;done&&done();return null}
+ const stopShow=()=>{if(show){show=null;yaw=pitch=0}};
  function goal(){const sec=ctx.getSec();
   if(sec<0)return{x:0,y:1.9,z:4.4,yaw,pitch:.045+pitch,ox:0,oy:0};
   const b=bays[sec],n=new T.Vector3(0,0,1).applyQuaternion(b.g.quaternion),tan=Math.tan(cam.fov*Math.PI/360),aw=narrow()?.98:.66,ah=narrow()?.5:.78,
@@ -120,7 +130,7 @@ window.ESHOP3D=ctx=>{
   if(ctx.paused()||!sv.clientWidth)return;
   if(cv.parentElement!==sv)sv.prepend(cv);
   if(innerWidth!==W||innerHeight!==H||cv.width<2||R.userData!==scene){size();R.userData=scene}
-  const g=goal(),k=calm?1:1-Math.exp(-dt*4.2);for(const n in cur)cur[n]+=(g[n]-cur[n])*k;place(cur);
+  if(show&&ctx.getSec()>=0)stopShow();const g=(show&&showGoal(now))||goal(),k=calm?1:1-Math.exp(-dt*(show?9:4.2));for(const n in cur)cur[n]+=(g[n]-cur[n])*k;place(cur);
   const sec=ctx.getSec();
   bays.forEach(b=>b.objs.forEach((o,j)=>{if(!o)return;const on=hi&&hi[0]==b.i&&hi[1]==j,s=o.scale.x+((on?1.28:1)*o.userData.base-o.scale.x)*.18;o.scale.setScalar(s);o.rotation.y=on&&!calm?Math.sin(now/520)*.6:o.rotation.y*.85;o.position.z+=((on?.12:0)+b.spots[j][2]-o.position.z)*.18}));
   draw(now);cam.updateMatrixWorld();
@@ -136,8 +146,10 @@ window.ESHOP3D=ctx=>{
  room.addEventListener("click",e=>{if(dragged>14&&e.target.closest(".cc-sec")){e.stopPropagation();e.preventDefault()}dragged=0},true);
  addEventListener("keydown",e=>{if(!sv.clientWidth)return;if(e.key=="ArrowLeft")yaw=clamp(yaw+.4);if(e.key=="ArrowRight")yaw=clamp(yaw-.4)});
  room.querySelectorAll(".e3-turn").forEach(b=>b.onclick=()=>yaw=clamp(yaw+ +b.dataset.d*.75));
- const entry=()=>{yaw=pitch=0;Object.assign(cur,{x:0,y:1.9,z:4.4,yaw:0,pitch:.045,ox:0,oy:0})};
- return {ready,thumb:p=>thumb(p,ctx),mark:(s,j,on)=>hi=on?[s,j]:null,
+ const entry=()=>{show=null;yaw=pitch=0;Object.assign(cur,{x:0,y:1.9,z:4.4,yaw:0,pitch:.045,ox:0,oy:0})};
+ for(const type of["pointerdown","wheel"])room.addEventListener(type,stopShow,{capture:true,passive:true});
+ addEventListener("keydown",stopShow);
+ return {ready,tour:done=>{show={done,t0:0}},thumb:p=>thumb(p,ctx),mark:(s,j,on)=>hi=on?[s,j]:null,
   /* exactly the view you get on walking in, as a picture */
   snapshot(w,h){entry();if(w){R.setPixelRatio(1);R.setSize(w,h,false);W=w;H=h;cam.aspect=w/h;cam.fov=60;cam.updateProjectionMatrix()}else size();R.userData=w?null:scene;place(cur);draw(0);return R.domElement.toDataURL("image/jpeg",.92)},
   /* used to build the home-page windows: this room seen from the hall, plus how far away every point is */

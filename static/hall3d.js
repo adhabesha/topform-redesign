@@ -41,8 +41,14 @@ const CY=6.15,DZ=-3,DA=9,DB=7.6;
 const ring=(a,b,tube,mat,y,lm)=>{const pts=[...Array(128)].map((_,i)=>{const t=i/128*Math.PI*2;return new T.Vector3(a*Math.cos(t),y,DZ+b*Math.sin(t))}),m=add(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),192,tube,8,true),mat,0,0,0);if(lm)L(m);return m};
 {const w=add(new T.CylinderGeometry(1,1,1.5,128,1,true),M(0xf1efea,{side:T.DoubleSide}),0,CY+.75,DZ);w.scale.set(DA,1,DB);L(w)}
 ring(DA+.02,DB+.02,.07,white,CY,true);ring(DA-.06,DB-.06,.035,blue,CY+.12);ring(DA-.06,DB-.06,.03,warm,CY+1.32);ring(DA+1.1,DB+1,.16,white,CY-.06,true);ring(DA+1.1,DB+1,.03,warm,CY-.2);
-const sky=tex(512,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#9fc4e8");g.addColorStop(1,"#e9f3fc");x.fillStyle=g;x.fillRect(0,0,w,h);let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;x.filter="blur(18px)";x.fillStyle="#ffffffa0";for(let i=0;i<26;i++){x.beginPath();x.ellipse(r()*w,r()*h,30+r()*60,14+r()*22,0,0,7);x.fill()}});
+const sky=tex(512,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#3f86d6");g.addColorStop(1,"#8fc2f0");x.fillStyle=g;x.fillRect(0,0,w,h);let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;x.filter="blur(18px)";x.fillStyle="#ffffff38";for(let i=0;i<26;i++){x.beginPath();x.ellipse(r()*w,r()*h,30+r()*60,14+r()*22,0,0,7);x.fill()}});
 {const m=add(new T.CircleGeometry(1,96),new T.MeshBasicMaterial({map:sky,toneMapped:false}),0,CY+1.5,DZ);m.rotation.x=Math.PI/2;m.scale.set(DA,DB,1)}
+/* two layers of cloud drifting across the skylight at different speeds */
+const clouds=[[11,1.47,.00001,.9,2.2],[29,1.44,.000022,.7,1.5]].map(([seed,y,speed,op,rep])=>{const map=tex(512,512,(x,w,h)=>{let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;x.filter="blur(9px)";
+ for(let c=0;c<9;c++){const cx=r()*w,cy=r()*h,big=28+r()*46;for(let i=0;i<22;i++){const px=cx+(r()-.5)*big*2.6,py=cy+(r()-.5)*big,rad=big*(.18+r()*.38);x.fillStyle=`rgba(255,255,255,${.16+r()*.3})`;
+  for(const ox of[-w,0,w])for(const oy of[-h,0,h]){x.beginPath();x.arc(px+ox,py+oy,rad,0,7);x.fill()}}}});map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(rep/1.6,rep/1.6);
+ const m=add(new T.CircleGeometry(1,96),new T.MeshBasicMaterial({map,transparent:true,opacity:op,depthWrite:false,toneMapped:false}),0,CY+y,DZ);m.rotation.x=Math.PI/2;m.scale.set(DA,DB,1);m.userData.extra=1;m.userData.nomirror=1;return now=>{if(!calm)map.offset.set((now*speed)%1,(now*speed*.35)%1)}});
+
 for(let i=0;i<16;i++){const t=(i+.5)/16*Math.PI*2,x=DA*Math.cos(t),z=DB*Math.sin(t),len=Math.hypot(x,z),m=bx(len,.14,.16,white,x/2,CY+1.4,DZ+z/2);m.rotation.y=-Math.atan2(z,x)}
 for(const k of[.55,.78])ring(DA*k,DB*k,.06,white,CY+1.4);
 {const d=add(new T.CylinderGeometry(3.6,3.6,.55,96),white,0,CY-.1,DZ);d.scale.x=1.15;L(d)}
@@ -160,11 +166,23 @@ const v=new T.Vector3();
 const corners=(s,w,y0,y1,z)=>{const pts=[[-w/2,y1],[w/2,y1],[w/2,y0],[-w/2,y0]].map(([x,y])=>{v.set(x,y,z);s.g.localToWorld(v);v.applyMatrix4(cam.matrixWorldInverse);if(v.z>-.3)return null;v.applyMatrix4(cam.projectionMatrix);return((v.x+1)/2*vw).toFixed(1)+","+((1-v.y)/2*vh).toFixed(1)});return pts.includes(null)?"":pts.join(" ")};
 function outlines(){SH.forEach((s,k)=>{const {g,a}=polys[k];a[0].setAttribute("points",corners(s,SIGN.w,SIGN.y-SIGN.h/2,SIGN.y+SIGN.h/2,.18));a[1].setAttribute("points",corners(s,DW,0,DH,.08));g.classList.toggle("on",!busy&&(over===k||lit.has(k)))})}
 function render(){R&&R.render(scene,cam);outlines()}
+/* opening tour: close on CCTV, along to the centre doors, on to the last shop, then back to the whole hall */
+let tour3=null;
+const SEG=[[900,0,0],[2600,0,1],[600,1,1],[2600,1,2],[700,2,2],[2200,2,3]];
+function tourPose(ms){const near=vw<800?.93:.82,key=[pose(0,near),pose(4,near),pose(8,near),pose(4,0)];
+ for(const [d,a,b] of SEG){if(ms<d){const e=smooth(ms/d),A=key[a],B=key[b];return{pos:A.pos.clone().lerp(B.pos,e),yaw:mix(A.yaw,B.yaw,e),h:mix(A.h,B.h,e)}}ms-=d}return null}
+const HINT=()=>tfGuide.touch()?[["pinch","Pinch out on a shop to zoom in"],["swipe","Swipe sideways to look around"],["tap","Tap a door to go inside"]]:[["wheel","Scroll over a shop to walk closer"],["move","Drag to look around"],["click","Click a door to go inside"]];
+function endTour(hint){if(!tour3)return;tour3=null;document.body.classList.remove("touring");if(hint&&window.tfGuide)tfGuide.show(HINT())}
+/* a touch or scroll ends the tour: glide to the whole hall from wherever the camera is */
+function skipTour(){if(!tour3||tour3.out)return;tour3.out={pos:cam.position.clone(),yaw:cam.rotation.y,t0:performance.now()};document.body.classList.remove("touring")}
+
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(el.clientWidth&&(el.clientWidth!==vw||el.clientHeight!==vh))size();
  const inRoom=document.body.classList.contains("inshop"),gone=el.getBoundingClientRect().bottom<0;
  document.body.classList.toggle("ehall",!inRoom&&scrollY<innerHeight*.5);
  if(!busy&&(inRoom||gone))return;
+ if(tour3){let c=null;if(tour3.out){const o=tour3.out,e=smooth((now-o.t0)/600),B=pose(4,0);if(e<1)c={pos:o.pos.clone().lerp(B.pos,e),yaw:mix(o.yaw,B.yaw,e),h:B.h}}else c=tourPose(tour3.t0?now-tour3.t0:0);
+  if(c){place(c);spin(now);clouds.forEach(f=>f(now));render();return}endTour(!tour3.out)}
  if(!busy){const before=t;
   if(auto){const p=Math.min(1,(now-auto.t0)/auto.ms);t=tg=mix(auto.from,auto.to,smooth(p));if(p>=1){const f=auto.done;auto=null;f&&f()}}
   else{t+=Math.max(-.7*dt,Math.min(.7*dt,(tg-t)*Math.min(1,dt*6)));if(Math.abs(tg-t)<.001)t=tg}
@@ -173,10 +191,13 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   place(pose(tgt,t),1-smooth(t*1.15))}
  SH.forEach((s,k)=>{const on=over===k||lit.has(k);s.halo.material.opacity+=((on?.95:.55)-s.halo.material.opacity)*.15});
  if(floorLit&&!floorLit.transparent&&floor.material.opacity<1)floor.material=floor.material;
- spin(now);render();dirty=false}
+ spin(now);clouds.forEach(c=>c(now));render();dirty=false}
 size();addEventListener("resize",()=>{size()});
 if(R)el.querySelector(".flat").style.visibility="hidden";else svg.style.display="none";
 requestAnimationFrame(frame);
+if(!calm&&R&&document.querySelector("#ld")&&!location.hash){tour3={t0:0};document.body.classList.add("touring");
+ addEventListener("introopen",()=>{if(tour3)tour3.t0=performance.now()+1200},{once:true});
+ for(const type of["pointerdown","wheel","keydown"])addEventListener(type,()=>{if(tour3&&tour3.t0)skipTour()},{capture:true,passive:true})}
 /* ---------- walking by wheel, swipe, pinch and drag ---------- */
 const nearest=(x,y)=>{let best=tgt,d=1e9;SH.forEach((s,k)=>{v.set(0,2.3,0);s.g.localToWorld(v);v.project(cam);if(v.z>1)return;const q=Math.hypot((v.x+1)/2*vw-x,((1-v.y)/2*vh-y)*.35);if(q<d){d=q;best=k}});return best};
 let lock=null;
@@ -198,6 +219,8 @@ const up=e=>{pts.delete(e.pointerId);spread=0};addEventListener("pointerup",up);
 const rooms={};
 function build(k){const s=SH[k];if(!rooms[s.key]){const d=document.createElement("div");d.className="rs";box.append(d);rooms[s.key]=d;s.make()(d,()=>leave(k),calm)}return rooms[s.key]}
 function open(k){const d=build(k);for(const key in rooms)rooms[key].style.display=rooms[key]===d?"block":"none";document.body.classList.add("inshop");d.world&&d.world.enter();return d}
+/* once inside, the room shows itself: left, middle, right, then all of it, followed by the hand hint */
+function showRoom(k){const d=rooms[SH[k].key];if(calm||!d||!d.world||!d.world.tour)return;window.tfGuide&&tfGuide.hide();d.world.tour(()=>{window.tfGuide&&tfGuide.show(tfGuide.touch()?[["swipe","Swipe to look left and right"],["tap","Tap a section to zoom in"],["tap","Back to eShop is at the bottom"]]:[["move","Move the mouse left or right to look around"],["click","Click a section to zoom in"],["click","Back to eShop is at the bottom"]],"150px")})}
 const shut=()=>{document.body.classList.remove("inshop","lock","cc-secopen","cc-pvopen")};
 async function view(k){const d=build(k);try{await Promise.race([d.ready3d,new Promise(ok=>setTimeout(ok,7000))]);return d.world.snapshot(innerWidth,innerHeight)}catch(e){return `/img/${SH[k].pic}-room.jpg`}}
 const tween=(ms,f)=>new Promise(ok=>{const t0=performance.now();(function w(now){const p=Math.max(0,Math.min(1,(now-t0)/ms));f(p);p<1?requestAnimationFrame(w):ok()})(t0)});
@@ -207,7 +230,8 @@ function passing(k,p){const s=SH[k],L=stand(),pos=s.p.clone().addScaledVector(s.
 const shade=src=>{const o=document.createElement("div");o.className="thru";o.innerHTML=`<img alt="" src="${src}">`;document.body.append(o);o.style.opacity=0;return o};
 const company=()=>document.querySelector("#about").scrollIntoView({behavior:"smooth"});
 /* the centre Topform doors lead to the company's main page */
-async function enter(k){if(busy)return;const main=!SH[k].make;over=null;lit.clear();
+async function enter(k){if(busy)return;endTour(false);const main=!SH[k].make;over=null;lit.clear();
+ window.tfGuide&&tfGuide.hide();
  if(calm){if(main)location.assign("/home-9");else open(k);return}
  const picture=main?null:view(k);scrollTo({top:0,behavior:"instant"});
  if(tgt!==k&&t>.05)await new Promise(done=>walkTo(0,600+t*600,done));
@@ -219,8 +243,8 @@ async function enter(k){if(busy)return;const main=!SH[k].make;over=null;lit.clea
  await tween(900,p=>swing(k,smooth(p)));
  await tween(1500,p=>{passing(k,p);o.style.opacity=smooth((p-.62)/.38)});
  open(k);await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
- await tween(260,p=>o.style.opacity=1-p);o.remove();swing(k,0);busy=false}
-async function leave(k){if(busy)return;const s=SH[k],d=rooms[s.key];
+ await tween(260,p=>o.style.opacity=1-p);o.remove();swing(k,0);busy=false;showRoom(k)}
+async function leave(k){if(busy)return;const s=SH[k],d=rooms[s.key];window.tfGuide&&tfGuide.hide();
  if(calm){shut();t=tg=0;return}busy=true;
  if(d.world)await d.world.face();
  const o=shade(d.world?d.world.snapshot():`/img/${s.pic}-room.jpg`);await o.firstElementChild.decode().catch(()=>{});
@@ -296,6 +320,10 @@ body.ehall header .hinfo{display:inline}body.ehall header .btn{background:#1d6fd
 .hui .chips button:first-child{margin-left:auto}.hui .chips button:last-child{margin-right:auto}}
 @media(max-width:600px){.hui .chips button{flex-direction:column;gap:4px;min-width:82px;font-size:11px}.hui .chips svg{width:22px;height:22px}}
 @media(max-height:560px) and (orientation:landscape){.hui .dir{display:none}.hui .bar .chips{display:none}}
+.hui .dir,.hui .bar{transition:opacity .6s,transform .65s cubic-bezier(.22,.9,.24,1)}body.touring .hui .dir{opacity:0;pointer-events:none}
+#shops .cc-top{top:auto;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;translate:-50%;white-space:nowrap}
+#shops .cc-bar{bottom:84px}#shops .cc-top{background:linear-gradient(135deg,#0a4fb0e6,#0a8dffd9);border:1px solid #bfe6ff;text-shadow:0 1px 3px #0009}#shops .cc-sf{padding-top:92px;padding-bottom:84px}#shops .cc-pv{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.inshop #wa,body.inshop .wa{bottom:20px!important}
 body.ehall #wa,body.ehall .wa{left:auto!important;right:18px!important;bottom:92px!important}
 @media(max-width:1099px),(orientation:portrait){body.ehall #wa,body.ehall .wa{bottom:190px!important;right:14px!important}}
 </style>`);

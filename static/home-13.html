@@ -261,7 +261,7 @@ em{font-style:normal}h1,h2,h3,.stm,.no,.big{letter-spacing:-.02em}.rv{opacity:0;
 .warp{position:fixed;inset:0;z-index:90;pointer-events:none;background:#000;opacity:0;transition:opacity .5s}
 .warp.dark{opacity:1;pointer-events:auto}.warp.flash{background:#fff;animation:flash .62s ease-out forwards;transition:none}
 @keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-</style><script src="/three.min.js"></script><script src="/room3d.js"></script><script src="/hall3d.js"></script><script src="/cctv.js"></script>
+</style><script src="/three.min.js"></script><script src="/room3d.js"></script><script src="/guide.js"></script><script src="/hall3d.js"></script><script src="/cctv.js"></script>
 </head><body>
 <div id="ld"><p data-t="loader_tagline">Secure, connect and power your business.</p><div id="lg"><img src="/icon.png" alt=""><svg viewBox="0 0 108 108" fill="none" aria-hidden="true"><path d="M1 54V38A37 37 0 0 1 38 1H70A37 37 0 0 1 107 38V70A37 37 0 0 1 70 107H38A37 37 0 0 1 1 70Z" pathLength="100" stroke="#0a8dff" stroke-opacity=".2" stroke-width="2"/><path id="arc" d="M1 54V38A37 37 0 0 1 38 1H70A37 37 0 0 1 107 38V70A37 37 0 0 1 70 107H38A37 37 0 0 1 1 70Z" pathLength="100" stroke="#0a9dff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 6px #19c3ff)"/><path id="com" d="M1 54V38A37 37 0 0 1 38 1H70A37 37 0 0 1 107 38V70A37 37 0 0 1 70 107H38A37 37 0 0 1 1 70Z" pathLength="100" stroke="#00e1ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 100" style="filter:drop-shadow(0 0 9px #00d4ff);opacity:0"/></svg></div><b data-t="company">Topform Technologies</b></div>
 
@@ -439,7 +439,7 @@ walkShop(calm);
 document.title="Topform eShop";
 // intro: the ring fills round the emblem, then the white opens from the middle onto the eShop
 {const ld=$("#ld"),arc=$("#arc"),com=$("#com"),run=(ms,f,done)=>{const t0=performance.now();(function w(now){const k=Math.max(0,Math.min(1,(now-t0)/ms));f(k);k<1?requestAnimationFrame(w):done&&done()})(t0)};
- const open=()=>run(calm?300:1900,k=>ld.style.setProperty("--r",(-30+(1-Math.pow(1-k,3))*135)+"%"),()=>ld.remove());
+ const open=()=>(dispatchEvent(new Event("introopen")),run)(calm?300:1900,k=>ld.style.setProperty("--r",(-30+(1-Math.pow(1-k,3))*135)+"%"),()=>ld.remove());
  setTimeout(()=>run(calm?200:2600,k=>{const p=100*(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);arc.style.strokeDasharray=p+" 100";com.style.strokeDashoffset=-Math.max(p-3,0);com.style.opacity=p>0&&p<100?1:0},()=>setTimeout(open,calm?0:350)),calm?0:600)}
 onScroll();
 })();
