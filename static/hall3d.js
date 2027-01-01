@@ -51,15 +51,22 @@ for(let i=0;i<10;i++){const t=i/10*Math.PI*2;flatY(add(new T.CircleGeometry(.085
 for(let i=0;i<64;i++){const t=i/64*Math.PI*2,k=i%2?1.28:1.5,x=DA*k*Math.cos(t),z=DZ+DB*k*Math.sin(t);if(z>-19&&z<32)flatY(add(new T.CircleGeometry(.1,14),warm,x,CY-.012,z),false)}
 for(let x=-9;x<=9;x+=4.5)for(let z=9;z<=30;z+=5)flatY(add(new T.CircleGeometry(.11,14),warm,x,CY-.012,z),false);
 for(const [a,b] of[[13.4,12.4],[17.5,16.4],[22,21]]){ring(a,b,.07,white,CY-.04);ring(a-.18,b-.18,.028,warm,CY-.07)}
-/* the Topform shield, as a solid object */
-{const g=new T.Group();g.position.set(0,4.95,DZ);scene.add(g);g.scale.setScalar(.8);
- const blueM=M(0x2a4fc9,{roughness:.16,metalness:.55,emissive:0x0d1e66,emissiveIntensity:.6}),
- line=(pts,rad,m)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],0))),64,rad,14),m,0,0,0,g);
- for(const s of[-1,1])line([[s*.16,1.02],[s*.62,.92],[s*1.02,.74],[s*.98,.22],[s*.8,-.3],[s*.44,-.76],[s*.06,-1.08]],.085,blueM);
- line([[-.17,1.02],[0,1.07],[.17,1.02]],.085,blueM);
- for(const [r,m] of[[.6,blueM],[.4,M(0x3f7fe0,{roughness:.15,metalness:.4,emissive:0x16449a})],[.21,M(0x6fc4ff,{roughness:.15,emissive:0x2a7fc4})]]){const a=add(new T.TorusGeometry(r,.058,12,48,Math.PI*.56),m,0,-.02,0,g);a.rotation.z=Math.PI*.22}
- const knob=add(new T.SphereGeometry(.17,24,16),M(0x7fd0ff,{roughness:.1,emissive:0x3aa0e8}),0,-.34,0,g);knob.scale.z=.6;bx(.07,.3,.09,led,0,-.17,.06,g);
- bx(.03,.5,.03,chrome,0,1.32,0,g);glowPlane(3.4,3.2,0x3f8dff,.22,0,0,-.12,g)}
+/* the Topform logo, turning as in topform_logo_spin.py: the emblem spins a full turn, the name sways and a light
+   sweeps across both. Built live from thin slices, so there is no green screen or video. */
+const spin=(()=>{const LZ=0,loader=new T.TextureLoader(),sweep={value:-9},parts=[];
+ const slab=(url,w,h,y,depth)=>{const g=new T.Group();g.position.set(0,y,LZ);g.userData.extra=1;g.userData.nomirror=1;scene.add(g);
+  const map=loader.load(url,()=>dirty=true);map.anisotropy=8;const N=26,front=[];
+  for(let k=0;k<N;k++){const face=k==N-1?1:k==0?-1:0,m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{map:{value:map},shade:{value:face==1?1:face==-1?.7:.5+.2*k/N},sweep},
+    vertexShader:"varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
+    fragmentShader:"uniform sampler2D map;uniform float shade,sweep;varying vec2 u;varying vec3 w;void main(){vec4 c=texture2D(map,u);if(c.a<.5)discard;float d=(w.x+(5.5-w.y))*.7071-sweep;float g=.95*exp(-pow(d/.085,2.))+.4*exp(-pow(d/.29,2.));vec3 col=c.rgb*shade;gl_FragColor=vec4(1.-(1.-col)*(1.-g*vec3(.85,.97,1.)),1.);}"});
+   const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.z=-depth/2+k*depth/(N-1);g.add(q);if(face)front.push(m)}
+  return{g,front}};
+ const emb=slab("/img/logo-emblem.png",1.08,1.08*0.9401,4.93,.075),txt=slab("/img/logo-text.png",2.15,2.15*0.1924,4.14,.062);
+ glowPlane(2.9,2.3,0x3f8dff,.14,0,4.75,LZ-.3);
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+ return now=>{const t=calm?0:(now/1000)%8;emb.g.rotation.y=Math.PI*2*ease((t-.6)/4);txt.g.rotation.y=11*Math.PI/180*Math.sin(Math.PI*2*t/8);
+  emb.front[1].uniforms.shade.value=.9+.1*Math.abs(Math.cos(emb.g.rotation.y));sweep.value=-9;
+  for(const [a,b] of[[1.3,3.7],[5.3,7.2]])if(t>=a&&t<=b){const u=(t-a)/(b-a);sweep.value=-1.4+u*u*(3-2*u)*3.2}}})();
 /* ---------- the shop fronts ---------- */
 const boxFace=(w,h,paint,W=1024)=>tex(W,Math.round(W*h/w),paint);
 const lightbox=lines=>boxFace(SIGN.w-.1,SIGN.h-.1,(x,w,h)=>{const g=x.createRadialGradient(w/2,h*.46,h*.1,w/2,h/2,w*.62);g.addColorStop(0,"#2a78e8");g.addColorStop(.5,"#1550b4");g.addColorStop(1,"#082760");x.fillStyle=g;x.fillRect(0,0,w,h);
@@ -72,7 +79,7 @@ const grill=tex(256,64,(x,w,h)=>{x.fillStyle="#3b414b";x.fillRect(0,0,w,h);x.fil
 const glass=new T.MeshStandardMaterial({color:0xbfe0f5,roughness:.05,metalness:.9,transparent:true,opacity:.07,depthWrite:false});
 const sheen=tex(256,320,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h*.6);g.addColorStop(0,"#0000");g.addColorStop(.3,"#fff");g.addColorStop(.36,"#0000");g.addColorStop(.55,"#0000");g.addColorStop(.6,"#888");g.addColorStop(.63,"#0000");x.fillStyle=g;x.fillRect(0,0,w,h)});
 const sheenM=new T.MeshBasicMaterial({map:sheen,transparent:true,opacity:.16,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
-const interior=(group,pic)=>{const map=new T.TextureLoader().load(`/img/in-${pic}.jpg`),D=8.2*IN.s,H=5.2*IN.s,W=16*.65*IN.s,
+const interior=(group,pic)=>{const map=new T.TextureLoader().load(`/img/in-${pic}.jpg`),D=8.2*IN.s,H=5.2*IN.s,W=16*.74*IN.s,
  m=new T.ShaderMaterial({side:T.BackSide,uniforms:{map:{value:map},inv:{value:new T.Matrix4()},s:{value:IN.s},zd:{value:IN.zd},d:{value:IN.d},wd:{value:IN.wd},o:{value:IN.o},ey:{value:IN.ey},door:{value:new T.Vector2(DW/2,DH)}},
  vertexShader:"uniform mat4 inv;varying vec3 p,c;void main(){vec4 w=modelMatrix*vec4(position,1.);p=(inv*w).xyz;c=(inv*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
  fragmentShader:`uniform sampler2D map;uniform float s,zd,d,wd,o,ey;uniform vec2 door;varying vec3 p,c;void main(){
@@ -112,7 +119,7 @@ L(add(new T.PlaneGeometry(36,CY),M(0xd9dde3,{roughness:.5}),0,CY/2,36)).rotation
 /* ---------- baked light (path traced) and the shine on the floor ---------- */
 const extraHide=()=>{const h=[];scene.traverse(o=>{if(o.userData.extra&&o.visible){o.visible=false;h.push(o)}});return()=>h.forEach(o=>o.visible=true)};
 let dirty=true;
-function mirror(){const m=new T.Group();for(const o of scene.children){if(o===floor||o.isLight||(o.isMesh&&o.position.y>5.9))continue;if(o.isMesh&&o.geometry.type=="TubeGeometry")continue;const c=o.clone();const drop=[];c.traverse(q=>{if(q.userData.inside)drop.push(q)});drop.forEach(q=>q.removeFromParent());m.add(c)}
+function mirror(){const m=new T.Group();for(const o of scene.children){if(o===floor||o.isLight||(o.isMesh&&o.position.y>5.9)||o.userData.nomirror)continue;if(o.isMesh&&o.geometry.type=="TubeGeometry")continue;const c=o.clone();const drop=[];c.traverse(q=>{if(q.userData.inside)drop.push(q)});drop.forEach(q=>q.removeFromParent());m.add(c)}
  m.scale.y=-1;m.userData.extra=1;scene.add(m);floor.material=floor.material.clone();floor.material.transparent=true;floor.material.opacity=.89}
 const load=url=>new T.TextureLoader().loadAsync(url);
 Promise.all([fetch("/img/hall-uv.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),load("/img/hall-light.jpg"),load("/img/room-env.jpg")]).then(([buf,light,env])=>{
@@ -166,7 +173,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   place(pose(tgt,t),1-smooth(t*1.15))}
  SH.forEach((s,k)=>{const on=over===k||lit.has(k);s.halo.material.opacity+=((on?.95:.55)-s.halo.material.opacity)*.15});
  if(floorLit&&!floorLit.transparent&&floor.material.opacity<1)floor.material=floor.material;
- render();dirty=false}
+ spin(now);render();dirty=false}
 size();addEventListener("resize",()=>{size()});
 if(R)el.querySelector(".flat").style.visibility="hidden";else svg.style.display="none";
 requestAnimationFrame(frame);
