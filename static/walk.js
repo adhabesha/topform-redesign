@@ -71,7 +71,11 @@ void main(){float dx=a.x-cam.x,dz=a.z-cam.y,x=dx*cam.z-dz*cam.w,z=dx*cam.w+dz*ca
 vec2 n=(off+S*vec2(${CX}.,${HY}.))*z+S*${F}.*vec2(x,-y);
 gl_Position=vec4(n.x/view.x*2.-z,z-n.y/view.y*2.,z-.1,z);}`));
  g.attachShader(p,sh(g.FRAGMENT_SHADER,`#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D t;void main(){o=texture(t,u);}`));
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D t,z;uniform vec2 eye;
+/* z says how far behind the glass each point of a shop window is (0.5 = not behind glass) */
+void main(){vec2 m=vec2(-eye.x,eye.y)/vec2(${W}.,${H}.),q=u;
+for(int i=0;i<3;i++)q=u+m*(texture(z,q).r-.502)*(step(.006,abs(texture(z,u).r-.502)));
+o=textureGrad(t,q,dFdx(u),dFdy(u));}`));
  g.linkProgram(p);
  if(g.getProgramParameter(p,g.LINK_STATUS)){g.useProgram(p);
   const nx=260,ny=190,V=[],I=[];
@@ -83,12 +87,16 @@ precision highp float;in vec2 u;out vec4 o;uniform sampler2D t;void main(){o=tex
   count=I.length;g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);
   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW);
   [["a",3,0],["b",2,12]].forEach(([n,len,off])=>{const l=g.getAttribLocation(p,n);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,len,g.FLOAT,false,20,off)});
-  uni={};["view","off","cam","S","py"].forEach(n=>uni[n]=g.getUniformLocation(p,n));g.enable(g.DEPTH_TEST);
-  g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  uni={};["view","off","cam","S","py","eye","t","z"].forEach(n=>uni[n]=g.getUniformLocation(p,n));g.enable(g.DEPTH_TEST);
+  g.uniform1i(uni.z,1);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
+  g.texImage2D(g.TEXTURE_2D,0,g.RGB,1,1,0,g.RGB,g.UNSIGNED_BYTE,new Uint8Array([128,128,128]));
+  {const im=new Image();im.onload=()=>{g.activeTexture(g.TEXTURE1);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);g.activeTexture(g.TEXTURE0);dirty=true};im.src="/img/eshop13-depth.png"}
+  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
   const load=(src,then)=>{const im=new Image();im.onload=()=>{g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);g.generateMipmap(g.TEXTURE_2D);ready=true;dirty=true;q(".flat").style.visibility="hidden";then&&then()};im.src=src};
   load("/img/eshop13.jpg",()=>g.getParameter(g.MAX_TEXTURE_SIZE)>=4096&&load("/img/eshop13-2x.jpg"))}}
+const eye=[0,0];
 function draw(){
- if(ready){g.viewport(0,0,cv.width,cv.height);g.uniform2f(uni.view,vw,vh);g.uniform2f(uni.off,ox()+cam.sx,oy()+cam.sy);g.uniform4f(uni.cam,cam.x,cam.z,Math.cos(cam.yaw),Math.sin(cam.yaw));g.uniform1f(uni.S,S);g.uniform1f(uni.py,cam.py);g.drawElements(g.TRIANGLES,count,g.UNSIGNED_INT,0)}
+ if(ready){g.viewport(0,0,cv.width,cv.height);g.uniform2f(uni.view,vw,vh);g.uniform2f(uni.off,ox()+cam.sx,oy()+cam.sy);g.uniform4f(uni.cam,cam.x,cam.z,Math.cos(cam.yaw),Math.sin(cam.yaw));g.uniform1f(uni.S,S);g.uniform1f(uni.py,cam.py);g.uniform2f(uni.eye,eye[0],eye[1]);g.drawElements(g.TRIANGLES,count,g.UNSIGNED_INT,0)}
  const c=ready?cam:{x:0,z:0,yaw:0,sx:0,sy:0,px:0,py:0};
  SH.forEach((s,k)=>{for(const [b,pts] of [[hots[k],s.quad],[signs[k],s.sign]]){const P=pts.map(p=>proj(p,c));
   if(P.some(p=>p[2]<.3)){b.style.display="none";continue}const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
@@ -106,6 +114,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  hv+=((busy||t>.05?0:over!=null?1:0)-hv)*Math.min(1,dt*3.2);
  const base={...cam};cam.x+=lx*.55;cam.py=-ly*.16;
  if(hv>.001&&hk!=null){const s=SH[hk],a=s.sign[0],b=s.sign[2],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],g=.3*hv,was=proj(mid,cam);cam.x+=s.D[0]*g;cam.z+=s.D[2]*g;const is=proj(mid,cam);cam.sx+=was[0]-is[0];cam.sy+=was[1]-is[1]}
+ /* look into the windows: the mouse moves your eye; phones have none, so it drifts slowly by itself */
+ eye[0]=lx*.34+(fine||calm||busy?0:Math.sin(now*.0006)*.12*Math.max(0,1-t*3));eye[1]=-ly*.14;
  draw();Object.assign(cam,base,{py:cam.py});
  outb.classList.toggle("on",t>.08&&!busy);q(".sbar").classList.toggle("away",t>.08||busy);dirty=false}
 size();addEventListener("resize",size);requestAnimationFrame(frame);
