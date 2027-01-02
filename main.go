@@ -1061,7 +1061,7 @@ func main() {
 	uploads := http.StripPrefix("/uploads/", http.FileServer(http.Dir(upDir)))
 
 	mux := http.NewServeMux()
-	mux.Handle("/", http.FileServer(http.FS(site)))
+	mux.Handle("/", assets(site))
 	// Home 1 = the classic page, Home 2 = the new landing (also served at "/")
 	homePage := func(file string) http.HandlerFunc {
 		b, err := fs.ReadFile(site, file)
@@ -1071,7 +1071,7 @@ func main() {
 		return func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "no-cache")
-			w.Write(withContent(b))
+			send(w, r, withContent(b))
 		}
 	}
 	mux.HandleFunc("/home-1", homePage("home-1.html"))

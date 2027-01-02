@@ -24,7 +24,7 @@ function thumb(p,ctx){const key=p.glb||p.image||p.t;return thumbs[key]||(thumbs[
  const g=fit(o,1,1,1);g.position.y=-g.userData.size[1]/2;TS.add(g);TR.render(TS,TC);TS.remove(g);return TR.domElement.toDataURL()}))}
 /* path-traced lighting: one baked light map for the room itself (all shops share the architecture)
    and one panorama that the products reflect */
-let lit;const baked=()=>lit||(lit=Promise.all([fetch("/img/room-uv.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),new T.TextureLoader().loadAsync("/img/room-light.jpg"),new T.TextureLoader().loadAsync("/img/room-env.jpg")])
+let lit;const baked=()=>lit||(lit=Promise.all([fetch("/img/room-uv.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),new T.TextureLoader().loadAsync("/img/room-light.webp"),new T.TextureLoader().loadAsync("/img/room-env.webp")])
  .then(([buf,light,env])=>{const n=new Uint32Array(buf,0,1)[0],lens=new Uint32Array(buf,4,n);let at=4+4*n;const uv=[...lens].map(l=>{const a=new Float32Array(buf,at,l*2);at+=l*8;return a});
   light.colorSpace=env.colorSpace=T.SRGBColorSpace;light.channel=1;light.anisotropy=8;env.mapping=T.EquirectangularReflectionMapping;return{uv,light,env}}).catch(()=>null));
 let soft;const shadowTex=()=>soft||(soft=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,6,64,64,62);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(.55,"rgba(0,0,0,.25)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128)}));
