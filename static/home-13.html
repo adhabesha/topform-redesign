@@ -29,6 +29,9 @@ img,video{display:block;max-width:100%}
 #lift.out{opacity:0;pointer-events:none;transition-duration:.35s}
 #lift .load{position:absolute;left:50%;bottom:12%;translate:-50% 0;width:min(240px,60vw);height:4px;border-radius:4px;background:#06132e55;overflow:hidden}#lift .load i{display:block;height:100%;width:0;background:#eaf7ff;box-shadow:0 0 10px #19c3ff;transition:width .2s}
 #lift.playing .load{display:none}
+#lift button.play{right:auto;left:50%;translate:-50% 0;bottom:18%;font-size:15px;padding:13px 28px}#lift button[hidden]{display:none}
+/* the white logo intro appears only when it is chosen in /admin */
+#ld:not(.use){display:none}
 /* the logo intro starts moving only once the shop behind it is built */
 #ld:not(.go) p,#ld:not(.go) b{opacity:0;animation:none}#ld:not(.go) #lg img{animation:ldbr 1.2s ease-in-out infinite alternate}@keyframes ldbr{to{transform:scale(1.08)}}
 /* intro, as on home-1, on white with a neon blue glow */
@@ -269,10 +272,12 @@ em{font-style:normal}h1,h2,h3,.stm,.no,.big{letter-spacing:-.02em}.rv{opacity:0;
 .warp{position:fixed;inset:0;z-index:90;pointer-events:none;background:#000;opacity:0;transition:opacity .5s}
 .warp.dark{opacity:1;pointer-events:auto}.warp.flash{background:#fff;animation:flash .62s ease-out forwards;transition:none}
 @keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-</style><script src="/three.min.js"></script><script src="/room3d.js"></script><script src="/guide.js"></script><script src="/hall3d.js"></script><script src="/cctv.js"></script>
+</style>
 </head><body>
-<div id="lift"><video muted playsinline preload="auto" disableremoteplayback aria-label="A glass lift rising over Dubai to the Topform eShop"></video><span class="load" role="progressbar" aria-label="Loading"><i></i></span><button type="button">Skip intro</button></div>
+<div id="lift"><video muted playsinline preload="auto" disableremoteplayback aria-label="A glass lift rising over Dubai to the Topform eShop"></video><span class="load" role="progressbar" aria-label="Loading"><i></i></span><button type="button" class="play" hidden>Play intro</button><button type="button" class="skip">Skip intro</button></div>
+<script>document.querySelector("#lift video").poster="/video/lift-"+(innerHeight>innerWidth?"tall":"wide")+".jpg"</script>
 <div id="ld"><p data-t="loader_tagline">Secure, connect and power your business.</p><div id="lg"><img src="/icon.png" alt=""><svg viewBox="0 0 108 108" fill="none" aria-hidden="true"><path d="M1 54V38A37 37 0 0 1 38 1H70A37 37 0 0 1 107 38V70A37 37 0 0 1 70 107H38A37 37 0 0 1 1 70Z" pathLength="100" stroke="#0a8dff" stroke-opacity=".2" stroke-width="2"/><path id="arc" d="M1 54V38A37 37 0 0 1 38 1H70A37 37 0 0 1 107 38V70A37 37 0 0 1 70 107H38A37 37 0 0 1 1 70Z" pathLength="100" stroke="#0a9dff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 6px #19c3ff)"/><path id="com" d="M1 54V38A37 37 0 0 1 38 1H70A37 37 0 0 1 107 38V70A37 37 0 0 1 70 107H38A37 37 0 0 1 1 70Z" pathLength="100" stroke="#00e1ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 100" style="filter:drop-shadow(0 0 9px #00d4ff);opacity:0"/></svg></div><b data-t="company">Topform Technologies</b></div>
+<script src="/three.min.js"></script><script src="/room3d.js"></script><script src="/guide.js"></script><script src="/hall3d.js"></script><script src="/cctv.js"></script>
 
 <header id="hd"><button class="hb" data-menu aria-label="Open menu"><span class="bars"><i></i><i></i></span><span class="eyebrow">Menu</span></button><a class="logo" href="#top" aria-label="Topform Technologies home"><img id="hl" alt="Topform Technologies"></a><div class="hr"><a class="eyebrow" href="#services">Services</a><a class="btn" href="#contact" data-t="get_in_touch">Get in touch</a></div></header>
 
@@ -448,16 +453,17 @@ walkShop(calm);
 document.title="Topform eShop";
 // intro, chosen in /admin: "video" (the glass lift), "logo" (white logo intro) or "both" (one after the other)
 {const ld=$("#ld"),arc=$("#arc"),com=$("#com"),lift=$("#lift"),film=lift.querySelector("video"),bar=lift.querySelector(".load i"),
- mode=calm||location.hash?"logo":["logo","both"].includes(C.intro)?C.intro:"video",
+ mode=["logo","both"].includes(C.intro)?C.intro:"video",
  run=(ms,f,done)=>{const t0=performance.now();(function w(now){const k=Math.max(0,Math.min(1,(now-t0)/ms));f(k);k<1?requestAnimationFrame(w):done&&done()})(t0)},
  /* the shop behind is built (textures, lighting, shaders) */
  ready=new Promise(ok=>{if(window.hallReady)ok();else addEventListener("hallready",ok,{once:true});setTimeout(ok,9000)});
  let done=false,played=false,watch=0,movie=null;
  const enterShop=()=>dispatchEvent(new CustomEvent("introopen",{detail:{fromLift:played}}));
  const arrive=()=>{if(done)return;done=true;clearInterval(watch);enterShop();lift.classList.add("out");setTimeout(()=>{film.pause();film.removeAttribute("src");film.load();lift.remove()},500)};
- if(mode=="logo")lift.remove();
+ if(location.hash){lift.remove();ld.remove()}
+ else if(mode=="logo"||(calm&&mode=="both"))lift.remove();
  else{const name="/video/lift-"+(innerHeight>innerWidth?"tall":"wide");
-  film.muted=true;film.poster=name+".jpg";lift.querySelector("button").onclick=arrive;
+  film.muted=true;lift.querySelector(".skip").onclick=arrive;
   /* the whole film is downloaded before it starts, so it cannot pause part way to wait for the network */
   movie=(async()=>{const r=await fetch(name+".mp4");if(!r.ok)throw 0;const total=+r.headers.get("content-length")||0,rd=r.body.getReader(),parts=[];let got=0;
    for(;;){const{done:end,value}=await rd.read();if(end)break;parts.push(value);got+=value.length;if(total)bar.style.width=(100*got/total)+"%"}
@@ -468,8 +474,12 @@ document.title="Topform eShop";
   /* if the device refuses to play it, go straight into the shop */
   let last=-1;watch=setInterval(()=>{if(film.currentTime===last&&!document.hidden)arrive();last=film.currentTime},5000);
   film.play().catch(()=>{played=false;arrive()})};
- if(mode=="video"){ld.remove();ride()}
- else{const open=()=>{if(mode=="both")ride();else enterShop();ld.classList.add("opening");run(calm?300:1500,k=>ld.style.setProperty("--r",(-30+(1-Math.pow(1-k,3))*135)+"%"),()=>ld.remove())};
+ if(location.hash){}
+ else if(mode=="video"){ld.remove();
+  /* on devices set to reduce motion the ride waits to be asked for */
+  if(calm){const play=lift.querySelector(".play");play.hidden=false;lift.classList.add("playing");play.onclick=()=>{play.hidden=true;lift.classList.remove("playing");ride()}}
+  else ride()}
+ else{ld.classList.add("use");const open=()=>{if(mode=="both")ride();else enterShop();ld.classList.add("opening");run(calm?300:1500,k=>ld.style.setProperty("--r",(-30+(1-Math.pow(1-k,3))*135)+"%"),()=>ld.remove())};
   ready.then(()=>setTimeout(()=>{ld.classList.add("go");run(calm?200:2400,k=>{const p=100*(.5-.5*Math.cos(Math.PI*k));arc.style.strokeDasharray=p+" 100";com.style.strokeDashoffset=-Math.max(p-3,0);com.style.opacity=p>0&&p<100?1:0},()=>setTimeout(open,calm?0:250))},calm?0:200))}}
 onScroll();
 })();

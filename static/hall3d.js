@@ -271,9 +271,9 @@ polys.forEach(({g},k)=>{g.onpointerenter=e=>{if(e.pointerType=="mouse"){over=k;m
 const ICON={cctv:"M3 7l13 3-2 6-12-4zM16 11l5 2-1 4-5-2M6 14v4H2",door:"M6 21V3h12v18M3 21h18M14 12h1",tel:"M5 4h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4c-9 2-18-7-16-16z",net:"M7 18a4 4 0 010-8 6 6 0 0111 2 3 3 0 010 6z",web:"M7 3h10v18H7zM11 18h2",hw:"M4 5h16v10H4zM2 19h20",rep:"M8 3h8v18H8zM11 18h2",smart:"M3 11l9-8 9 8M6 10v11h12V10M10 21v-6h4v6",all:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",list:"M4 6h16M4 12h16M4 18h16"};
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 const SHOPS=SH.map((s,k)=>k).filter(k=>SH[k].make);
-const CHIPS=[["All Shops","all",[]],["Web & Mobile","web",[5]],["IT & Cloud","net",[3,6]],["CCTV & Security","cctv",[0]],["Smart Office","smart",[8]],["Access & Telecom","door",[1,2]],["Repair","rep",[7]]];
+const CHIPS=[["All Shops","all",[]],["CCTV","cctv",[0]],["Access","door",[1]],["Telecom","tel",[2]],["Networking","net",[3]],["Web & Mobile","web",[5]],["Hardware","hw",[6]],["Repair","rep",[7]],["Smart Office","smart",[8]]];
 const ui=document.createElement("div");ui.className="hui";
-ui.innerHTML=`<nav class="dir" aria-label="Showroom directory"><h2>${icon("list")}Showroom Directory</h2>${SHOPS.map(k=>`<button type="button" data-shop="${k}">${icon(SH[k].key)}<span>${SH[k].name}</span><em>ENTER</em></button>`).join("")}<p>Click to teleport to bay</p></nav>
+ui.innerHTML=`<nav class="dir" aria-label="Showroom directory"><h2>${icon("list")}Showroom Directory</h2>${SHOPS.map(k=>`<button type="button" data-shop="${k}">${icon(SH[k].key)}<span>${SH[k].name}</span><em>ENTER</em></button>`).join("")}<p>Click to go inside</p></nav>
 <div class="bar"><div class="hname"><strong>Topform <em>eShop</em> <i></i></strong><p>${fine?"Drag to look around · Scroll to zoom · Click any shop to enter":"Pinch to zoom • Tap any shop to enter"}</p></div>
 <div class="acts"><button type="button" data-a="explore">Explore Bays</button><button type="button" data-a="filter">Filter Category</button><button type="button" data-a="help">Help Guide</button></div>
 <div class="chips">${CHIPS.map(([n,i],j)=>`<button type="button" data-chip="${j}"${j?"":' class="on"'}>${icon(i)}<span>${n}</span></button>`).join("")}</div>
@@ -284,13 +284,13 @@ const dirs=[...ui.querySelectorAll("[data-shop]")],bar=ui.querySelector(".bar"),
 function mark(){dirs.forEach(b=>b.classList.toggle("on",+b.dataset.shop===(over??(t>.5?tgt:null))))}
 /* walk up to a bay and stop in front of it */
 function visit(k,to=1){if(busy)return;lock=null;drag=0;scrollTo({top:0,behavior:"instant"});const go=()=>{tgt=k;walkTo(to,1500,mark)};if(tgt!==k&&t>.05)walkTo(0,800,go);else go()}
-dirs.forEach(b=>{const k=+b.dataset.shop;b.onclick=()=>tgt===k&&t>.95?enter(k):visit(k);b.onpointerenter=()=>{over=k;mark()};b.onpointerleave=()=>{over=null;mark()}});
+dirs.forEach(b=>{const k=+b.dataset.shop;b.onclick=()=>{lock=null;enter(k)};b.onpointerenter=()=>{over=k;mark()};b.onpointerleave=()=>{over=null;mark()}});
 let tour=-1;
 ui.querySelector('[data-a="explore"]').onclick=()=>{tour=(tour+1)%SHOPS.length;lit=new Set([SHOPS[tour]]);visit(SHOPS[tour])};
 ui.querySelector('[data-a="filter"]').onclick=()=>{bar.classList.remove("helping");bar.classList.toggle("filtering")};
 ui.querySelector('[data-a="help"]').onclick=()=>{bar.classList.remove("filtering");bar.classList.toggle("helping")};
 chips.forEach((c,j)=>c.onclick=()=>{const list=CHIPS[j][2];chips.forEach(x=>x.classList.toggle("on",x===c));lit=new Set(list);
- if(!list.length){walkTo(0,1400);return}visit(list[0],list.length>1?.35:.9)});
+ if(!list.length){walkTo(0,1400);return}lock=null;enter(list[0])});
 /* header and menu links leave the shop first */
 addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&!a.closest("#shops")){shut();t=tg=0}},true);
 const hr=document.querySelector("header .hr");if(hr){const a=document.createElement("a");a.className="eyebrow hinfo";a.href="#about";a.textContent="Company info";hr.insertBefore(a,hr.querySelector(".btn"))}
