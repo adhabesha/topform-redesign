@@ -107,13 +107,15 @@ window.ESHOP3D=ctx=>{
  const narrow=()=>innerWidth<=700,portrait=()=>innerHeight>innerWidth;
  /* the walk-round shown on entering: each side of the room up close, then the whole room */
  let show=null;
- const SEG=[[300,0,0],[1700,0,1],[700,1,1],[1800,1,2],[700,2,2],[1800,2,3],[700,3,3],[1700,3,0]];
+ const SHOW=8200;
  function showKeys(){const tan=Math.tan(cam.fov*Math.PI/360),near=b=>{const n=new T.Vector3(0,0,1).applyQuaternion(b.g.quaternion),p=b.g.position,d=Math.min(portrait()?9:7.4,Math.max(4.6/(2*tan*.86),5/(2*tan*cam.aspect*.94)));return{x:p.x+n.x*d,y:2.1,z:p.z+n.z*d,yaw:b.side*Math.PI/2,pitch:0,ox:0,oy:0}};
   /* one bay from the left wall, the middle and the right wall */
   const order=[1,0,-1].map(s=>{const l=bays.filter(b=>b.side===s);return l[Math.floor((l.length-1)/2)]||bays[0]});return[{x:0,y:1.9,z:4.4,yaw:0,pitch:.045,ox:0,oy:0},...order.map(near)]}
- function showGoal(now){if(!show.t0){show.t0=now;show.keys=showKeys()}let ms=now-show.t0;
-  for(const [d,a,b] of SEG){if(ms<d){const p=ms/d,e=p*p*(3-2*p),A=show.keys[a],B=show.keys[b],o={};for(const n in A)o[n]=A[n]+(B[n]-A[n])*e;return o}ms-=d}
-  const done=show.done;show=null;yaw=pitch=0;done&&done();return null}
+ /* a smooth curve through the views: left wall, middle, right wall, and out again, without stopping at any of them */
+ function showGoal(now){if(!show.t0){show.t0=now;const k=showKeys();show.keys=[...k,k[0]]}const q=(now-show.t0)/SHOW;
+  if(q>=1){const done=show.done;show=null;yaw=pitch=0;done&&done();return null}
+  const K=show.keys,n=K.length-1,x=(q*.45+(.5-.5*Math.cos(Math.PI*q))*.55)*n,i=Math.min(n-1,Math.floor(x)),t=x-i,P=j=>K[Math.max(0,Math.min(n,j))],o={};
+  for(const m in K[0]){const a=P(i-1)[m],b=P(i)[m],c=P(i+1)[m],d=P(i+2)[m];o[m]=.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)}return o}
  const stopShow=()=>{if(show){show=null;yaw=pitch=0}};
  function goal(){const sec=ctx.getSec();
   if(sec<0)return{x:0,y:1.9,z:4.4,yaw,pitch:.045+pitch,ox:0,oy:0};

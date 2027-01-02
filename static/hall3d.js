@@ -133,7 +133,9 @@ Promise.all([fetch("/img/hall-uv.bin").then(r=>{if(!r.ok)throw 0;return r.arrayB
  const n=new Uint32Array(buf,0,1)[0],lens=new Uint32Array(buf,4,n),fixed=[];scene.traverse(o=>{if(o.isMesh&&o.userData.lm)fixed.push(o)});if(fixed.length!==n)return;
  let at=4+4*n;const made=new Map();fixed.forEach((o,i)=>{const uv=new Float32Array(buf,at,lens[i]*2);at+=lens[i]*8;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;if(g.attributes.position.count!==lens[i])return;g.setAttribute("uv1",new T.BufferAttribute(uv,2));
   const src=o.material;let m=made.get(src);if(!m){m=new T.MeshBasicMaterial({map:src.map,color:o===floor?src.color.clone().multiplyScalar(.86):src.color,side:src.side,lightMap:light,lightMapIntensity:4*Math.PI});made.set(src,m)}o.userData.src=src;o.geometry=g;o.material=m;if(o===floor)floorLit=m});
- hemi.intensity=.7;sun.intensity=.6}).catch(()=>{}).then(()=>{mirror();dirty=true});
+ hemi.intensity=.7;sun.intensity=.6}).catch(()=>{}).then(()=>{mirror();dirty=true;setTimeout(ready,350)});
+/* everything heavy is done before any intro starts moving, so nothing stutters later */
+function ready(){if(R){if(el.clientWidth){size();place(pose(4,0));R.compile(scene,cam);spin(performance.now());render()}}window.hallReady=true;dispatchEvent(new Event("hallready"))}
 let floorLit=null;
 T.DefaultLoadingManager.onLoad=()=>dirty=true;
 /* the hall as plain data, for the path tracer */
@@ -166,11 +168,18 @@ const v=new T.Vector3();
 const corners=(s,w,y0,y1,z)=>{const pts=[[-w/2,y1],[w/2,y1],[w/2,y0],[-w/2,y0]].map(([x,y])=>{v.set(x,y,z);s.g.localToWorld(v);v.applyMatrix4(cam.matrixWorldInverse);if(v.z>-.3)return null;v.applyMatrix4(cam.projectionMatrix);return((v.x+1)/2*vw).toFixed(1)+","+((1-v.y)/2*vh).toFixed(1)});return pts.includes(null)?"":pts.join(" ")};
 function outlines(){SH.forEach((s,k)=>{const {g,a}=polys[k];a[0].setAttribute("points",corners(s,SIGN.w,SIGN.y-SIGN.h/2,SIGN.y+SIGN.h/2,.18));a[1].setAttribute("points",corners(s,DW,0,DH,.08));g.classList.toggle("on",!busy&&(over===k||lit.has(k)))})}
 function render(){R&&R.render(scene,cam);outlines()}
-/* opening tour: close on CCTV, along to the centre doors, on to the last shop, then back to the whole hall */
+/* opening tour, one unbroken move: from the whole hall in to CCTV, one sweep to the last shop, back out to the whole hall */
 let tour3=null;
-const SEG=[[900,0,0],[2600,0,1],[600,1,1],[2600,1,2],[700,2,2],[2200,2,3]];
-function tourPose(ms){const near=vw<800?.93:.82,key=[pose(0,near),pose(4,near),pose(8,near),pose(4,0)];
- for(const [d,a,b] of SEG){if(ms<d){const e=smooth(ms/d),A=key[a],B=key[b];return{pos:A.pos.clone().lerp(B.pos,e),yaw:mix(A.yaw,B.yaw,e),h:mix(A.h,B.h,e)}}ms-=d}return null}
+/* a is the angle along the arc of shops, p how close we stand (0 = the whole hall) */
+function poseAt(a,p){const e=smooth(p),L=stand(),sp=new T.Vector3(R0*Math.sin(a),0,-R0*Math.cos(a)),n=new T.Vector3(-Math.sin(a),0,Math.cos(a)),P0=new T.Vector3(0,2.6,home.z),P1=sp.clone().addScaledVector(n,L),C=sp.clone().addScaledVector(n,L+7);
+ P1.y=eyeDoor;C.y=2.5;const q=P0.clone().lerp(C,e),r=C.clone().lerp(P1,e);return{pos:q.lerp(r,e),yaw:-a*smooth(p/.75),h:mix(home.h,.5,e)}}
+const TOUR=9800,ease=(x,x0,x1)=>{const q=Math.max(0,Math.min(1,(x-x0)/(x1-x0)));return .5-.5*Math.cos(Math.PI*q)};
+function tourPose(ms){if(ms>=TOUR)return null;const s=ms/1000,near=vw<800?.93:.82,
+ /* which shop we face: centre, to CCTV (0), across to Smart Office (8), back to the centre */
+ k=s<2.4?mix(4,0,ease(s,0,2.4)):s<7.2?mix(0,8,ease(s,2.4,7.2)):mix(8,4,ease(s,7.2,9.8)),
+ /* the zoom overlaps the turns, so the camera never comes to rest on the way */
+ p=near*Math.min(ease(s,0,3.1),1-ease(s,6.5,9.8));
+ return poseAt((k-4)*STEP,p)}
 const HINT=()=>tfGuide.touch()?[["pinch","Pinch out on a shop to zoom in"],["swipe","Swipe sideways to look around"],["tap","Tap a door to go inside"]]:[["wheel","Scroll over a shop to walk closer"],["move","Drag to look around"],["click","Click a door to go inside"]];
 function endTour(hint){if(!tour3)return;tour3=null;document.body.classList.remove("touring");if(hint&&window.tfGuide)tfGuide.show(HINT())}
 /* a touch or scroll ends the tour: glide to the whole hall from wherever the camera is */
@@ -181,6 +190,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  const inRoom=document.body.classList.contains("inshop"),gone=el.getBoundingClientRect().bottom<0;
  document.body.classList.toggle("ehall",!inRoom&&scrollY<innerHeight*.5);
  if(!busy&&(inRoom||gone))return;
+ /* nothing to draw while an intro covers the hall; that leaves the whole device for the film */
+ if(window.hallReady&&document.querySelector("#lift:not(.out),#ld:not(.opening)"))return;
  if(tour3){let c=null;if(tour3.out){const o=tour3.out,e=smooth((now-o.t0)/600),B=pose(4,0);if(e<1)c={pos:o.pos.clone().lerp(B.pos,e),yaw:mix(o.yaw,B.yaw,e),h:B.h}}else c=tourPose(tour3.t0?now-tour3.t0:0);
   if(c){place(c);spin(now);clouds.forEach(f=>f(now));render();return}endTour(!tour3.out)}
  if(!busy){const before=t;
@@ -196,7 +207,7 @@ size();addEventListener("resize",()=>{size()});
 if(R)el.querySelector(".flat").style.visibility="hidden";else svg.style.display="none";
 requestAnimationFrame(frame);
 if(!calm&&R&&document.querySelector("#ld")&&!location.hash){tour3={t0:0};document.body.classList.add("touring");
- addEventListener("introopen",e=>{if(tour3)tour3.t0=performance.now()+(e.detail&&e.detail.fromLift?200:1200)},{once:true});
+ addEventListener("introopen",e=>{if(tour3)tour3.t0=performance.now()+(e.detail&&e.detail.fromLift?150:700)},{once:true});
  for(const type of["pointerdown","wheel","keydown"])addEventListener(type,e=>{if(tour3&&tour3.t0&&!(e.target.closest&&e.target.closest("#lift")))skipTour()},{capture:true,passive:true})}
 /* ---------- walking by wheel, swipe, pinch and drag ---------- */
 const nearest=(x,y)=>{let best=tgt,d=1e9;SH.forEach((s,k)=>{v.set(0,2.3,0);s.g.localToWorld(v);v.project(cam);if(v.z>1)return;const q=Math.hypot((v.x+1)/2*vw-x,((1-v.y)/2*vh-y)*.35);if(q<d){d=q;best=k}});return best};
